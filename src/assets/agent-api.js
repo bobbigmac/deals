@@ -15,7 +15,9 @@
 // States: owned, subscription, wishlist, ignored, watch. Null clears manual
 // state for that deal key.
 
-import { importState as importLibraryState, matchLibrary, setDealState as setLibraryDealState, summary as librarySummary, exportState, clearState, titleKey } from './library.js';
+import { importState as importLibraryState, matchLibrary, setDealState as setLibraryDealState, summary as librarySummary, exportState, clearState, titleKey, parseLibraryInput } from './library.js';
+import { flushLibraryStore, loadSettings } from './state.js';
+import { collectDataStats } from './data-stats.js';
 import { loadDealData } from './view.js';
 
 const catalogCache = new Map();
@@ -64,9 +66,122 @@ async function matchCurrentLibrary() {
   return serialiseMatches(matchLibrary(data.items));
 }
 
+export function buildCatalogIndex(items) {
+  const exact = new Map();
+  for (const entry of items) {
+    if (entry.type && entry.type !== 'game') continue;
+    const key = entry.titleKey || titleKey(entry.title);
+    if (!key) continue;
+    if (!exact.has(key)) exact.set(key, []);
+    exact.get(key).push(entry);
+  }
+  return { exact };
+}
+
+function chooseUnique(candidates) {
+  const unique = [...new Map(candidates.map((entry) => [entry.id, entry])).values()];
+  return unique.length === 1 ? unique[0] : null;
+}
+
+function rowTitleCandidates(row) {
+  const titles = [row.title];
+  if (Array.isArray(row.aliases)) titles.push(...row.aliases);
+  if (row.catalogTitle) titles.push(row.catalogTitle);
+  return [...new Set(titles.map((title) => titleKey(title)).filter(Boolean))];
+}
+
+// Deliberately small resolver surface: exact normalized titles and
+// operator/user supplied aliases only. Prefix/token-overlap catalog entries are
+// useful review candidates, not evidence: editions, sequels and bundles often
+// share a leading title. Ambiguity stays unresolved for the LLM/operator to
+// alias explicitly rather than being "scored" into a guess.
+export function resolveCatalogTitle(row, catalog, index) {
+  const keys = rowTitleCandidates(row);
+  for (const key of keys) {
+    const exact = chooseUnique(index.exact.get(key) || []);
+    if (exact) return { entry: exact, method: key === titleKey(row.title) ? 'exact-title' : 'curated-alias' };
+  }
+  return null;
+}
+
+async function resolveRowsFromCatalogs(rows) {
+  const report = {
+    attempted: 0,
+    exactTitle: 0,
+    curatedAlias: 0,
+    unresolved: 0,
+    unresolvedRows: [],
+    catalogs: {}
+  };
+  const byStore = new Map();
+  for (const row of rows) {
+    if (!row || typeof row !== 'object' || row.id || !row.title || !row.store) continue;
+    if (!byStore.has(row.store)) byStore.set(row.store, []);
+    byStore.get(row.store).push(row);
+  }
+  if (!byStore.size) return { rows, report };
+
+  const resolvedRows = new Map(rows.map((row, index) => [index, row]));
+  for (const [store, storeRows] of byStore) {
+    let payload;
+    try {
+      payload = await catalogPayload(store);
+    } catch (_) {
+      report.unresolved += storeRows.length;
+      report.unresolvedRows.push(...storeRows.map((row) => ({ store, title: row.title, titleKey: row.titleKey || titleKey(row.title), aliases: row.aliases || [] })));
+      continue;
+    }
+    const items = payload.items || [];
+    if (!items.length) {
+      report.unresolved += storeRows.length;
+      report.unresolvedRows.push(...storeRows.map((row) => ({ store, title: row.title, titleKey: row.titleKey || titleKey(row.title), aliases: row.aliases || [] })));
+      continue;
+    }
+    const index = buildCatalogIndex(items);
+    report.catalogs[store] = { rows: storeRows.length, catalogRows: items.length, resolved: 0 };
+    for (const row of storeRows) {
+      report.attempted += 1;
+      const rowIndex = rows.indexOf(row);
+      const resolution = resolveCatalogTitle(row, catalog, index);
+      if (!resolution) {
+        report.unresolved += 1;
+        report.unresolvedRows.push({ store, title: row.title, titleKey: row.titleKey || titleKey(row.title), aliases: row.aliases || [] });
+        continue;
+      }
+      const resolved = {
+        ...row,
+        id: resolution.entry.id,
+        confidence: resolution.method === 'curated-alias' ? 'manual' : row.confidence,
+        url: row.url || resolution.entry.url,
+        platforms: row.platforms || resolution.entry.platforms,
+        resolution: {
+          type: 'offline-catalog',
+          catalog: store,
+          method: resolution.method,
+          catalogTitleKey: resolution.entry.titleKey || titleKey(resolution.entry.title)
+        }
+      };
+      resolvedRows.set(rowIndex, resolved);
+      report.catalogs[store].resolved += 1;
+      if (resolution.method === 'exact-title') report.exactTitle += 1;
+      else report.curatedAlias += 1;
+    }
+  }
+  return { rows: [...resolvedRows.values()], report };
+}
+
 async function importState(input, options = {}) {
   await loadDealData().catch(() => null);
-  return clone(window.dealsLibrary.importState(input, { source: 'agent-api', merge: true, ...options }));
+  let preparedInput = input;
+  let resolution = null;
+  if (options.resolveCatalogIds !== false) {
+    const parsedRows = parseLibraryInput(input).map((row) => ({ ...row }));
+    const prepared = await resolveRowsFromCatalogs(parsedRows);
+    preparedInput = prepared.rows;
+    resolution = prepared.report;
+  }
+  const result = window.dealsLibrary.importState(preparedInput, { source: 'agent-api', merge: true, ...options });
+  return clone({ ...result, catalogResolution: resolution });
 }
 
 async function setDealState(key, state) {
@@ -84,6 +199,22 @@ async function instructions() {
 
 async function schema() {
   return fetchJson(new URL('../ownership.schema.json', import.meta.url));
+}
+
+async function dataStats() {
+  return clone(await collectDataStats());
+}
+
+async function exportBundle() {
+  await flushLibraryStore().catch(() => null);
+  return clone({
+    schema: 'bobdavies.deals/client-export/v1',
+    exportedAt: new Date().toISOString(),
+    apiVersion: 'bobdavies.deals/agent-api/v1',
+    library: exportState(),
+    settings: loadSettings(),
+    dataStats: await collectDataStats()
+  });
 }
 
 async function lookupCatalog(query, { source = null, limit = 10 } = {}) {
@@ -119,6 +250,8 @@ export function installAgentApi() {
     items,
     importState,
     exportState: () => clone(exportState()),
+    exportBundle,
+    dataStats,
     clearState: () => clone(clearState()),
     summary: () => clone(librarySummary()),
     matchLibrary: matchCurrentLibrary,

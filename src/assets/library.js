@@ -164,8 +164,29 @@ export function importState(input, { source = 'import', merge = true } = {}) {
   };
 }
 
-export function matchLibrary(items) {
-  const library = loadLibrary();
+const STATE_PRIORITY = {
+  ignored: 5,
+  owned: 4,
+  subscription: 3,
+  watch: 2,
+  wishlist: 1
+};
+
+function chooseTitleEntry(existing, incoming) {
+  if (!existing) return incoming;
+  const stateDiff = (STATE_PRIORITY[incoming.state] || 0) - (STATE_PRIORITY[existing.state] || 0);
+  if (stateDiff) return stateDiff > 0 ? incoming : existing;
+  return chooseEntry(existing, incoming);
+}
+
+function entryTitleKeys(entry) {
+  const keys = [entry.titleKey];
+  if (Array.isArray(entry.aliases)) keys.push(...entry.aliases.map((title) => titleKey(title)));
+  if (entry.catalogTitle) keys.push(titleKey(entry.catalogTitle));
+  return [...new Set(keys.filter(Boolean))];
+}
+
+export function matchLibrary(items, library = loadLibrary()) {
   const direct = new Map();
   const exactIds = new Map();
   const storeTitles = new Map();
@@ -174,8 +195,10 @@ export function matchLibrary(items) {
   for (const entry of library.items) {
     if (entry.dealKey) direct.set(entry.dealKey, entry);
     if (entry.store && entry.id) exactIds.set(`${entry.store}:${String(entry.id).toLowerCase()}`, entry);
-    if (entry.store && entry.titleKey) storeTitles.set(`${entry.store}:${entry.titleKey}`, entry);
-    if (entry.titleKey && !allTitles.has(entry.titleKey)) allTitles.set(entry.titleKey, entry);
+    for (const key of entryTitleKeys(entry)) {
+      if (entry.store) storeTitles.set(`${entry.store}:${key}`, entry);
+      allTitles.set(key, chooseTitleEntry(allTitles.get(key), entry));
+    }
   }
 
   const matches = new Map();
@@ -190,21 +213,47 @@ export function matchLibrary(items) {
       entry = allTitles.get(item.titleKey || titleKey(item.title));
       confidence = entry ? 'cross-title' : null;
     }
-    if (entry) matches.set(item.key, { state: entry.state, confidence, entry });
+    if (entry) matches.set(item.key, { state: entry.state, confidence, entry, crossStore: entry.store !== item.source });
   }
   return matches;
 }
 
+export function libraryBreakdown(library = loadLibrary()) {
+  const counts = {};
+  const stores = {};
+  const evidenceTypes = {};
+  let exactIds = 0;
+  let titleOnly = 0;
+  let manual = 0;
+  let catalogResolved = 0;
+  for (const entry of library.items) {
+    counts[entry.state] = (counts[entry.state] || 0) + 1;
+    stores[entry.store] = (stores[entry.store] || 0) + 1;
+    const evidenceType = entry.evidence?.type || 'unknown';
+    evidenceTypes[evidenceType] = (evidenceTypes[evidenceType] || 0) + 1;
+    if (entry.id) exactIds += 1;
+    else titleOnly += 1;
+    if (entry.confidence === 'manual' || entry.evidence?.type === 'manual') manual += 1;
+    if (entry.resolution?.type === 'offline-catalog') catalogResolved += 1;
+  }
+  return {
+    counts,
+    stores,
+    evidenceTypes,
+    exactIds,
+    titleOnly,
+    manual,
+    catalogResolved
+  };
+}
+
 export function summary() {
   const library = loadLibrary();
-  const counts = {};
-  for (const entry of library.items) counts[entry.state] = (counts[entry.state] || 0) + 1;
   return {
     schema: library.schema,
     generatedAt: library.generatedAt,
     total: library.items.length,
-    counts,
-    stores: [...new Set(library.items.map((entry) => entry.store))].sort()
+    ...libraryBreakdown(library)
   };
 }
 
@@ -235,9 +284,12 @@ function manualDealEntry(item, state) {
 export function setDealState(item, state) {
   if (state !== null && !VALID_STATES.has(state)) throw new Error(`Unsupported state ${state}`);
   const library = loadLibrary();
-  library.items = library.items.filter((entry) => entry.dealKey !== item.key);
-  if (state) library.items.push(manualDealEntry(item, state));
-  saveLibrary(library);
+  const next = {
+    ...library,
+    items: library.items.filter((entry) => entry.dealKey !== item.key)
+  };
+  if (state) next.items.push(manualDealEntry(item, state));
+  saveLibrary(next);
   window.dispatchEvent(new CustomEvent('deals-library-change', { detail: { source: 'manual' } }));
   return summary();
 }

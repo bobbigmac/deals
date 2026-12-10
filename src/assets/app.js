@@ -1,13 +1,17 @@
 // Boot note for agents: the formal interface is window.dealsAgent, installed
 // before dashboard initialisation. The visible page remains usable without an
-// agent; API state never leaves localStorage or the user's browser.
+// agent; API state never leaves this browser's IndexedDB/local storage.
 import { importState, installLibraryApi, summary, exportState, clearState } from './library.js';
 import { initDashboard } from './view.js';
 import { installAgentApi } from './agent-api.js';
+import { initDataStatsPanel } from './data-stats.js';
+import { initLibraryStore } from './state.js';
 
+await initLibraryStore();
 installLibraryApi();
 installAgentApi();
 initDashboard();
+initDataStatsPanel();
 
 function writeSummary(note = null) {
   const target = document.querySelector('#library-summary');

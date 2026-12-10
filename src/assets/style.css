@@ -146,7 +146,8 @@ main {
 .source-status,
 .library-callout,
 .library-tools,
-.schema-notes {
+.schema-notes,
+.data-stats-panel {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -233,6 +234,74 @@ textarea {
   gap: 0.4rem 1rem;
   margin: 0;
   padding-inline-start: 1.2rem;
+}
+
+.agent-callout {
+  color: var(--text) !important;
+  font-weight: 700;
+  font-size: 1.06rem;
+}
+
+.data-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 1rem;
+}
+
+.data-stats-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--panel-strong) 55%, transparent);
+  padding: 1rem;
+}
+
+.data-stats-card h3 {
+  margin-block-start: 0;
+}
+
+.data-stats-card p {
+  color: var(--muted);
+}
+
+.data-stat-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 0.65rem;
+  margin-block: 0.8rem;
+}
+
+.data-stat {
+  display: grid;
+  gap: 0.1rem;
+  align-content: start;
+}
+
+.data-stat span,
+.data-stat small {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.data-stat strong {
+  font-size: 1.02rem;
+}
+
+.data-stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.data-stats-table th,
+.data-stats-table td {
+  border-top: 1px solid var(--line);
+  padding: 0.35rem 0.4rem;
+  text-align: start;
+}
+
+.data-stats-loading,
+.data-stats-error {
+  color: var(--muted);
 }
 
 .deal-section,
