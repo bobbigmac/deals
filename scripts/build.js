@@ -25,7 +25,8 @@ async function main() {
   writeText(path.join(DIST_ROOT, 'index.html'), renderIndex({
     featured: publish.featured,
     manifest: publish.manifest,
-    generatedAt
+    generatedAt,
+    items: publish.markets.flatMap((market) => market.items)
   }));
   writeText(path.join(DIST_ROOT, 'library', 'index.html'), renderLibraryPage());
   renderMiscFiles(DIST_ROOT);

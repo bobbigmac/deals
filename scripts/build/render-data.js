@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { contentHash, readJson, sha256, writeJsonAtomic } from '../cache/io.js';
+import { contentHash, readJson, sha256, titleKey, writeJsonAtomic } from '../cache/io.js';
 import { listMarketKeys, readMarket } from '../cache/shards.js';
 import { readCatalog } from '../catalog/ephellon.js';
 
@@ -28,6 +28,41 @@ function publishOffer(offer) {
   };
 }
 
+const PLAYSTATION_GAME_CLASSIFICATIONS = new Set([
+  'full game',
+  'game bundle',
+  'premium edition',
+  'bundle'
+]);
+
+export function isDlcLikeTitle(title) {
+  const key = ` ${titleKey(title)} `;
+  return [
+    ' dlc ',
+    ' add on ',
+    ' addon ',
+    ' season pass ',
+    ' expansion pass ',
+    ' booster course pass '
+  ].some((phrase) => key.includes(phrase));
+}
+
+export function publishContentKind(item) {
+  if (item.contentKind === 'dlc') return 'dlc';
+  const meta = item.sourceMeta || {};
+  if (item.source === 'xbox') {
+    const productType = String(meta.productType || '').toLowerCase();
+    const productKind = String(meta.productKind || '').toLowerCase();
+    if ((productType && productType !== 'game') || (productKind && productKind !== 'game')) return 'dlc';
+  }
+  if (item.source === 'playstation' && meta.classification) {
+    const classification = String(meta.classification).toLowerCase();
+    return PLAYSTATION_GAME_CLASSIFICATIONS.has(classification) ? 'game' : 'dlc';
+  }
+  if (isDlcLikeTitle(item.title)) return 'dlc';
+  return item.contentKind || 'game';
+}
+
 export function publishItem(item) {
   const primary = primaryOffer(item);
   return {
@@ -43,7 +78,7 @@ export function publishItem(item) {
     image: item.image || null,
     platforms: item.platforms || [],
     genres: item.genres || [],
-    kind: item.contentKind || 'game',
+    kind: publishContentKind(item),
     rank: Number.isFinite(item.sourceRank) ? item.sourceRank : 999999,
     price: primary ? publishOffer(primary).price : null,
     priceObservation: item.sourceMeta?.priceObservation || null,
@@ -169,12 +204,13 @@ export function writePublishData(cacheRoot, distRoot, generatedAt) {
   }
 
   const flat = markets.flatMap((market) => market.items);
-  const byDiscount = [...flat].sort((a, b) => (b.price.discount || 0) - (a.price.discount || 0) || a.price.current - b.price.current).slice(0, 24);
-  const endingSoon = [...flat]
+  const featurePool = flat.filter((item) => item.kind !== 'dlc');
+  const byDiscount = [...featurePool].sort((a, b) => (b.price.discount || 0) - (a.price.discount || 0) || a.price.current - b.price.current).slice(0, 24);
+  const endingSoon = [...featurePool]
     .filter((item) => item.price.endsAt)
     .sort((a, b) => a.price.endsAt.localeCompare(b.price.endsAt))
     .slice(0, 24);
-  const perStore = Object.fromEntries(markets.map((market) => [market.source, market.items.slice(0, 12)]));
+  const perStore = Object.fromEntries(markets.map((market) => [market.source, market.items.filter((item) => item.kind !== 'dlc').slice(0, 12)]));
   const featured = {
     schemaVersion: 1,
     generatedAt,

@@ -4,6 +4,9 @@
 // keep exported state canonical and free of credentials, cookies, payment data
 // or unrelated personally identifying export rows.
 import { clearLibrary, emptyLibrary, loadLibrary, saveLibrary } from './state.js';
+import { titleKey } from './title-key.js';
+
+export { titleKey } from './title-key.js';
 
 const VALID_STATES = new Set(['owned', 'subscription', 'wishlist', 'ignored', 'watch']);
 const CONFIDENCE_RANK = {
@@ -13,18 +16,6 @@ const CONFIDENCE_RANK = {
   'cross-title': 2,
   uncertain: 1
 };
-
-export function titleKey(title) {
-  return String(title || '')
-    .replace(/[™®©]/g, '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
-    .replace(/\s+/g, ' ');
-}
 
 function normalizeEntry(raw, index, source = 'import') {
   if (!raw || typeof raw !== 'object') return { error: `row ${index + 1}: not an object` };

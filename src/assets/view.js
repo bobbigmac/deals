@@ -6,6 +6,8 @@
 // history truth.
 import { matchLibrary, titleKey, toggleDealState } from './library.js';
 import { loadSettings, saveSettings } from './state.js';
+import { dealCardHtml, formatMoney } from './deal-card.js';
+import { buildCrossStorePriceIndex } from './cross-store.js';
 
 const DATA_BASE = new URL('../data/', import.meta.url);
 const PAGE_SIZE = 200;
@@ -19,6 +21,7 @@ let catalogEntries = new Map();
 let catalogLoadPromise = null;
 let catalogRequestKey = '';
 let catalogRequestInFlight = false;
+let crossStorePriceIndex = new Map();
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -29,11 +32,6 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-function formatMoney(minor, currency = 'GBP') {
-  if (!Number.isFinite(minor)) return '';
-  return new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(minor / 100);
-}
-
 function savingsMinor(item) {
   if (!Number.isFinite(item.price?.original) || !Number.isFinite(item.price?.current)) return 0;
   return Math.max(0, item.price.original - item.price.current);
@@ -41,18 +39,6 @@ function savingsMinor(item) {
 
 function isLowestSeen(item) {
   return ['new-low', 'matches-low'].includes(item.priceObservation?.signal);
-}
-
-function priceSignalHtml(observation) {
-  if (!observation) return '';
-  if (observation.signal === 'new-low') return '<span class="best-price-badge is-new">new lowest seen</span>';
-  if (observation.signal === 'matches-low') return '<span class="best-price-badge">lowest seen</span>';
-  return '';
-}
-
-function formatDateTime(value) {
-  if (!value) return '';
-  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/London' }).format(new Date(value));
 }
 
 function sourceLabel(source) {
@@ -80,6 +66,7 @@ export async function loadDealData() {
     sourceOrder = new Map(manifest.markets.map((market, index) => [market.source, index]));
     allItems = payloads.flatMap((payload) => payload.items || []);
     itemByKey = new Map(allItems.map((item) => [item.key, item]));
+    crossStorePriceIndex = buildCrossStorePriceIndex(allItems);
     window.dealsDataItems = allItems;
     return { manifest, items: allItems };
   })();
@@ -168,48 +155,6 @@ function catalogHtml(query, controls) {
 </section>`;
 }
 
-function stateBadge(match) {
-  if (!match) return '';
-  const labels = {
-    owned: 'Owned',
-    subscription: 'Subscription',
-    wishlist: 'Wishlist',
-    ignored: 'Rejected',
-    watch: 'Watching'
-  };
-  const confidence = match.confidence === 'cross-title' || match.confidence === 'store-title' ? ` <small>${escapeHtml(match.confidence)}</small>` : '';
-  return `<span class="library-badge state-${escapeHtml(match.state)}">${escapeHtml(labels[match.state] || match.state)}${confidence}</span>`;
-}
-
-function cardHtml(item, match) {
-  const price = item.price || {};
-  const discount = Number.isFinite(price.discount) ? `${Math.round(price.discount)}% off` : 'Sale';
-  const ends = price.endsAt ? `<span class="deal-ending">ends ${escapeHtml(formatDateTime(price.endsAt))}</span>` : '';
-  const image = item.image
-    ? `<img src="${escapeHtml(item.image)}" alt="" loading="lazy" decoding="async">`
-    : '<span class="image-placeholder" aria-hidden="true">No image</span>';
-  const platforms = (item.platforms || []).slice(0, 4).map((platform) => `<span>${escapeHtml(platform)}</span>`).join('');
-  const savings = savingsMinor(item)
-    ? `<span class="deal-saving">save ${escapeHtml(formatMoney(savingsMinor(item), price.currency))}</span>`
-    : '';
-  const priceSignal = priceSignalHtml(item.priceObservation);
-  const active = match?.state || '';
-  return `<article class="deal-card${match ? ` has-state state-${escapeHtml(match.state)}` : ''}" data-key="${escapeHtml(item.key)}" data-source="${escapeHtml(item.source)}">
-  <a class="deal-image" href="${escapeHtml(item.url)}" rel="noopener noreferrer">${image}<span class="discount-badge">${escapeHtml(discount)}</span></a>
-  <div class="deal-body">
-    <p class="deal-store">${escapeHtml(sourceLabel(item.source))} ${stateBadge(match)}</p>
-    <h3><a href="${escapeHtml(item.url)}" rel="noopener noreferrer">${escapeHtml(item.title)}</a></h3>
-    <p class="deal-price"><strong>${escapeHtml(formatMoney(price.current, price.currency))}</strong> <s>${escapeHtml(formatMoney(price.original, price.currency))}</s> <span>${escapeHtml(discount)}</span>${savings}</p>
-    <p class="deal-meta">${priceSignal}${platforms}${ends}</p>
-    <div class="library-actions" role="group" aria-label="Library state for ${escapeHtml(item.title)}">
-      <button type="button" data-library-action="owned" data-key="${escapeHtml(item.key)}"${active === 'owned' ? ' aria-pressed="true"' : ''}>Own</button>
-      <button type="button" data-library-action="ignored" data-key="${escapeHtml(item.key)}"${active === 'ignored' ? ' aria-pressed="true"' : ''}>Reject</button>
-      <button type="button" data-library-action="watch" data-key="${escapeHtml(item.key)}"${active === 'watch' ? ' aria-pressed="true"' : ''}>Watch</button>
-    </div>
-  </div>
-</article>`;
-}
-
 function priceInputMinor(selector) {
   const raw = document.querySelector(selector)?.value.trim() || '';
   if (!raw) return null;
@@ -228,6 +173,7 @@ function readControls() {
     priceMax: priceInputMinor('#filter-price-max'),
     stores: checkedStores,
     lowestOnly: document.querySelector('#filter-lowest-only')?.checked === true,
+    hideDlc: document.querySelector('#filter-hide-dlc')?.checked === true,
     hideOwned: document.querySelector('#filter-hide-owned')?.checked === true,
     showIgnored: document.querySelector('#filter-show-ignored')?.checked === true
   };
@@ -241,6 +187,7 @@ function applyFilters(items, controls, matches) {
     if (Number.isFinite(controls.priceMin) && item.price.current < controls.priceMin) return false;
     if (Number.isFinite(controls.priceMax) && item.price.current > controls.priceMax) return false;
     if (controls.lowestOnly && !isLowestSeen(item)) return false;
+    if (controls.hideDlc && item.kind === 'dlc') return false;
     const match = matches.get(item.key);
     if (match?.state === 'ignored' && !controls.showIgnored) return false;
     if (controls.hideOwned && ['owned', 'subscription'].includes(match?.state)) return false;
@@ -252,11 +199,16 @@ function applyFilters(items, controls, matches) {
   });
 }
 
+function crossStoreLowestPrice(item) {
+  const rows = crossStorePriceIndex.get(item.key);
+  return rows?.length ? rows[0].current : item.price.current;
+}
+
 function sortItems(items, sort) {
   const sorted = [...items];
   if (sort === 'discount') sorted.sort((a, b) => (b.price.discount || 0) - (a.price.discount || 0) || a.price.current - b.price.current);
   else if (sort === 'savings') sorted.sort((a, b) => savingsMinor(b) - savingsMinor(a) || (b.price.discount || 0) - (a.price.discount || 0));
-  else if (sort === 'price') sorted.sort((a, b) => a.price.current - b.price.current);
+  else if (sort === 'price') sorted.sort((a, b) => crossStoreLowestPrice(a) - crossStoreLowestPrice(b));
   else if (sort === 'title') sorted.sort((a, b) => a.title.localeCompare(b.title));
   else if (sort === 'ending') sorted.sort((a, b) => (a.price.endsAt || '9999').localeCompare(b.price.endsAt || '9999'));
   else if (sort === 'changed') sorted.sort((a, b) => (b.lastChangedAt || '').localeCompare(a.lastChangedAt || ''));
@@ -282,6 +234,7 @@ function urlControlSettings() {
   }
   if (params.has('stores')) settings.stores = (params.get('stores') || '').split(',').filter(Boolean);
   if (params.has('lowest')) settings.lowestOnly = ['1', 'true', 'yes'].includes(params.get('lowest'));
+  if (params.has('dlc')) settings.hideDlc = params.get('dlc') !== 'show';
   if (params.has('owned')) settings.hideOwned = params.get('owned') !== 'show';
   if (params.has('rejected')) settings.showIgnored = params.get('rejected') === 'show';
   return settings;
@@ -298,6 +251,7 @@ function updateUrlState(controls) {
   const allStoreCount = document.querySelectorAll('#store-filters input[type="checkbox"]').length;
   if (controls.stores.length !== allStoreCount) params.set('stores', controls.stores.join(','));
   if (controls.lowestOnly) params.set('lowest', '1');
+  if (!controls.hideDlc) params.set('dlc', 'show');
   if (!controls.hideOwned) params.set('owned', 'show');
   if (controls.showIgnored) params.set('rejected', 'show');
   const query = params.toString();
@@ -317,6 +271,7 @@ function updateActiveFilterSummary(controls) {
   if (Number.isFinite(controls.priceMax)) parts.push(`price ≤ ${formatMoney(controls.priceMax, 'GBP')}`);
   if (controls.stores.length !== allStoreCount) parts.push(`${controls.stores.length}/${allStoreCount} stores`);
   if (controls.lowestOnly) parts.push('lowest-seen only');
+  if (controls.hideDlc) parts.push('DLC hidden');
   if (controls.hideOwned) parts.push('owned hidden');
   if (controls.showIgnored) parts.push('rejected shown');
   target.textContent = parts.length ? `${parts.length} active filter${parts.length === 1 ? '' : 's'}: ${parts.join(' · ')}` : 'No personal filters active.';
@@ -333,7 +288,10 @@ export function renderDashboard() {
   const matches = matchLibrary(allItems);
   const filtered = sortItems(applyFilters(allItems, controls, matches), controls.sort);
   const visible = filtered.slice(0, visibleLimit);
-  const cards = visible.map((item) => cardHtml(item, matches.get(item.key))).join('\n');
+  const cards = visible.map((item) => dealCardHtml(item, {
+    match: matches.get(item.key),
+    crossPrices: crossStorePriceIndex.get(item.key) || []
+  })).join('\n');
   const more = filtered.length > visible.length
     ? `<p class="show-more-row"><button type="button" id="show-more-deals">Show ${Math.min(PAGE_SIZE, filtered.length - visible.length)} more of ${filtered.length - visible.length} remaining</button></p>`
     : '';
@@ -358,6 +316,7 @@ function applyStoredSettings() {
   const priceMin = document.querySelector('#filter-price-min');
   const priceMax = document.querySelector('#filter-price-max');
   const lowestOnly = document.querySelector('#filter-lowest-only');
+  const hideDlc = document.querySelector('#filter-hide-dlc');
   const hideOwned = document.querySelector('#filter-hide-owned');
   const showIgnored = document.querySelector('#filter-show-ignored');
   if (search) search.value = settings.search || '';
@@ -366,6 +325,7 @@ function applyStoredSettings() {
   if (priceMin) priceMin.value = Number.isFinite(settings.priceMin) ? moneyMajor(settings.priceMin) : '';
   if (priceMax) priceMax.value = Number.isFinite(settings.priceMax) ? moneyMajor(settings.priceMax) : '';
   if (lowestOnly) lowestOnly.checked = settings.lowestOnly === true;
+  if (hideDlc) hideDlc.checked = settings.hideDlc !== false;
   if (hideOwned) hideOwned.checked = settings.hideOwned === true;
   if (showIgnored) showIgnored.checked = settings.showIgnored === true;
   if (Array.isArray(settings.stores)) {
@@ -406,6 +366,7 @@ export async function initDashboard() {
     const priceMin = document.querySelector('#filter-price-min');
     const priceMax = document.querySelector('#filter-price-max');
     const lowestOnly = document.querySelector('#filter-lowest-only');
+    const hideDlc = document.querySelector('#filter-hide-dlc');
     const hideOwned = document.querySelector('#filter-hide-owned');
     const showIgnored = document.querySelector('#filter-show-ignored');
     if (search) search.value = '';
@@ -414,11 +375,12 @@ export async function initDashboard() {
     if (priceMin) priceMin.value = '';
     if (priceMax) priceMax.value = '';
     if (lowestOnly) lowestOnly.checked = false;
+    if (hideDlc) hideDlc.checked = true;
     if (hideOwned) hideOwned.checked = true;
     if (showIgnored) showIgnored.checked = false;
     for (const input of document.querySelectorAll('#store-filters input[type="checkbox"]')) input.checked = true;
     visibleLimit = PAGE_SIZE;
-    saveSettings({ ...defaults, search: '', sort: 'rank', minDiscount: 0, priceMin: null, priceMax: null, stores: null, lowestOnly: false, hideOwned: true, showIgnored: false });
+    saveSettings({ ...defaults, search: '', sort: 'rank', minDiscount: 0, priceMin: null, priceMax: null, stores: null, lowestOnly: false, hideDlc: true, hideOwned: true, showIgnored: false });
     renderDashboard();
   });
 

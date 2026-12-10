@@ -11,6 +11,11 @@
   --good: #66d98a;
   --warn: #ffd37a;
   --bad: #ff9c9c;
+  --store-xbox: #4fc76f;
+  --store-playstation: #49a7ff;
+  --store-nintendo: #ff4b55;
+  --store-steam: #6f9fd8;
+  --store-google-play: #e9e7e2;
   --radius: 3px;
   --shadow: 0 16px 48px rgb(0 0 0 / 0.28);
   --display-font: "Bricolage Grotesque", "Libre Franklin", ui-sans-serif, system-ui, sans-serif;
@@ -28,6 +33,11 @@
   --line: #d5d9de;
   --accent: #075d91;
   --accent-strong: #06486f;
+  --store-xbox: #107c10;
+  --store-playstation: #0067c0;
+  --store-nintendo: #c8000d;
+  --store-steam: #1b5a8a;
+  --store-google-play: #3d4752;
   --shadow: 0 16px 48px rgb(45 38 25 / 0.12);
 }
 
@@ -198,6 +208,25 @@ textarea {
 
 #deal-controls input[type="search"] {
   width: min(22rem, 70vw);
+}
+
+.input-with-suffix {
+  display: inline-block;
+  position: relative;
+}
+
+.input-with-suffix input {
+  padding-inline-end: 1.75rem !important;
+  width: 5.75rem;
+}
+
+.input-with-suffix > span {
+  color: var(--muted);
+  pointer-events: none;
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 #deal-controls fieldset {
@@ -855,16 +884,98 @@ textarea {
   font-variant-numeric: tabular-nums;
 }
 
-.deal-saving {
-  color: var(--warn);
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
 .deal-meta span {
   border-radius: 2px;
   font-size: 0.74rem;
   padding: 0.12rem 0.35rem;
+}
+
+.platform-chip,
+.price-chip {
+  --store-color: var(--muted);
+}
+
+.platform-chip.store-xbox,
+.price-chip.store-xbox {
+  --store-color: var(--store-xbox);
+}
+
+.platform-chip.store-playstation,
+.price-chip.store-playstation {
+  --store-color: var(--store-playstation);
+}
+
+.platform-chip.store-nintendo,
+.price-chip.store-nintendo {
+  --store-color: var(--store-nintendo);
+}
+
+.platform-chip.store-steam,
+.price-chip.store-steam {
+  --store-color: var(--store-steam);
+}
+
+.platform-chip.store-google-play,
+.price-chip.store-google-play {
+  --store-color: var(--store-google-play);
+}
+
+.platform-chip {
+  background: color-mix(in srgb, var(--store-color) 16%, transparent);
+  border-color: color-mix(in srgb, var(--store-color) 70%, var(--line)) !important;
+  color: var(--store-color);
+  font-weight: 750;
+}
+
+.cross-store-prices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.price-chip {
+  align-items: baseline;
+  background: color-mix(in srgb, var(--store-color) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--store-color) 64%, var(--line));
+  border-radius: 2px;
+  color: var(--store-color);
+  display: inline-flex;
+  font-size: 0.74rem;
+  gap: 0.28rem;
+  line-height: 1.2;
+  padding: 0.15rem 0.34rem;
+  text-decoration: none;
+}
+
+.price-chip strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.price-chip em {
+  color: var(--good);
+  font-size: 0.66rem;
+  font-style: normal;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.price-chip.is-lowest {
+  border-color: var(--good);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--good) 45%, transparent);
+}
+
+.kind-badge {
+  border-color: var(--warn) !important;
+  color: var(--warn) !important;
+}
+
+.ending-badge {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border-color: var(--accent) !important;
+  color: var(--accent-strong) !important;
+  font-weight: 800;
+  position: relative;
 }
 
 .best-price-badge {
