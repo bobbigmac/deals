@@ -3,8 +3,8 @@ devin-sessionlog: user-input
 session_id: wonderful-ditto
 session_title: "wonderful-ditto"
 created: 2026-12-10 03:36:29 UTC
-last_activity: 2026-12-10 17:46:16 UTC
-entries: 1
+last_activity: 2026-12-10 18:51:34 UTC
+entries: 0
 ---
 
 # wonderful-ditto
@@ -13,7 +13,7 @@ User input log — removed and locked against backfill.
 
 The original session entries were removed by user request because the log captured private account/library collection details. This file is intentionally retained as a tombstone carrier: the logger resolves sessions by the front-matter `session_id`, and the removal markers below are the documented mechanism that prevents incremental backfill from re-creating deleted entries.
 
-<!-- removed-at: 2026-12-10 15:48:16 UTC; rows-scanned: 4169; message ids suppressed: 55 -->
+<!-- removed-at: 2026-12-10 18:51:34 UTC; active-markers-suppressed: 8; message ids suppressed: 80 -->
 
 <!-- devin-sessionlog:removed m:01de30a3-7f7f-4f3e-aed8-07458be28d99 -->
 <!-- devin-sessionlog:removed m:05e40586-ad70-4f1d-b419-cbedca9fa5a5 -->
@@ -47,78 +47,53 @@ The original session entries were removed by user request because the log captur
 <!-- devin-sessionlog:removed m:c550cbce-9ace-4c6c-9e8c-282a52883887 -->
 <!-- devin-sessionlog:removed m:fb581e4d-13f7-40c1-aef1-ca3fee814dc9 -->
 <!-- devin-sessionlog:removed m:ff5d8f4a-a228-440b-8b55-44f6f50d3563 -->
+<!-- devin-sessionlog:removed m:hook:01dc7e19-7792-4850-bfd2-89c14c23ec46 -->
 <!-- devin-sessionlog:removed m:hook:08408569-9703-4d17-b0c1-1e0bde3e6c92 -->
+<!-- devin-sessionlog:removed m:hook:0d6ecabb-0136-4c42-8ad1-d80078bff277 -->
+<!-- devin-sessionlog:removed m:hook:16f6372d-04e0-43c2-ac57-a4b9b700a53c -->
+<!-- devin-sessionlog:removed m:hook:1ca85cb6-aa1e-4b4f-bffc-766fa86ffc46 -->
 <!-- devin-sessionlog:removed m:hook:21eafff4-b0e3-4894-b33e-b5c77edf25d2 -->
 <!-- devin-sessionlog:removed m:hook:28d4e394-1c6f-46c2-9457-e6aa93c83e5f -->
 <!-- devin-sessionlog:removed m:hook:28d8741b-e51a-478c-81c6-262e3fd564ea -->
 <!-- devin-sessionlog:removed m:hook:294795d9-4136-4757-99f5-63335bedb32a -->
+<!-- devin-sessionlog:removed m:hook:2a01eda3-3694-47f1-a5f7-01b590fee288 -->
 <!-- devin-sessionlog:removed m:hook:2ad1de40-bc6d-4832-98d2-294a0103c2c5 -->
 <!-- devin-sessionlog:removed m:hook:37425adc-02d2-4a2a-83a5-3cd87ca49667 -->
+<!-- devin-sessionlog:removed m:hook:3abdd93e-857b-45e1-a474-9e94930f933f -->
 <!-- devin-sessionlog:removed m:hook:411ac8a9-105b-42ad-bd87-ef4f88bcabc4 -->
 <!-- devin-sessionlog:removed m:hook:4aa44c95-6d0a-448a-a3e0-40b54a6d7424 -->
 <!-- devin-sessionlog:removed m:hook:4bf25d7d-7e67-4cde-b437-f2cf12339738 -->
 <!-- devin-sessionlog:removed m:hook:4f954957-f4ed-42c4-94ca-42ef1552da7f -->
 <!-- devin-sessionlog:removed m:hook:559a98b4-c603-4b67-9160-c9e17efe1bfb -->
+<!-- devin-sessionlog:removed m:hook:5a04ad83-4b0c-41ae-a387-cef8febde570 -->
+<!-- devin-sessionlog:removed m:hook:5e6a2971-dbdf-4208-af37-21a861f1bb2d -->
+<!-- devin-sessionlog:removed m:hook:6577fcc7-1909-4244-a98f-a80ae01bfa6a -->
+<!-- devin-sessionlog:removed m:hook:6ef56cda-b7e8-4e11-97e3-0e78f129f3e0 -->
+<!-- devin-sessionlog:removed m:hook:72934eec-533a-457d-8089-3127ea698eca -->
+<!-- devin-sessionlog:removed m:hook:75efe8e1-fff4-44b9-8271-1c999dca9352 -->
 <!-- devin-sessionlog:removed m:hook:7605c519-a605-42f9-a13e-5e139b7e8500 -->
 <!-- devin-sessionlog:removed m:hook:81515d66-878e-492e-af7c-8fdb9b73ba61 -->
+<!-- devin-sessionlog:removed m:hook:8710195a-be18-4cb0-89bc-0b734285f315 -->
+<!-- devin-sessionlog:removed m:hook:8d77e893-f5fa-4274-b029-07fddd5c6fa0 -->
+<!-- devin-sessionlog:removed m:hook:9d892e55-f6e4-4991-a385-e28cf4dc0b96 -->
 <!-- devin-sessionlog:removed m:hook:9ea7f100-b17d-458d-a6d2-4437ff305ace -->
 <!-- devin-sessionlog:removed m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33 -->
 <!-- devin-sessionlog:removed m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e -->
 <!-- devin-sessionlog:removed m:hook:a2ea8de1-5e53-4d50-97f4-0f7f3c84b8fd -->
+<!-- devin-sessionlog:removed m:hook:a8fdad47-f5e1-4edb-a447-c37c79b800e6 -->
+<!-- devin-sessionlog:removed m:hook:a982ee95-9e10-44ab-ac91-4410ac11f3e4 -->
+<!-- devin-sessionlog:removed m:hook:acc6bb43-9454-48da-86aa-8a1d2fe0031e -->
+<!-- devin-sessionlog:removed m:hook:afb091d8-698b-4517-9f56-054578051715 -->
+<!-- devin-sessionlog:removed m:hook:b950ab40-f273-449d-baf1-cd709089ba93 -->
 <!-- devin-sessionlog:removed m:hook:c3aea940-d29a-431b-a6ff-67c087982257 -->
 <!-- devin-sessionlog:removed m:hook:c3f0b37f-9a7b-48f6-8049-ef043cfb1a13 -->
+<!-- devin-sessionlog:removed m:hook:cd8ec73a-fc23-4f9a-b809-6db030faf561 -->
+<!-- devin-sessionlog:removed m:hook:d44db3a7-c210-416e-a839-70b6617b6c5a -->
 <!-- devin-sessionlog:removed m:hook:db2375b7-17b0-4222-93b4-1323d21f721c -->
 <!-- devin-sessionlog:removed m:hook:e396ee7e-a474-4ba4-b075-3b0d281bec5b -->
-<!-- devin-sessionlog:removed m:hook:fbc847eb-1816-4ac0-a328-8a555469491c -->
-
+<!-- devin-sessionlog:removed m:hook:e691e796-9d67-4082-9edd-ab214b701e40 -->
+<!-- devin-sessionlog:removed m:hook:ece4a935-9522-4b62-9686-7acb0e8d2f2f -->
 <!-- devin-sessionlog:removed m:hook:eec7d7ef-a3e4-4978-91f5-7bd0c5136efd -->
-
-<!-- devin-sessionlog:removed m:hook:72934eec-533a-457d-8089-3127ea698eca -->
-
-<!-- devin-sessionlog:removed m:hook:75efe8e1-fff4-44b9-8271-1c999dca9352 -->
-
-<!-- devin-sessionlog:removed m:hook:9d892e55-f6e4-4991-a385-e28cf4dc0b96 -->
-
-<!-- devin-sessionlog:removed m:hook:0d6ecabb-0136-4c42-8ad1-d80078bff277 -->
-
-<!-- devin-sessionlog:removed m:hook:5e6a2971-dbdf-4208-af37-21a861f1bb2d -->
-
-<!-- devin-sessionlog:removed m:hook:afb091d8-698b-4517-9f56-054578051715 -->
-
-<!-- devin-sessionlog:removed m:hook:acc6bb43-9454-48da-86aa-8a1d2fe0031e -->
-
-<!-- devin-sessionlog:removed m:hook:a8fdad47-f5e1-4edb-a447-c37c79b800e6 -->
-
-<!-- devin-sessionlog:removed m:hook:2a01eda3-3694-47f1-a5f7-01b590fee288 -->
-
-<!-- devin-sessionlog:removed m:hook:8710195a-be18-4cb0-89bc-0b734285f315 -->
-
-<!-- devin-sessionlog:removed m:hook:cd8ec73a-fc23-4f9a-b809-6db030faf561 -->
-
-<!-- devin-sessionlog:removed m:hook:16f6372d-04e0-43c2-ac57-a4b9b700a53c -->
-
-<!-- removed-at: 2026-12-10 16:35:22 UTC; active entries suppressed after private-library work: 13 -->
-
-<!-- removed-at: 2026-12-10 16:41:33 UTC; final active entries suppressed: 0 -->
-
-<!-- removed-at: 2026-12-10 16:42:31 UTC; final active entries suppressed: 0 -->
-
-<!-- devin-sessionlog:removed m:hook:6ef56cda-b7e8-4e11-97e3-0e78f129f3e0 -->
-
-<!-- removed-at: 2026-12-10 16:45:01 UTC; final active entries suppressed: 1 -->
-
-<!-- devin-sessionlog:removed m:hook:8d77e893-f5fa-4274-b029-07fddd5c6fa0 -->
-
-<!-- removed-at: 2026-12-10 17:29:39 UTC; final active entries suppressed: 1 -->
-
-<!-- removed-at: 2026-12-10 17:31:18 UTC; final active entries suppressed: 0 -->
-
-<!-- devin-sessionlog:removed m:hook:01dc7e19-7792-4850-bfd2-89c14c23ec46 -->
-
-<!-- removed-at: 2026-12-10 17:40:56 UTC; final active entries suppressed: 1 -->
-
-<!-- devin-sessionlog:removed m:hook:5a04ad83-4b0c-41ae-a387-cef8febde570 -->
-
-<!-- removed-at: 2026-12-10 17:56:59 UTC; final active entries suppressed: 1 -->
+<!-- devin-sessionlog:removed m:hook:fbc847eb-1816-4ac0-a328-8a555469491c -->
 
 <!-- devin-sessionlog:end -->
