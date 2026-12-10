@@ -2,6 +2,8 @@
 
 This project is a small data product, not a scrape-and-render script. The design separates source collection, normalized state, publishable artifacts, and reader-owned library state. The immediate catalogue is games, but the schema leaves room for hardware, accessories, retail offers and other deal types without pretending they are all the same thing.
 
+The deployed implementation and endpoint notes are UK/GB/`en-GB`/GBP-specific. Region is explicit in keys and source configuration, but supporting another country is not just a matter of changing a label: a fork/operator must validate the storefront market, locale, currency, tax presentation and endpoint behaviour for that region.
+
 The neighbouring news project establishes the right broad pattern: scheduled GitHub Actions ingest into a cache branch, static Pages output built from that cache, and push-triggered builds that do not re-hit data sources. This document adapts that pattern to deals data, where records expire, coverage can be partial, and endpoint contracts drift.
 
 ## Principles

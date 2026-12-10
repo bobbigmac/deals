@@ -269,6 +269,8 @@ const expression = `window.dealsAgent.importState(${JSON.stringify(JSON.stringif
 
 The double stringification is intentional: the outer string is the JavaScript string literal evaluated by the page; the inner string is passed as text to the importer. Agents may also pass an object directly if their CDP bridge supports `returnByValue` object serialization.
 
+Generic target selection is deliberately simple and does not depend on private helper tooling: query the browser's localhost-only debugging endpoint with `/json`, select the existing `type:"page"` target by URL/title/target id, connect to its `webSocketDebuggerUrl`, and use `Runtime.evaluate` with `returnByValue:true` and `awaitPromise:true`. Do not open a replacement tab unless the user explicitly asks, do not expose the debugging port beyond localhost, and do not copy cookies/tokens or replay session-credentialed requests.
+
 This is a formal page API, not a scraping hack. It avoids simulating hundreds of clicks and keeps credentials out of the project entirely. The file-upload/paste UI remains the fallback for users who do not want to enable CDP.
 
 ## Pipeline workflow contract

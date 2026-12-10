@@ -28,6 +28,8 @@ It is a client-side-only information hub, not a store. It does not sell products
 
 The first scope is games, but the data model leaves room for hardware, accessories, retail offers and other deal types.
 
+Locale scope is deliberately narrow: the public implementation is written for UK/GB storefronts, `en-GB` endpoints/locale data and GBP prices. Do not present it as a generic international storefront layer. Consumers in other countries need to fork/adapt the source configuration and validate the market, locale, currency, tax, endpoint and storefront behaviour for their own region.
+
 Future expansion is deliberately federated rather than server-centralised. Read `docs/architecture/local-agent-plugin-ecosystem.md` before adding sources, plugins, wishlist support, retail exploration, price-history enrichment or richer client persistence. The shared backend must remain small and generic; user-specific or niche acquisition belongs to the reader's own agent/fork.
 
 ## 3. Top-level architecture
@@ -557,7 +559,14 @@ CDP contract:
 const expression = `window.dealsAgent.importState(${JSON.stringify(JSON.stringify(libraryDocument))}, { source: 'cdp', merge: true })`;
 ```
 
-For browser operation, ask the user which browser/profile/tab to use and keep the existing tab. Chromium-family browsers commonly expose CDP on localhost-only port `127.0.0.1:9222` when launched with `--remote-debugging-port=9222`; verify with `/json/version` or `/json/list`. Any CDP client can use the same page API. Do not assume a hard-coded helper path, expose the debugging port beyond localhost, copy cookies/tokens, or replay session-credentialed requests. File upload/paste remains the fallback for users who do not enable CDP.
+For browser operation, ask the user which browser/profile/tab to use and keep the existing tab. Chromium-family browsers commonly expose CDP on localhost-only port `127.0.0.1:9222` when launched with `--remote-debugging-port=9222`; verify with `/json/version` or `/json/list`. Proper generic CDP operation is simple:
+
+1. List page targets with `/json` and select the existing `type: "page"` target by URL, title or target id; do not open a replacement tab unless the user explicitly asks.
+2. Connect to that target's `webSocketDebuggerUrl` on localhost and use `Runtime.evaluate` with `returnByValue: true` and `awaitPromise: true` for page-API calls.
+3. Prefer reading DOM/React state and using the page's own controls over screenshots or synthetic bulk clicking. Screenshots are optional verification evidence, not the primary data source.
+4. If the user has their own local helper scripts, they may wrap these same steps, but the public workflow must not depend on private helper paths or one person's folder layout.
+
+Do not expose the debugging port beyond localhost, copy cookies/tokens, or replay session-credentialed requests. File upload/paste remains the fallback for users who do not enable CDP.
 
 ## 15. Dashboard behaviour and UX contract
 

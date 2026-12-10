@@ -61,6 +61,8 @@ export const agentInstructions = `# Deals library export instructions for user-c
 
 This static site accepts a reader-owned library state file. The site does not provide account access, does not need credentials, and does not upload the resulting state. Your job as the user's agent is to inspect evidence the user has explicitly asked you to use on their own machine/browser, produce the canonical state file, and then either give the user the file or inject it into an already open Deals page through CDP.
 
+This deployment and its endpoint recipes are written for UK/GB storefronts, \`en-GB\` locale data and GBP prices. They are not a generic international storefront abstraction. A consumer in another country needs to fork/adapt the configuration and validate the market, locale, currency, tax, endpoint and storefront behaviour for their own region rather than assuming these recipes transfer unchanged.
+
 ## Canonical output
 
 Write JSON with this top-level shape:
@@ -309,9 +311,12 @@ For local CDP operation, use the user's existing browser and debugging endpoint 
 - Ask the user which browser/profile and tab to use. If they already opened the storefront page, keep that tab.
 - Chromium-family browsers are commonly launched with \`--remote-debugging-port=9222\`; the endpoint should remain bound to localhost only.
 - Verify the endpoint with \`curl http://127.0.0.1:9222/json/version\` or \`/json/list\`. If it fails, ask the user to relaunch their browser with debugging enabled rather than working around it.
-- Any CDP client can evaluate JavaScript in the existing page context. If the user has their own helper/scripts, use those local tools; do not assume a hard-coded project path or copy one user's private tooling into the public workflow.
-- Prefer in-page state and the page's own controls. Capture network traffic for provenance, but never persist cookies, authorization headers, bearer/id tokens or replayable session URLs.
+- List targets with \`/json\`, choose the existing \`type: "page"\` target by URL/title/target id, and connect to that target's \`webSocketDebuggerUrl\`. Do not open a replacement tab unless the user explicitly asks.
+- Use \`Runtime.evaluate\` with \`returnByValue: true\` and \`awaitPromise: true\` for page-API calls. Any standards-compliant CDP client can do this; local helper scripts are optional conveniences, not public workflow dependencies.
+- Prefer reading DOM/React state and using the page's own controls over screenshots or synthetic bulk clicking. Screenshots are optional verification evidence, not the primary data source.
+- Capture network traffic for provenance, but never persist cookies, authorization headers, bearer/id tokens or replayable session URLs.
 - Use serial, human-plausible pacing. Back off or stop on HTTP 401/403/418/429, CAPTCHA/bot checks, unusual redirects or repeated network failure.
+- Do not assume a hard-coded helper path or copy one user's private tooling/folder layout into the public workflow.
 
 Do not expose the debugging port beyond localhost. If a login/captcha/consent wall appears on a storefront evidence page, stop and ask the user to complete it; do not attempt bypasses.
 

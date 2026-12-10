@@ -17,6 +17,8 @@ It is an information hub, not a game store. Nothing is sold here, there are no a
 
 A GitHub Action periodically collects public deal information from the supported storefronts and publishes a static site. That “server” side only collects and republishes deal data.
 
+The public implementation is written for UK/GB storefronts, `en-GB` locale data and GBP prices. It is not an international storefront abstraction: users in other countries should expect to fork/adapt the source configuration and validate the relevant market, locale, currency, tax and storefront behaviour themselves.
+
 Everything personal happens in your browser. Your owned games, rejected games, watch list, preferences and imported inventory stay on your own machine unless you choose to export them.
 
 The site is designed to be read and browsed by a human, but maintained in the client by a local operator agent acting for that human. You can point your own IDE or browser agent at the site and it can discover instructions for producing or injecting a library state file. File import remains available if you do not want browser automation.
