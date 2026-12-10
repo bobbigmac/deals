@@ -9,3 +9,62 @@ export function titleKey(title) {
     .trim()
     .replace(/\s+/g, ' ');
 }
+
+const PLATFORM_SUFFIXES = [
+  'game preview',
+  'windows pc',
+  'windows',
+  'pc',
+  'xbox series x s',
+  'xbox one',
+  'ps4 and ps5',
+  'ps4',
+  'ps5',
+  'playstation 4',
+  'playstation 5',
+  'nintendo switch',
+  'switch'
+];
+
+const EDITION_SUFFIXES = [
+  'game of the year edition',
+  'goty edition',
+  'standard edition',
+  'deluxe edition',
+  'premium edition',
+  'definitive edition',
+  'complete edition',
+  'ultimate edition',
+  'special edition',
+  'anniversary edition',
+  'gold edition',
+  'platinum edition',
+  'enhanced edition',
+  'console edition',
+  'deluxe',
+  'ultimate',
+  'complete',
+  'enhanced'
+];
+
+function stripSuffix(key, suffixes) {
+  for (const suffix of suffixes) {
+    if (key.endsWith(` ${suffix}`)) return key.slice(0, -suffix.length).trim();
+  }
+  return key;
+}
+
+// Ownership matching uses a deliberately small packaging normaliser: exact
+// platform labels and common edition suffixes are treated as storefront
+// packaging for the same game. It does not strip subtitles, remaster/remake
+// markers, sequel numbers, bundle names or DLC/pass wording; those cases stay
+// exact-only unless the operator supplies an explicit alias.
+export function ownershipTitleKey(title) {
+  let key = titleKey(title);
+  for (let index = 0; index < 4; index += 1) {
+    const next = stripSuffix(stripSuffix(key, PLATFORM_SUFFIXES), EDITION_SUFFIXES);
+    if (next === key) return key;
+    key = next;
+  }
+  return key;
+}

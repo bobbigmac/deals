@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { parseGooglePlayCollection } from '../scripts/sources/google-play.js';
 import { parseSteamResults } from '../scripts/sources/steam.js';
 import { parseLibraryInput, titleKey, matchLibrary } from '../src/assets/library.js';
+import { ownershipTitleKey } from '../src/assets/title-key.js';
 import { normalizeEphellonEntries } from '../scripts/catalog/ephellon.js';
 import { buildCatalogIndex, resolveCatalogTitle } from '../src/assets/agent-api.js';
 
@@ -53,6 +54,33 @@ test('library matching suppresses exact same title owned in another store', () =
   assert.equal(matchLibrary(items, aliasLibrary).get('playstation:example')?.state, 'owned');
 });
 
+test('ownership title keys strip only simple platform and edition packaging', () => {
+  assert.equal(ownershipTitleKey('Fallout 76 (PC)'), 'fallout 76');
+  assert.equal(ownershipTitleKey('Forza Horizon 5 Premium Edition'), 'forza horizon 5');
+  assert.equal(ownershipTitleKey('Autonauts PS4 & PS5'), 'autonauts');
+  assert.equal(ownershipTitleKey('Mortal Kombat 11 Ultimate'), 'mortal kombat 11');
+  assert.equal(ownershipTitleKey('Metro 2033 Redux'), 'metro 2033 redux');
+  assert.equal(ownershipTitleKey('Bee Simulator: The Hive'), 'bee simulator the hive');
+  assert.equal(ownershipTitleKey('Control Resonant Digital Deluxe Edition'), 'control resonant digital');
+});
+
+test('library matching uses packaging keys without treating sequels or subtitles as owned', () => {
+  const library = {
+    items: [{ store: 'xbox', title: 'Example Game', titleKey: 'example game', state: 'owned', confidence: 'store-title' }]
+  };
+  const rows = [
+    { key: 'steam:edition', source: 'steam', id: 'edition', title: 'Example Game Deluxe Edition' },
+    { key: 'steam:platform', source: 'steam', id: 'platform', title: 'Example Game (PC)' },
+    { key: 'steam:sequel', source: 'steam', id: 'sequel', title: 'Example Game 2' },
+    { key: 'steam:subtitle', source: 'steam', id: 'subtitle', title: 'Example Game: The Hive' }
+  ];
+  const matches = matchLibrary(rows, library);
+  assert.equal(matches.get('steam:edition')?.state, 'owned');
+  assert.equal(matches.get('steam:platform')?.state, 'owned');
+  assert.equal(matches.has('steam:sequel'), false);
+  assert.equal(matches.has('steam:subtitle'), false);
+});
+
 test('catalog title resolution uses exact titles or explicit aliases, never prefix guesses', () => {
   const catalog = [
     { id: 'base', title: 'Example Game', titleKey: 'example game', type: 'game' },
@@ -60,9 +88,9 @@ test('catalog title resolution uses exact titles or explicit aliases, never pref
     { id: 'edition', title: 'Example Game Deluxe Edition', titleKey: 'example game deluxe edition', type: 'game' }
   ];
   const index = buildCatalogIndex(catalog);
-  assert.equal(resolveCatalogTitle({ title: 'Example Game' }, 'test', index).entry.id, 'base');
-  assert.equal(resolveCatalogTitle({ title: 'Example Game Special Edition' }, 'test', index), null);
-  assert.equal(resolveCatalogTitle({ title: 'Example Game Special Edition', aliases: ['Example Game'] }, 'test', index).method, 'curated-alias');
+  assert.equal(resolveCatalogTitle({ title: 'Example Game' }, index).entry.id, 'base');
+  assert.equal(resolveCatalogTitle({ title: 'Example Game Special Edition' }, index), null);
+  assert.equal(resolveCatalogTitle({ title: 'Example Game Special Edition', aliases: ['Example Game'] }, index).method, 'curated-alias');
 });
 
 test('Ephellon catalog normalization keeps compact ID/title lookup data only', () => {

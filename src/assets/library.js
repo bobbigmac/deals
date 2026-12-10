@@ -4,7 +4,7 @@
 // keep exported state canonical and free of credentials, cookies, payment data
 // or unrelated personally identifying export rows.
 import { clearLibrary, emptyLibrary, loadLibrary, saveLibrary } from './state.js';
-import { titleKey } from './title-key.js';
+import { ownershipTitleKey, titleKey } from './title-key.js';
 
 export { titleKey } from './title-key.js';
 
@@ -177,11 +177,20 @@ function entryTitleKeys(entry) {
   return [...new Set(keys.filter(Boolean))];
 }
 
+function entryOwnershipKeys(entry) {
+  const keys = [entry.titleKey || titleKey(entry.title)];
+  if (Array.isArray(entry.aliases)) keys.push(...entry.aliases.map((title) => titleKey(title)));
+  if (entry.catalogTitle) keys.push(titleKey(entry.catalogTitle));
+  return [...new Set(keys.map((key) => ownershipTitleKey(key)).filter(Boolean))];
+}
+
 export function matchLibrary(items, library = loadLibrary()) {
   const direct = new Map();
   const exactIds = new Map();
   const storeTitles = new Map();
   const allTitles = new Map();
+  const storeOwnershipTitles = new Map();
+  const allOwnershipTitles = new Map();
 
   for (const entry of library.items) {
     if (entry.dealKey) direct.set(entry.dealKey, entry);
@@ -190,18 +199,32 @@ export function matchLibrary(items, library = loadLibrary()) {
       if (entry.store) storeTitles.set(`${entry.store}:${key}`, entry);
       allTitles.set(key, chooseTitleEntry(allTitles.get(key), entry));
     }
+    for (const key of entryOwnershipKeys(entry)) {
+      if (entry.store) storeOwnershipTitles.set(`${entry.store}:${key}`, entry);
+      allOwnershipTitles.set(key, chooseTitleEntry(allOwnershipTitles.get(key), entry));
+    }
   }
 
   const matches = new Map();
   for (const item of items) {
+    const exactTitleKey = item.titleKey || titleKey(item.title);
+    const ownershipKey = ownershipTitleKey(item.title);
     let entry = direct.get(item.key) || exactIds.get(`${item.source}:${String(item.id).toLowerCase()}`);
     let confidence = entry ? (entry.dealKey ? 'manual' : 'exact-id') : null;
     if (!entry) {
-      entry = storeTitles.get(`${item.source}:${item.titleKey || titleKey(item.title)}`);
+      entry = storeTitles.get(`${item.source}:${exactTitleKey}`);
       confidence = entry ? 'store-title' : null;
     }
     if (!entry) {
-      entry = allTitles.get(item.titleKey || titleKey(item.title));
+      entry = allTitles.get(exactTitleKey);
+      confidence = entry ? 'cross-title' : null;
+    }
+    if (!entry) {
+      entry = storeOwnershipTitles.get(`${item.source}:${ownershipKey}`);
+      confidence = entry ? 'store-title' : null;
+    }
+    if (!entry) {
+      entry = allOwnershipTitles.get(ownershipKey);
       confidence = entry ? 'cross-title' : null;
     }
     if (entry) matches.set(item.key, { state: entry.state, confidence, entry, crossStore: entry.store !== item.source });

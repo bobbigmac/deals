@@ -95,7 +95,7 @@ function rowTitleCandidates(row) {
 // useful review candidates, not evidence: editions, sequels and bundles often
 // share a leading title. Ambiguity stays unresolved for the LLM/operator to
 // alias explicitly rather than being "scored" into a guess.
-export function resolveCatalogTitle(row, catalog, index) {
+export function resolveCatalogTitle(row, index) {
   const keys = rowTitleCandidates(row);
   for (const key of keys) {
     const exact = chooseUnique(index.exact.get(key) || []);
@@ -142,7 +142,7 @@ async function resolveRowsFromCatalogs(rows) {
     for (const row of storeRows) {
       report.attempted += 1;
       const rowIndex = rows.indexOf(row);
-      const resolution = resolveCatalogTitle(row, catalog, index);
+      const resolution = resolveCatalogTitle(row, index);
       if (!resolution) {
         report.unresolved += 1;
         report.unresolvedRows.push({ store, title: row.title, titleKey: row.titleKey || titleKey(row.title), aliases: row.aliases || [] });
