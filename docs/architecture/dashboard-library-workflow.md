@@ -41,7 +41,8 @@ scripts/
 src/
   assets/
     app.js                     browser boot/orchestration
-    library.js                 import/export/matching/CDP API
+    agent-api.js               formal user-controlled-agent browser API
+    library.js                 import/export/matching/compatibility API
     view.js                    rendering and filtering
     state.js                   localStorage state
     style.css
@@ -86,8 +87,10 @@ Default reader preferences are generic and never server-personalised. Initial se
 | --- | --- |
 | Stores | all enabled |
 | Sort | storefront order |
-| Ignored items | hidden |
-| Owned items | shown with badge |
+| Ignored/rejected items | hidden |
+| Owned/subscription items | hidden |
+| Lowest-seen only | off |
+| Price minimum/maximum | unset |
 | Minimum discount | 0% |
 | Search | empty |
 
@@ -100,10 +103,13 @@ The first version needs these features, not a toy table:
 - search across title, publisher/developer and platform;
 - source/store checkboxes generated from the manifest;
 - platform filtering where platforms are present;
-- sort by storefront order, largest discount, lowest price, ending soon, title;
-- owned/subscription/wishlist/ignored badges;
-- per-item state controls that do not require imported data;
-- hide/show owned and hide/show ignored controls;
+- sort by storefront order, largest percentage discount, largest absolute saving, lowest price, ending soon, recently changed and title;
+- price minimum/maximum and minimum-discount filtering;
+- lowest-seen-only filtering, with labels explicitly constrained to the cache observation window rather than claiming universal all-time-low history;
+- owned/subscription/wishlist/ignored/watch badges;
+- prominent per-item Own/Reject controls plus Watch, all usable without imported data;
+- hide/show owned and hide/show rejected controls;
+- active-filter summary, clear-filter control and shareable URL query state;
 - import, paste, export and clear library controls;
 - match-confidence display for title-only matches;
 - source degradation/freshness warnings;
@@ -154,12 +160,13 @@ Canonical document:
 | `store` | required | `xbox`, `steam`, `playstation`, `nintendo`, `google-play`, or future source ID |
 | `state` | required | `owned`, `subscription`, `wishlist`, `ignored`, `watch` |
 | `id` | optional but preferred | exact storefront ID where known |
+| `dealKey` | optional | exact site-generated deal key for manual per-deal decisions |
 | `title` | optional but strongly recommended | needed for human inspection and title matching |
 | `confidence` | optional | `exact-id`, `store-title`, `cross-title`, `manual`, `uncertain` |
 | `evidence` | optional | machine-generated provenance; no credentials or private paths beyond what the user chooses to keep |
 | `aliases` | optional | alternate titles/edition names |
 
-At least one of `id` or `title` is required.
+At least one of `id`, `title` or `dealKey` is required.
 
 ### State semantics
 
@@ -205,48 +212,57 @@ Different platforms provide different evidence quality:
 | --- | --- | --- |
 | Steam | `steamapps/appmanifest_*.acf`, `libraryfolders.vdf` | installed, not necessarily currently owned in the same account if libraries are shared |
 | Xbox PC | installed package manifests/XboxGames folders, Microsoft Store package state | installation or subscription access is not permanent ownership |
-| Google Play | Android package inventory, Google Takeout/account exports where available | installed/free apps are not proof of paid ownership |
+| Google Play | Google Takeout with only Google Play Store selected, processing only `Takeout/Google Play Store/Purchase History.json`; package inventories only as secondary evidence | purchase rows usually lack package IDs; in-app purchases/subscriptions are not proof of base-game ownership; never process payment/order/device/settings data |
 | PlayStation | account/export data where available; local console storage is not generally accessible | title match may be the only practical evidence |
 | Nintendo | account/export data where available; console-local data is not generally accessible | title match may be the only practical evidence |
 
 The format permits imperfect evidence because the alternative is pretending all matches are exact. Agents should set `confidence` and `evidence.type` accurately.
 
+## Machine-readable agent discovery
+
+There is no settled web standard for page-level agent instructions. The closest emerging conventions found during implementation are:
+
+- `/llms.txt` plus `<link rel="describedby">` for a machine-readable index;
+- Vercel's proposed inline `<script type="text/llms.txt">` blocks, which browsers ignore but agents can read directly from fetched HTML;
+- proposed `llms:description` / `llms:instructions` meta tags, which are not a finished web standard but are harmless discovery hints.
+
+This project deliberately layers all three rather than inventing a single undocumented mechanism. The page head contains only a small bootstrap. Task-specific machine instructions are distributed beside the user-visible feature they describe as scoped `script[type="text/llms.txt"][data-agent-scope]` blocks. Full details live in generated `agent-instructions.md`; exact input shape lives in `ownership.schema.json`; implementation-specific notes live as comments in `assets/library.js`, `assets/view.js` and `assets/agent-api.js`. This avoids one giant hidden wall of text while letting an agent that downloads the HTML discover the next layer without executing JavaScript.
+
+Human users should only need to know that they can point a local IDE/browser agent at the site. The machine layer tells that agent how to acquire evidence, produce a file, or use CDP.
+
 ## CDP injection contract
 
-The client exposes a stable global API after boot:
+The primary client API after boot is `window.dealsAgent`:
 
 ```js
-window.dealsLibrary.importState(objectOrText, {
-  source: 'cdp',
-  merge: true
-})
+await window.dealsAgent.summary()
+await window.dealsAgent.importState(objectOrText, { source: 'cdp', merge: true })
+await window.dealsAgent.exportState()
+await window.dealsAgent.matchLibrary()
+await window.dealsAgent.items()
+await window.dealsAgent.lookupCatalog('cyberpunk', { source: 'xbox', limit: 5 })
+await window.dealsAgent.setDealState('xbox:gb:BX3M8L83BBRW', 'owned')
+await window.dealsAgent.setDealState('xbox:gb:BX3M8L83BBRW', null)
+```
+
+`window.dealsLibrary` remains as the narrower compatibility API:
+
+```js
+window.dealsLibrary.importState(objectOrText, { source: 'cdp', merge: true })
 window.dealsLibrary.exportState()
 window.dealsLibrary.clearState()
 window.dealsLibrary.summary()
 ```
 
-`importState` returns a structured summary:
-
-```json
-{
-  "ok": true,
-  "imported": 123,
-  "merged": 120,
-  "rejected": 3,
-  "matched": 96,
-  "warnings": []
-}
-```
-
-A CDP agent can call this through `Runtime.evaluate` in the open Deals tab. The public `agent-instructions.md` artifact should include the exact pattern:
+`importState` returns a structured summary containing imported/merged/changed/rejected/matched counts plus rejection reasons. A CDP agent should call the API through `Runtime.evaluate` in the user's existing open Deals tab, inspect the resolved value, and report failures rather than assuming success. When passing JSON as text, stringify twice:
 
 ```js
-const expression = `window.dealsLibrary.importState(${JSON.stringify(JSON.stringify(libraryDocument))}, { source: 'cdp', merge: true })`;
+const expression = `window.dealsAgent.importState(${JSON.stringify(JSON.stringify(libraryDocument))}, { source: 'cdp', merge: true })`;
 ```
 
 The double stringification is intentional: the outer string is the JavaScript string literal evaluated by the page; the inner string is passed as text to the importer. Agents may also pass an object directly if their CDP bridge supports `returnByValue` object serialization.
 
-This is a page API, not a scraping hack. It avoids simulating hundreds of clicks and keeps credentials out of the project entirely.
+This is a formal page API, not a scraping hack. It avoids simulating hundreds of clicks and keeps credentials out of the project entirely. The file-upload/paste UI remains the fallback for users who do not want to enable CDP.
 
 ## Pipeline workflow contract
 
@@ -327,6 +343,7 @@ export async function collect(block, context) {
     },
     items: [],
     warnings: [],
+    nextCursor: null,
     metrics: {
       requests: 0,
       bytes: 0,
@@ -336,7 +353,7 @@ export async function collect(block, context) {
 }
 ```
 
-Adapters do not write cache directly. The merge layer owns persistence. This separation is what makes validation, retries, tests and partial coverage consistent across markets.
+Adapters do not write market-item cache directly. The merge layer owns item persistence. This separation is what makes validation, retries, tests and partial coverage consistent across markets. A long-running adapter may write resumable sweep progress under `cache/sweeps/`; Steam uses this to preserve alphabetically ordered page progress across budget-limited scheduled runs. Sweep progress is not authoritative deal data: partial rows merge with `coverage.complete=false`, retirement is disabled, and only the completed sweep may be returned as full coverage.
 
 ## Initial source order
 
@@ -346,7 +363,7 @@ Implementation order follows data quality and risk:
 2. PlayStation: strong category feed, anti-CSRF header, large pages.
 3. Xbox: strong detail API but uncertain discovery path locally.
 4. Google Play: small HTML collection parser, partial coverage.
-5. Steam: optional bounded sample because the user values it less and the long tail is huge.
+5. Steam: bounded resumable sweep of games-only specials. The long tail is huge and the endpoint rate-limits bursts, so each run fetches a serial budgeted slice, checkpointing progress and completing the full sweep over multiple scheduled runs.
 
 This is not a claim that all five must be perfect in the first pass. It is the order that proves infrastructure with the least brittle sources first.
 
@@ -362,6 +379,6 @@ The first implementation is complete only when all of these are true:
 - market JSON artifacts and `data/manifest.json` are emitted;
 - ownership import accepts canonical JSON and at least CSV/newline forgiving formats;
 - manual per-item state controls persist locally;
-- `window.dealsLibrary` exists and is documented;
+- `window.dealsAgent` exists as the formal page API and `window.dealsLibrary` remains documented as the compatibility API;
 - the workflow restores/saves the cache branch exactly as documented;
-- README explains operation, schema, agent usage and limitations without treating the project as a prototype.
+- README explains the human-facing goals and scope in plain English, while AGENTS.md carries the technical operating manual, schema, agent usage and limitations without treating the project as a prototype.

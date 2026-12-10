@@ -61,10 +61,10 @@
       "ttlMinutes": 1440,
       "priority": 30,
       "operation": "snapshot",
-      "maxRequestsPerRun": 130,
+      "maxRequestsPerRun": 24,
       "maxItems": 13000,
       "maxDurationMs": 240000,
-      "requestDelayMs": 125,
+      "requestDelayMs": 2000,
       "sortBy": "Name_ASC",
       "fullSweepEveryRuns": 1
     }

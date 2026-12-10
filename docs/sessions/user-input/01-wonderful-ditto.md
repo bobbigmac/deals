@@ -3,8 +3,8 @@ devin-sessionlog: user-input
 session_id: wonderful-ditto
 session_title: "wonderful-ditto"
 created: 2026-12-10 03:36:29 UTC
-last_activity: 2026-12-10 04:50:52 UTC
-entries: 9
+last_activity: 2026-12-10 05:38:15 UTC
+entries: 11
 ---
 
 # wonderful-ditto
@@ -75,6 +75,22 @@ your image ingestion is pretty poor, and you often end up blind down rabbit-hole
 ### 2026-12-10 04:50:52 UTC
 
 the webpage (client-side only) should also contain an exposed-internal API for local-agents to operate, documented IN the page header (search for a common practice, see if one developed yet, but I'm thinking of it as like a metatag  or hidden section in the html AND a formal api inside the client INTENDED to be operated by an agent via local CDP, with file-upload (the file format defined inside the page too) as a fallback for the user who doesn't want to enable cdp but does want their local agent to produce files), it should also include information on how to find the user's real owned games and the games respective IDs from each of the concerned storefronts. Google play should use the takeout path with ONLY the play store purchases entry, I think we documented this in projects/bobdavies/my-links or maybe my-user-scripts, which also has some docs about using CDP that we can include in the machine-layer of the page). attacht he instructions for hte agent to the appropriate backend of the relevant html sections and as comments on the js, assuming the agent is going to first download the html page, and encouter some kind of AGENTS meta-instruction, then the page js/etc where additional and more specific info can be found, don't just dump a wall of text into one block, but the machine instructions BEHIND the user-visible parts that are relevant to the user (don't distract the human with the stuff intended for the machine, just let them know they can direct their local ide/agent at this site for more functionality, their agent can walk them through anything else needed). The information surface of the site should be primarily focused on what deals are available, and each should have a flag for the user to indicate they own it (for simple non-bulk usage) or don't want it (reject). Use a design-style similar to bobdavies my-apps page, borrowing some of the nicer design features of the my-videos subproject... the user here cares about when products they don't own (and have not declared disinterest) are on sale, especially for an all-time lowest-price. 
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e h:d0d0581d -->
+### 2026-12-10 05:32:40 UTC
+
+add an AGENTS.md with all the technical details so far. and a README.md that is just simple human-facing. They will not be expected to run this project, it's only about goals and a top level view of what's included in plain english, and a line at the end that says like For ALL technical info, see AGENTS.md. As far as the user cares, this is an information hub its local ide/agent can use to help maintain an uptodate dash of sales and deals they might be interested in, with known inventory tracking support and a nice UI/UX, we are not a game store, do not ship ads, it's a client-side only 'app' intended to be viewed/browsed by a human, but expected to managed and maintained, IN the client, by a local operater agent, and scripts it writes and runs on behalf of the local human. The 'server' (the github action) is only responsible for collecting deals from a few places, but the human can fork the project and have their agent do whatever they want with it. We are licensed under the CANP (Corporations Are Not People license, a sovereign license, we have a peer project here somewhere which includes it, found it here /home/bobbigmac/projects/sovereign-software-definition/conformant/CANP.md).
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33 h:2b89fece -->
+### 2026-12-10 05:38:15 UTC
+
+we can also plan to add some plugins later to also support sites like https://psprices.com/, the various store wishlists and dekudeals, and can even include some information that helps inform the agent how/where to search for additional deals (like amazon) acting AS the user, but running specific searches the user can register for things that aren't very specific. We will support fetching humblebundle and fanatical.com items for bundles too (maybe r/gamebundles will make a useful proxy for these with some light filtering), tho I think we can run both of those from our backend (I just don't want to build a plugin for everything, if we can tell the user's local agent where to find stuff and how to put it into the dataset, we can also encourage it to wire up a daily cron job or similar). This repo is public but the benefit is encouraging users to build their own systems for these things, we are basically just providing a client that is smart enough to help them do it, without putting every individual user's demands onto a single shared server, when we don't want their data, or anything, if they want to scan for deals on porn or guns I don't care because I don't, and I don't want to know if they do, I just want a nice ui for myself to track new deals that might be of interest to me, without being expsed to unrelated ads I don't care about either. To make the wishlist more useful, we'll also help support having the agent snag lowest-ever prices from say steamdb, isthereanydeal, and other places, by telling it where to find them on the web, not handling it on our server, we do NOT want user data, so it's not our job to remember all prices of every game, ever... we only care about when things are on sale, and keep only the bare minimum of information about seen-games, properly compressed by design, not a complex history of every time we ever smelled it. The client can support much more complex data, and SHOULD be using indexdb either directly or via a real good data manager (iirc, projects/gud-tools has a good example of complex long-term persistence and import/export for save, instead of depending on a server).
+
+I might even consider argos, currys, and other retail stores, target, cex/cashgenerator/cashconverter (and notes about say target/walmart in other markets), but probably best handled by just having YOU browse those sites via cdb to identify their patterns, and logging them as things a local agent might LIKE to add to ITs support tools or its local fork, rather than something we want to disgest.
 
 ---
 

@@ -1,3 +1,9 @@
+// Agent note: this module renders the user-visible deal surface. Manual card
+// actions are deterministic state transitions in library.js; agents should
+// normally call window.dealsAgent rather than clicking these buttons. The
+// default browsing intent is unowned + not-rejected deals, with lowest-seen
+// price signals treated as cache-window evidence rather than universal price
+// history truth.
 import { matchLibrary, titleKey, toggleDealState } from './library.js';
 import { loadSettings, saveSettings } from './state.js';
 
@@ -26,6 +32,22 @@ function escapeHtml(value) {
 function formatMoney(minor, currency = 'GBP') {
   if (!Number.isFinite(minor)) return '';
   return new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(minor / 100);
+}
+
+function savingsMinor(item) {
+  if (!Number.isFinite(item.price?.original) || !Number.isFinite(item.price?.current)) return 0;
+  return Math.max(0, item.price.original - item.price.current);
+}
+
+function isLowestSeen(item) {
+  return ['new-low', 'matches-low'].includes(item.priceObservation?.signal);
+}
+
+function priceSignalHtml(observation) {
+  if (!observation) return '';
+  if (observation.signal === 'new-low') return '<span class="best-price-badge is-new">new lowest seen</span>';
+  if (observation.signal === 'matches-low') return '<span class="best-price-badge">lowest seen</span>';
+  return '';
 }
 
 function formatDateTime(value) {
@@ -152,7 +174,7 @@ function stateBadge(match) {
     owned: 'Owned',
     subscription: 'Subscription',
     wishlist: 'Wishlist',
-    ignored: 'Ignored',
+    ignored: 'Rejected',
     watch: 'Watching'
   };
   const confidence = match.confidence === 'cross-title' || match.confidence === 'store-title' ? ` <small>${escapeHtml(match.confidence)}</small>` : '';
@@ -167,21 +189,32 @@ function cardHtml(item, match) {
     ? `<img src="${escapeHtml(item.image)}" alt="" loading="lazy" decoding="async">`
     : '<span class="image-placeholder" aria-hidden="true">No image</span>';
   const platforms = (item.platforms || []).slice(0, 4).map((platform) => `<span>${escapeHtml(platform)}</span>`).join('');
+  const savings = savingsMinor(item)
+    ? `<span class="deal-saving">save ${escapeHtml(formatMoney(savingsMinor(item), price.currency))}</span>`
+    : '';
+  const priceSignal = priceSignalHtml(item.priceObservation);
   const active = match?.state || '';
   return `<article class="deal-card${match ? ` has-state state-${escapeHtml(match.state)}` : ''}" data-key="${escapeHtml(item.key)}" data-source="${escapeHtml(item.source)}">
-  <a class="deal-image" href="${escapeHtml(item.url)}" rel="noopener noreferrer">${image}</a>
+  <a class="deal-image" href="${escapeHtml(item.url)}" rel="noopener noreferrer">${image}<span class="discount-badge">${escapeHtml(discount)}</span></a>
   <div class="deal-body">
     <p class="deal-store">${escapeHtml(sourceLabel(item.source))} ${stateBadge(match)}</p>
     <h3><a href="${escapeHtml(item.url)}" rel="noopener noreferrer">${escapeHtml(item.title)}</a></h3>
-    <p class="deal-price"><strong>${escapeHtml(formatMoney(price.current, price.currency))}</strong> <s>${escapeHtml(formatMoney(price.original, price.currency))}</s> <span>${escapeHtml(discount)}</span></p>
-    <p class="deal-meta">${platforms}${ends}</p>
+    <p class="deal-price"><strong>${escapeHtml(formatMoney(price.current, price.currency))}</strong> <s>${escapeHtml(formatMoney(price.original, price.currency))}</s> <span>${escapeHtml(discount)}</span>${savings}</p>
+    <p class="deal-meta">${priceSignal}${platforms}${ends}</p>
     <div class="library-actions" role="group" aria-label="Library state for ${escapeHtml(item.title)}">
-      <button type="button" data-library-action="owned" data-key="${escapeHtml(item.key)}"${active === 'owned' ? ' aria-pressed="true"' : ''}>Owned</button>
-      <button type="button" data-library-action="wishlist" data-key="${escapeHtml(item.key)}"${active === 'wishlist' ? ' aria-pressed="true"' : ''}>Wishlist</button>
-      <button type="button" data-library-action="ignored" data-key="${escapeHtml(item.key)}"${active === 'ignored' ? ' aria-pressed="true"' : ''}>Ignore</button>
+      <button type="button" data-library-action="owned" data-key="${escapeHtml(item.key)}"${active === 'owned' ? ' aria-pressed="true"' : ''}>Own</button>
+      <button type="button" data-library-action="ignored" data-key="${escapeHtml(item.key)}"${active === 'ignored' ? ' aria-pressed="true"' : ''}>Reject</button>
+      <button type="button" data-library-action="watch" data-key="${escapeHtml(item.key)}"${active === 'watch' ? ' aria-pressed="true"' : ''}>Watch</button>
     </div>
   </div>
 </article>`;
+}
+
+function priceInputMinor(selector) {
+  const raw = document.querySelector(selector)?.value.trim() || '';
+  if (!raw) return null;
+  const value = Number(raw);
+  return Number.isFinite(value) ? Math.max(0, Math.round(value * 100)) : null;
 }
 
 function readControls() {
@@ -191,7 +224,10 @@ function readControls() {
     search: document.querySelector('#filter-search')?.value.trim().toLowerCase() || '',
     sort: document.querySelector('#filter-sort')?.value || settings.sort || 'rank',
     minDiscount: Number(document.querySelector('#filter-discount')?.value || 0),
+    priceMin: priceInputMinor('#filter-price-min'),
+    priceMax: priceInputMinor('#filter-price-max'),
     stores: checkedStores,
+    lowestOnly: document.querySelector('#filter-lowest-only')?.checked === true,
     hideOwned: document.querySelector('#filter-hide-owned')?.checked === true,
     showIgnored: document.querySelector('#filter-show-ignored')?.checked === true
   };
@@ -202,6 +238,9 @@ function applyFilters(items, controls, matches) {
   return items.filter((item) => {
     if (!controls.stores.includes(item.source)) return false;
     if ((item.price?.discount || 0) < controls.minDiscount) return false;
+    if (Number.isFinite(controls.priceMin) && item.price.current < controls.priceMin) return false;
+    if (Number.isFinite(controls.priceMax) && item.price.current > controls.priceMax) return false;
+    if (controls.lowestOnly && !isLowestSeen(item)) return false;
     const match = matches.get(item.key);
     if (match?.state === 'ignored' && !controls.showIgnored) return false;
     if (controls.hideOwned && ['owned', 'subscription'].includes(match?.state)) return false;
@@ -216,11 +255,71 @@ function applyFilters(items, controls, matches) {
 function sortItems(items, sort) {
   const sorted = [...items];
   if (sort === 'discount') sorted.sort((a, b) => (b.price.discount || 0) - (a.price.discount || 0) || a.price.current - b.price.current);
+  else if (sort === 'savings') sorted.sort((a, b) => savingsMinor(b) - savingsMinor(a) || (b.price.discount || 0) - (a.price.discount || 0));
   else if (sort === 'price') sorted.sort((a, b) => a.price.current - b.price.current);
   else if (sort === 'title') sorted.sort((a, b) => a.title.localeCompare(b.title));
   else if (sort === 'ending') sorted.sort((a, b) => (a.price.endsAt || '9999').localeCompare(b.price.endsAt || '9999'));
+  else if (sort === 'changed') sorted.sort((a, b) => (b.lastChangedAt || '').localeCompare(a.lastChangedAt || ''));
   else sorted.sort((a, b) => ((sourceOrder.get(a.source) || 0) - (sourceOrder.get(b.source) || 0)) || a.rank - b.rank);
   return sorted;
+}
+
+function moneyMajor(minor) {
+  return Number.isFinite(minor) ? String((minor / 100).toFixed(2)).replace(/\.00$/, '') : '';
+}
+
+function urlControlSettings() {
+  const params = new URLSearchParams(window.location.search);
+  const settings = {};
+  if (params.has('q')) settings.search = params.get('q') || '';
+  if (params.has('sort')) settings.sort = params.get('sort') || 'rank';
+  if (params.has('discount_min')) settings.minDiscount = Number(params.get('discount_min') || 0);
+  for (const [param, key] of [['price_min', 'priceMin'], ['price_max', 'priceMax']]) {
+    if (params.has(param)) {
+      const value = Number(params.get(param));
+      settings[key] = Number.isFinite(value) ? Math.max(0, Math.round(value * 100)) : null;
+    }
+  }
+  if (params.has('stores')) settings.stores = (params.get('stores') || '').split(',').filter(Boolean);
+  if (params.has('lowest')) settings.lowestOnly = ['1', 'true', 'yes'].includes(params.get('lowest'));
+  if (params.has('owned')) settings.hideOwned = params.get('owned') !== 'show';
+  if (params.has('rejected')) settings.showIgnored = params.get('rejected') === 'show';
+  return settings;
+}
+
+function updateUrlState(controls) {
+  if (!window.history?.replaceState) return;
+  const params = new URLSearchParams();
+  if (controls.search) params.set('q', controls.search);
+  if (controls.sort && controls.sort !== 'rank') params.set('sort', controls.sort);
+  if (controls.minDiscount) params.set('discount_min', String(controls.minDiscount));
+  if (Number.isFinite(controls.priceMin)) params.set('price_min', moneyMajor(controls.priceMin));
+  if (Number.isFinite(controls.priceMax)) params.set('price_max', moneyMajor(controls.priceMax));
+  const allStoreCount = document.querySelectorAll('#store-filters input[type="checkbox"]').length;
+  if (controls.stores.length !== allStoreCount) params.set('stores', controls.stores.join(','));
+  if (controls.lowestOnly) params.set('lowest', '1');
+  if (!controls.hideOwned) params.set('owned', 'show');
+  if (controls.showIgnored) params.set('rejected', 'show');
+  const query = params.toString();
+  const url = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
+  window.history.replaceState(null, '', url);
+}
+
+function updateActiveFilterSummary(controls) {
+  const target = document.querySelector('#active-filters');
+  if (!target) return;
+  const parts = [];
+  const allStoreCount = document.querySelectorAll('#store-filters input[type="checkbox"]').length;
+  if (controls.search) parts.push(`search “${controls.search}”`);
+  if (controls.sort !== 'rank') parts.push(`sort ${controls.sort}`);
+  if (controls.minDiscount) parts.push(`discount ≥ ${controls.minDiscount}%`);
+  if (Number.isFinite(controls.priceMin)) parts.push(`price ≥ ${formatMoney(controls.priceMin, 'GBP')}`);
+  if (Number.isFinite(controls.priceMax)) parts.push(`price ≤ ${formatMoney(controls.priceMax, 'GBP')}`);
+  if (controls.stores.length !== allStoreCount) parts.push(`${controls.stores.length}/${allStoreCount} stores`);
+  if (controls.lowestOnly) parts.push('lowest-seen only');
+  if (controls.hideOwned) parts.push('owned hidden');
+  if (controls.showIgnored) parts.push('rejected shown');
+  target.textContent = parts.length ? `${parts.length} active filter${parts.length === 1 ? '' : 's'}: ${parts.join(' · ')}` : 'No personal filters active.';
 }
 
 export function renderDashboard() {
@@ -228,6 +327,8 @@ export function renderDashboard() {
   if (!container || !allItems.length) return;
   const controls = readControls();
   saveSettings({ ...loadSettings(), ...controls });
+  updateUrlState(controls);
+  updateActiveFilterSummary(controls);
   requestCatalogData(controls);
   const matches = matchLibrary(allItems);
   const filtered = sortItems(applyFilters(allItems, controls, matches), controls.sort);
@@ -250,15 +351,21 @@ ${catalogHtml(controls.search, controls)}`;
 }
 
 function applyStoredSettings() {
-  const settings = loadSettings();
+  const settings = { ...loadSettings(), ...urlControlSettings() };
   const search = document.querySelector('#filter-search');
   const sort = document.querySelector('#filter-sort');
   const discount = document.querySelector('#filter-discount');
+  const priceMin = document.querySelector('#filter-price-min');
+  const priceMax = document.querySelector('#filter-price-max');
+  const lowestOnly = document.querySelector('#filter-lowest-only');
   const hideOwned = document.querySelector('#filter-hide-owned');
   const showIgnored = document.querySelector('#filter-show-ignored');
   if (search) search.value = settings.search || '';
   if (sort) sort.value = settings.sort || 'rank';
   if (discount) discount.value = settings.minDiscount || 0;
+  if (priceMin) priceMin.value = Number.isFinite(settings.priceMin) ? moneyMajor(settings.priceMin) : '';
+  if (priceMax) priceMax.value = Number.isFinite(settings.priceMax) ? moneyMajor(settings.priceMax) : '';
+  if (lowestOnly) lowestOnly.checked = settings.lowestOnly === true;
   if (hideOwned) hideOwned.checked = settings.hideOwned === true;
   if (showIgnored) showIgnored.checked = settings.showIgnored === true;
   if (Array.isArray(settings.stores)) {
@@ -290,6 +397,30 @@ export async function initDashboard() {
     renderDashboard();
   });
   controls.addEventListener('submit', (event) => event.preventDefault());
+
+  document.querySelector('#clear-filters')?.addEventListener('click', () => {
+    const defaults = loadSettings();
+    const search = document.querySelector('#filter-search');
+    const sort = document.querySelector('#filter-sort');
+    const discount = document.querySelector('#filter-discount');
+    const priceMin = document.querySelector('#filter-price-min');
+    const priceMax = document.querySelector('#filter-price-max');
+    const lowestOnly = document.querySelector('#filter-lowest-only');
+    const hideOwned = document.querySelector('#filter-hide-owned');
+    const showIgnored = document.querySelector('#filter-show-ignored');
+    if (search) search.value = '';
+    if (sort) sort.value = 'rank';
+    if (discount) discount.value = 0;
+    if (priceMin) priceMin.value = '';
+    if (priceMax) priceMax.value = '';
+    if (lowestOnly) lowestOnly.checked = false;
+    if (hideOwned) hideOwned.checked = true;
+    if (showIgnored) showIgnored.checked = false;
+    for (const input of document.querySelectorAll('#store-filters input[type="checkbox"]')) input.checked = true;
+    visibleLimit = PAGE_SIZE;
+    saveSettings({ ...defaults, search: '', sort: 'rank', minDiscount: 0, priceMin: null, priceMax: null, stores: null, lowestOnly: false, hideOwned: true, showIgnored: false });
+    renderDashboard();
+  });
 
   document.addEventListener('click', (event) => {
     const more = event.target.closest('#show-more-deals');

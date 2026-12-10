@@ -166,6 +166,17 @@ Retirement rule:
 
 This prevents one bad response or one truncated page from wiping a market.
 
+### Lowest-observed price signal
+
+The cache is not a price-history archive, but a single compact observation scalar per item is cheap and materially improves deal quality. Merge derives `sourceMeta.priceObservation` from the primary offer:
+
+- `lowestObservedMinor` — lowest primary price seen by this cache;
+- `lowestFirstSeenAt` / `lowestLastSeenAt` — observation-window timestamps;
+- `previousLowestObservedMinor` — prior low when a new low appears;
+- `signal` — `first-observed`, `new-low`, `matches-low` or `above-low`.
+
+This is intentionally not a timeseries and intentionally not described as a universal all-time-low. It means "lowest observed since this dashboard's cache began tracking the item". The checksum excludes the observation block so routine re-observation does not count as content change; actual price changes still alter the item checksum through the offer.
+
 ## Cache layout
 
 The live cache is machine state and is ignored on `main`. It is restored from and saved to the `cache-data` branch.
@@ -194,6 +205,8 @@ cache/
       manifest.json
       items.00.json
       ...
+  sweeps/
+    steam-gb.json             resumable in-progress sweep rows/cursor
   catalogs/
     xbox/
       manifest.json

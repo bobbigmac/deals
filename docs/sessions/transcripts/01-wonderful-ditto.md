@@ -3,8 +3,8 @@ devin-sessionlog: transcript
 session_id: wonderful-ditto
 session_title: "wonderful-ditto"
 created: 2026-12-10 03:36:29 UTC
-last_activity: 2026-12-10 04:52:07 UTC
-entries: 414
+last_activity: 2026-12-10 05:43:12 UTC
+entries: 677
 ---
 
 # wonderful-ditto
@@ -12031,6 +12031,7982 @@ Exported Object: Purchases Exported Object represents: List of your Google Play 
 ```
 No matches found for pattern 'takeout|Purchase History\.json|Library\.json|Order History\.json|play store purchases' in /home/bobbigmac/projects/toys/my-android-apps
 ```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:webfetch:cdad2b17 h:9f42a1dc -->
+### 2026-12-10 04:52:25 UTC tool `webfetch`
+
+`{"url": "https://developers.google.com/data-portability/schema-reference/play"}`
+
+```
+# Web Content from https://developers.google.com/data-portability/schema-reference/play
+
+# Google Play Store Schema Reference
+
+| Data Field \* | Field Definition | Data Field Type |
+|---|---|---|
+| doc | Document of the installed app. Contains information such as title and document type. | json |
+| deviceAttribute | Attributes of the device where the app is installed including model, manufacturer and carrier. | json |
+| firstInstallationTime | First installation time of the app on the device. | timestamp |
+| lastUpdateTime | Last app updated time on the device. | timestamp |
+[Exported Object: Installs
+Exported Object represents: List of your Google Play app installs.
+Object is exported in these formats: JSON
+Exported object has the following fields:]
+
+| Data Field \* | Field Definition | Data Field Type |
+|---|---|---|
+| acquisition | The acquired document user got after redeemed the code. Absent for monetory promotion type. | json |
+| device | Information about the device where the code is redeemed. | json |
+| userCountry | The users "Play Country", specified as an upper-case III country code. | string |
+| ipCountry | The upper-case III country code based on IP address of the redeeming user. | string |
+| billingCountry | The upper-case, III country code based on billing address of the redeeming user. This is set only if the user has a billing instrument. | string |
+| status | The redemption status (redeemed or failure). | string |
+| redemptionChangeTime | The time of the last change made on this record. | timestamp |
+| formattedMoney | The formatted money that the user got after redeeming the code, for example, "10.00 USD". | string |
+| moneyExpiredTime | The timestamp when the provisioned monetary value expires. | string |
+[Exported Object: Redemptions
+Exported Object represents: List of your Google Play promo redemptions.
+Object is exported in these formats: JSON
+Exported object has the following fields:]
+
+| Data Field \* | Field Definition | Data Field Type |
+|-
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:web_search:ef273895 h:9568539c -->
+### 2026-12-10 04:52:31 UTC tool `web_search`
+
+`{"query": "\"Purchase History.json\" \"doc\" \"documentType\" Google Play example packageName"}`
+
+```
+# Web Search Results for ""Purchase History.json" "doc" "documentType" Google Play example packageName"
+
+## 1. Google Play Purchase History.json Explained
+URL: https://apppurchasevault.com/google-play-purchase-history-json/
+
+## First, the caveat: no published schema
+
+Google does not publish a formal, versioned schema for the Play Takeout files. Everything below describes the structure as observed in real exports, ours and those documented by the community. Fields can differ between accounts, content types and time periods, and Google can change them without notice. Any statement here is "typically present", never "contractually guaranteed".
+
+## What the file is for
+
+Within the `Google Play Store` folder of your export, Purchase History.json records acquisitions: depending on the account, apps and games, in-app purchases, subscriptions. Think of it as the what and when, and often the how much too: in the real export we verified, every entry carried a price. The sibling file, Order History.json, holds the order ledger: amounts, currency, payment and refund related fields.
+
+## General structure
+
+The file is a JSON array of records. Each record describes one acquisition and typically carries:
+
+- A document description: the item's title and its type (in the verified export, a `documentType` field such as "In App Item").
+- A purchase timestamp: when the acquisition happened, in UTC in the verified export.
+- A price: in the verified export, an `invoicePrice` field, formatted text with the currency symbol (for example "€5.49") and no separate currency code.
+
+Google publishes no schema for Takeout files, so nothing guarantees a price in every entry of every export. In the real export we verified, all 31 Purchase History entries carried a price, and Order History carried amounts for its 10 orders, 9 of which matched a Purchase History entry exactly, to the millisecond and the cent: adding the two files together would have counted those purchases twice. Google's developer docu
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:b2249c17 h:63f96b72 -->
+### 2026-12-10 04:52:40 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-library-page.js"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-library-page.js" start_line="1" end_line="43">
+  1|import { pageLayout } from './layout.js';
+  2|
+  3|export function renderLibraryPage() {
+  4|  const body = `  <section class="hero narrow">
+  5|    <h1>Library import</h1>
+  6|    <p>Load a user-generated ownership/state file into this browser. The static site never receives or stores it server-side.</p>
+  7|  </section>
+  8|
+  9|  <section class="library-tools" aria-labelledby="import-heading">
+ 10|    <h2 id="import-heading">Import state</h2>
+ 11|    <div class="import-grid">
+ 12|      <div>
+ 13|        <h3>Choose a file</h3>
+ 14|        <input type="file" id="library-file" accept=".json,.csv,.txt,application/json,text/plain,text/csv">
+ 15|      </div>
+ 16|      <div>
+ 17|        <h3>Paste state</h3>
+ 18|        <textarea id="library-paste" rows="12" spellcheck="false" placeholder='{"schema":"bobdavies.deals/library/v1","items":[]}'></textarea>
+ 19|        <p><button type="button" id="library-import-paste">Import pasted state</button></p>
+ 20|      </div>
+ 21|    </div>
+ 22|    <div class="library-buttons" role="group" aria-label="Library state actions">
+ 23|      <button type="button" id="library-export">Export canonical JSON</button>
+ 24|      <button type="button" id="library-download">Download state file</button>
+ 25|      <button type="button" id="library-clear">Clear browser state</button>
+ 26|    </div>
+ 27|    <pre id="library-summary" tabindex="0">No library state loaded in this browser.</pre>
+ 28|  </section>
+ 29|
+ 30|  <section class="schema-notes" aria-labelledby="schema-heading">
+ 31|    <h2 id="schema-heading">Accepted formats</h2>
+ 32|    <p>The canonical format is <code>bobdavies.deals/library/v1</code>. The importer also accepts JSON arrays, CSV with <code>store,id,title,state</code>, and newline entries such as <code>steam:1091500:Cyberpunk 2077</code>.</p>
+ 33|    <p>States are <code>owned</code>, <code>subscrip
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:85b93f09 h:ecf8abec -->
+### 2026-12-10 04:52:40 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/layout.js"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/layout.js" start_line="1" end_line="43">
+  1|import { escapeHtml } from '../cache/io.js';
+  2|
+  3|export function pageLayout({ title, description, body, depth = 0, pageClass = '' }) {
+  4|  const prefix = depth ? '../'.repeat(depth) : './';
+  5|  return `<!doctype html>
+  6|<html lang="en-GB">
+  7|<head>
+  8|  <meta charset="utf-8">
+  9|  <meta name="viewport" content="width=device-width, initial-scale=1">
+ 10|  <title>${escapeHtml(title)}</title>
+ 11|  <meta name="description" content="${escapeHtml(description)}">
+ 12|  <meta name="color-scheme" content="dark light">
+ 13|  <script>
+ 14|    (function () {
+ 15|      try {
+ 16|        var settings = JSON.parse(localStorage.getItem('deals-settings/v1') || '{}');
+ 17|        if (settings.theme) document.documentElement.dataset.theme = settings.theme;
+ 18|      } catch (_) {}
+ 19|    }());
+ 20|  </script>
+ 21|  <link rel="stylesheet" href="${prefix}assets/style.css">
+ 22|  <script type="module" src="${prefix}assets/app.js"></script>
+ 23|</head>
+ 24|<body class="${escapeHtml(pageClass)}">
+ 25|  <a class="skip-link" href="#main">Skip to content</a>
+ 26|  <header class="site-header">
+ 27|    <nav class="site-nav" aria-label="Site">
+ 28|      <a class="brand" href="${prefix}">Deals</a>
+ 29|      <a href="${prefix}">Dashboard</a>
+ 30|      <a href="${prefix}library/">Library import</a>
+ 31|      <a href="${prefix}agent-instructions.md">Agent instructions</a>
+ 32|    </nav>
+ 33|  </header>
+ 34|  <main id="main">
+ 35|${body}
+ 36|  </main>
+ 37|  <footer class="site-footer">
+ 38|    <p>Static first-party storefront data. Reader libraries and preferences stay in the browser.</p>
+ 39|  </footer>
+ 40|</body>
+ 41|</html>
+ 42|`;
+ 43|}
+</file-view>
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:b4e35510 h:7a9ea374 -->
+### 2026-12-10 04:52:40 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-index.js"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-index.js" start_line="1" end_line="130">
+  1|import { escapeHtml, formatMoney } from '../cache/io.js';
+  2|import { pageLayout } from './layout.js';
+  3|
+  4|export const SOURCE_LABELS = {
+  5|  nintendo: 'Nintendo',
+  6|  playstation: 'PlayStation',
+  7|  xbox: 'Xbox',
+  8|  'google-play': 'Google Play',
+  9|  steam: 'Steam'
+ 10|};
+ 11|
+ 12|export function sourceLabel(source) {
+ 13|  return SOURCE_LABELS[source] || source.replace(/-/g, ' ');
+ 14|}
+ 15|
+ 16|function formatDateTime(value) {
+ 17|  if (!value) return '';
+ 18|  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/London' }).format(new Date(value));
+ 19|}
+ 20|
+ 21|export function dealCardHtml(item) {
+ 22|  const price = item.price || {};
+ 23|  const discount = Number.isFinite(price.discount) ? `${Math.round(price.discount)}% off` : 'Sale';
+ 24|  const ends = price.endsAt ? `<span class="deal-ending">ends ${escapeHtml(formatDateTime(price.endsAt))}</span>` : '';
+ 25|  const image = item.image
+ 26|    ? `<img src="${escapeHtml(item.image)}" alt="" loading="lazy" decoding="async">`
+ 27|    : '<span class="image-placeholder" aria-hidden="true">No image</span>';
+ 28|  const platforms = (item.platforms || []).slice(0, 4).map((platform) => `<span>${escapeHtml(platform)}</span>`).join('');
+ 29|  return `<article class="deal-card" data-key="${escapeHtml(item.key)}" data-source="${escapeHtml(item.source)}">
+ 30|  <a class="deal-image" href="${escapeHtml(item.url)}" rel="noopener noreferrer">${image}</a>
+ 31|  <div class="deal-body">
+ 32|    <p class="deal-store">${escapeHtml(sourceLabel(item.source))}</p>
+ 33|    <h3><a href="${escapeHtml(item.url)}" rel="noopener noreferrer">${escapeHtml(item.title)}</a></h3>
+ 34|    <p class="deal-price"><strong>${escapeHtml(formatMoney(price.current, price.currency))}</strong> <s>${escapeHtml(formatMoney(price.original, price.currency))}</s> <span>
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:96016399 h:246c86f8 -->
+### 2026-12-10 04:52:40 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/style.css", "offset": 1, "limit": 180}`
+
+```
+Output truncated at line 180; continue reading from line 181.
+
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/src/assets/style.css" start_line="1" end_line="180">
+  1|:root {
+  2|  color-scheme: dark;
+  3|  --bg: #101216;
+  4|  --panel: #191d23;
+  5|  --panel-strong: #20262e;
+  6|  --text: #edf1f5;
+  7|  --muted: #a9b4bf;
+  8|  --line: #303944;
+  9|  --accent: #77c7ff;
+ 10|  --accent-strong: #a7dcff;
+ 11|  --good: #8ee6a8;
+ 12|  --warn: #ffd37a;
+ 13|  --bad: #ff9c9c;
+ 14|  --shadow: 0 16px 48px rgb(0 0 0 / 0.25);
+ 15|  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+ 16|}
+ 17|
+ 18|:root[data-theme="light"] {
+ 19|  color-scheme: light;
+ 20|  --bg: #f5f3ee;
+ 21|  --panel: #ffffff;
+ 22|  --panel-strong: #ece7dd;
+ 23|  --text: #1d2430;
+ 24|  --muted: #5c6875;
+ 25|  --line: #d5d9de;
+ 26|  --accent: #075d91;
+ 27|  --accent-strong: #06486f;
+ 28|  --shadow: 0 16px 48px rgb(45 38 25 / 0.12);
+ 29|}
+ 30|
+ 31|* {
+ 32|  box-sizing: border-box;
+ 33|}
+ 34|
+ 35|body {
+ 36|  margin: 0;
+ 37|  background: var(--bg);
+ 38|  color: var(--text);
+ 39|  line-height: 1.5;
+ 40|}
+ 41|
+ 42|img {
+ 43|  max-width: 100%;
+ 44|}
+ 45|
+ 46|a {
+ 47|  color: var(--accent);
+ 48|}
+ 49|
+ 50|a:hover {
+ 51|  color: var(--accent-strong);
+ 52|}
+ 53|
+ 54|button,
+ 55|input,
+ 56|select,
+ 57|textarea {
+ 58|  font: inherit;
+ 59|}
+ 60|
+ 61|button,
+ 62|.button-link {
+ 63|  border: 1px solid var(--line);
+ 64|  border-radius: 0.55rem;
+ 65|  background: var(--panel-strong);
+ 66|  color: var(--text);
+ 67|  padding: 0.48rem 0.72rem;
+ 68|  cursor: pointer;
+ 69|  text-decoration: none;
+ 70|  display: inline-block;
+ 71|}
+ 72|
+ 73|button:hover,
+ 74|.button-link:hover {
+ 75|  border-color: var(--accent);
+ 76|}
+ 77|
+ 78|button[aria-pressed="true"] {
+ 79|  border-color: var(--good);
+ 80|  background: color-mix(in srgb, var(--good) 18%, var(--panel));
+ 81|}
+ 82|
+ 83|button:focus-visible,
+ 84|a:focus-visible,
+ 85|input:focus-visible,
+ 86|select:focus-visible,
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:beccfae5 h:f41c7da9 -->
+### 2026-12-10 04:53:15 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/files.js"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/files.js" start_line="1" end_line="31">
+  1|import fs from 'node:fs';
+  2|import path from 'node:path';
+  3|import { ensureDir } from '../cache/io.js';
+  4|
+  5|export function prepareDist(distRoot) {
+  6|  fs.rmSync(distRoot, { recursive: true, force: true });
+  7|  ensureDir(distRoot);
+  8|}
+  9|
+ 10|export function copyAssets(srcRoot, distRoot) {
+ 11|  const source = path.join(srcRoot, 'assets');
+ 12|  const target = path.join(distRoot, 'assets');
+ 13|  if (!fs.existsSync(source)) return;
+ 14|  fs.cpSync(source, target, { recursive: true });
+ 15|}
+ 16|
+ 17|export function writeText(file, content) {
+ 18|  ensureDir(path.dirname(file));
+ 19|  fs.writeFileSync(file, content);
+ 20|}
+ 21|
+ 22|export function directorySize(root) {
+ 23|  let total = 0;
+ 24|  if (!fs.existsSync(root)) return total;
+ 25|  for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+ 26|    const file = path.join(root, entry.name);
+ 27|    if (entry.isDirectory()) total += directorySize(file);
+ 28|    else total += fs.statSync(file).size;
+ 29|  }
+ 30|  return total;
+ 31|}
+</file-view>
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:c2cec9dd h:6b62a757 -->
+### 2026-12-10 04:53:24 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/style.css", "offset": 171, "limit": 280}`
+
+```
+Output truncated at line 450; continue reading from line 451.
+
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/src/assets/style.css" start_line="171" end_line="450">
+171|#deal-controls {
+172|  display: flex;
+173|  flex-wrap: wrap;
+174|  gap: 0.9rem 1.2rem;
+175|  align-items: end;
+176|}
+177|
+178|#deal-controls label {
+179|  display: grid;
+180|  gap: 0.25rem;
+181|  color: var(--muted);
+182|}
+183|
+184|#deal-controls input[type="search"],
+185|#deal-controls input[type="number"],
+186|#deal-controls select,
+187|textarea {
+188|  border: 1px solid var(--line);
+189|  border-radius: 0.5rem;
+190|  background: var(--bg);
+191|  color: var(--text);
+192|  padding: 0.55rem 0.65rem;
+193|}
+194|
+195|#deal-controls input[type="search"] {
+196|  width: min(22rem, 70vw);
+197|}
+198|
+199|#deal-controls fieldset {
+200|  border: 1px solid var(--line);
+201|  border-radius: 0.6rem;
+202|  display: flex;
+203|  gap: 0.7rem;
+204|  flex-wrap: wrap;
+205|  margin: 0;
+206|  padding: 0.5rem 0.7rem 0.65rem;
+207|}
+208|
+209|#deal-controls legend {
+210|  color: var(--muted);
+211|  padding-inline: 0.25rem;
+212|}
+213|
+214|#deal-controls fieldset label,
+215|#deal-controls > label:has(input[type="checkbox"]) {
+216|  display: flex;
+217|  align-items: center;
+218|  gap: 0.35rem;
+219|  color: var(--text);
+220|}
+221|
+222|#result-count {
+223|  color: var(--muted);
+224|  margin-block-end: 0;
+225|}
+226|
+227|.source-status ul {
+228|  display: grid;
+229|  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+230|  gap: 0.4rem 1rem;
+231|  margin: 0;
+232|  padding-inline-start: 1.2rem;
+233|}
+234|
+235|.deal-section,
+236|.all-deals {
+237|  margin-block: 2rem;
+238|}
+239|
+240|.section-heading {
+241|  display: flex;
+242|  align-items: end;
+243|  justify-content: space-between;
+244|  gap: 1rem;
+245|  border-bottom: 1px solid var(--line);
+246|  margin-block-end: 1rem;
+247|}
+248|
+249|.section-heading h2 {
+250|  margin: 0;
+251|  font-size: clamp(1.5rem, 3vw, 2.2rem);
+252|}
+253|
+254|.section-heading p {
+255|  
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:aff58e7e h:13677bf8 -->
+### 2026-12-10 04:53:52 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/merge.js", "old_string": "function normalizeLifecycle(existing, incoming, timestamp) {\n", "new_string": "function primaryPrice(item) {\n  const offers = Array.isArray(item?.offers) ? item.offers : [];\n  const primary = offers.find((offer) => offer.offerKey === item.primaryOfferKey) || offers[0];\n  return primary?.price |`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/merge.js' - made 1 replacement(s). 1 line(s) removed, 38 line(s) added at line 13.
+```
+
+---
+
+<!-- r:0 m:hook:PostCompaction:294795d9-4136-4757-99f5-63335bedb32a h:16d61987 -->
+### 2026-12-10 04:53:53 UTC · postcompaction 
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:3dcf90f8 h:0f413d55 -->
+### 2026-12-10 04:54:04 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/merge.js", "offset": 120, "limit": 100}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/merge.js" start_line="120" end_line="172">
+120|
+121|  let retired = 0;
+122|  let missing = 0;
+123|  if (coverage.complete) {
+124|    for (const [key, item] of items.entries()) {
+125|      if (incomingKeys.has(key)) continue;
+126|      if (!['active', 'missing'].includes(item.lifecycle?.state)) continue;
+127|      const absenceCount = (item.lifecycle.absenceCount || 0) + 1;
+128|      const next = structuredClone(item);
+129|      next.lifecycle = {
+130|        ...next.lifecycle,
+131|        absenceCount,
+132|        state: absenceCount >= 2 ? 'retired' : 'missing'
+133|      };
+134|      if (next.lifecycle.state === 'retired') retired += 1;
+135|      else missing += 1;
+136|      items.set(key, next);
+137|    }
+138|  }
+139|
+140|  for (const [key, item] of items.entries()) {
+141|    const inferred = expiryState(item, timestamp);
+142|    if (inferred === 'expired' && item.lifecycle?.state !== 'expired') {
+143|      const next = structuredClone(item);
+144|      next.lifecycle = { ...next.lifecycle, state: 'expired' };
+145|      items.set(key, next);
+146|    }
+147|  }
+148|
+149|  const write = writeMarket(cacheRoot, market, items, {
+150|    generatedAt: timestamp,
+151|    coverage,
+152|    adapter: result.adapter || null,
+153|    source: result.source
+154|  });
+155|
+156|  return {
+157|    market,
+158|    inserted,
+159|    changed,
+160|    unchanged,
+161|    rejected,
+162|    retired,
+163|    missing,
+164|    itemCount: items.size,
+165|    activeCount: write.manifest.activeCount,
+166|    coverage,
+167|    warnings,
+168|    filesWritten: write.filesWritten,
+169|    bytesWritten: write.bytesWritten,
+170|    contentHash: write.manifest.contentHash
+171|  };
+172|}
+</file-view>
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:622da482 h:154a172b -->
+### 2026-12-10 04:54:13 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/xbox-reviews-complaint/AGENTS.md"}`
+
+```
+Output truncated at line 212; continue reading from line 213.
+
+<file-view path="/home/bobbigmac/projects/xbox-reviews-complaint/AGENTS.md" start_line="1" end_line="212">
+  1|# AGENTS.md
+  2|
+  3|## Project purpose
+  4|
+  5|Evidence/documentation repository for Xbox Store review-moderation failures. The `todos/chatgpt-xbox-review-fetch-candidates-bundle/xbox-review-fetch-candidates.json` file is a 122-row discovery queue, not a list of confirmed violations. It contains 38 direct Xbox product URLs and 84 Xbox search URLs; search URLs still need product-ID resolution before review fetching.
+  6|
+  7|`GAMES/datadump/` is relevant public Xbox catalog source data used for candidate discovery. Its per-initial JSON files contain catalog listing fragments such as names, prices, Xbox Store URLs/product IDs, platform metadata, and age ratings; treat it as discovery input, not review evidence.
+  8|
+  9|## Browser access
+ 10|
+ 11|Use the CDP helper documented in `/home/bobbigmac/projects/toys/my-user-scripts/AGENTS.md`:
+ 12|
+ 13|```sh
+ 14|cd /home/bobbigmac/projects/toys/my-user-scripts
+ 15|node tools/brave-cdp.mjs tabs
+ 16|node tools/brave-cdp.mjs eval <tab-id-or-url-substring> '<js>'
+ 17|```
+ 18|
+ 19|Do not run dev servers. Do not commit to git.
+ 20|
+ 21|## Xbox review endpoint findings (verified 2026-12-03)
+ 22|
+ 23|The Xbox web store uses:
+ 24|
+ 25|```text
+ 26|GET https://emerald.xboxservices.com/xboxcomfd/ratingsandreviews/summaryandreviews/{productId}?locale=en-GB&orderBy=MostRecent&itemCount=25&starFilter=NoFilter
+ 27|```
+ 28|
+ 29|Observed alternate sort: `orderBy=MostHelpful`. The page UI also exposes highest/lowest-rated sorts and star filters, but only `MostHelpful`, `MostRecent`, and `NoFilter` were verified in this probe.
+ 30|
+ 31|Required non-secret headers:
+ 32|
+ 33|```text
+ 34|ms-cv: <correlation-vector>
+ 35|x-ms-api-version: 1.0
+ 36|```
+ 37|
+ 38|A plain request without `ms-cv` returns HTTP 400 with `Header MS-CV is missing`. A simple correlation value such as `AA
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:8dbc2d0c h:8f293468 -->
+### 2026-12-10 04:54:22 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js" start_line="1" end_line="310">
+  1|import { matchLibrary, titleKey, toggleDealState } from './library.js';
+  2|import { loadSettings, saveSettings } from './state.js';
+  3|
+  4|const DATA_BASE = new URL('../data/', import.meta.url);
+  5|const PAGE_SIZE = 200;
+  6|let dataPromise = null;
+  7|let allItems = [];
+  8|let itemByKey = new Map();
+  9|let sourceOrder = new Map();
+ 10|let visibleLimit = PAGE_SIZE;
+ 11|let dataManifest = null;
+ 12|let catalogEntries = new Map();
+ 13|let catalogLoadPromise = null;
+ 14|let catalogRequestKey = '';
+ 15|let catalogRequestInFlight = false;
+ 16|
+ 17|function escapeHtml(value) {
+ 18|  return String(value ?? '')
+ 19|    .replace(/&/g, '&amp;')
+ 20|    .replace(/</g, '&lt;')
+ 21|    .replace(/>/g, '&gt;')
+ 22|    .replace(/"/g, '&quot;')
+ 23|    .replace(/'/g, '&#39;');
+ 24|}
+ 25|
+ 26|function formatMoney(minor, currency = 'GBP') {
+ 27|  if (!Number.isFinite(minor)) return '';
+ 28|  return new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(minor / 100);
+ 29|}
+ 30|
+ 31|function formatDateTime(value) {
+ 32|  if (!value) return '';
+ 33|  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/London' }).format(new Date(value));
+ 34|}
+ 35|
+ 36|function sourceLabel(source) {
+ 37|  return {
+ 38|    nintendo: 'Nintendo',
+ 39|    playstation: 'PlayStation',
+ 40|    xbox: 'Xbox',
+ 41|    'google-play': 'Google Play',
+ 42|    steam: 'Steam'
+ 43|  }[source] || source.replace(/-/g, ' ');
+ 44|}
+ 45|
+ 46|async function fetchJson(file) {
+ 47|  const response = await fetch(new URL(file, DATA_BASE));
+ 48|  if (!response.ok) throw new Error(`Unable to load ${file}: HTTP ${response.status}`);
+ 49|  return response.json();
+ 50|}
+ 51|
+ 52|export async function loadDealData() {
+ 53|  if (dataPromise) return dataPromise;
+ 54|  dataPromise = (async () => {
+ 55|    const manifest = await fetchJson('manifest.json');
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:ba2540b3 h:c1f5fc4e -->
+### 2026-12-10 04:54:27 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/merge.js", "offset": 70, "limit": 65}`
+
+```
+Output truncated at line 134; continue reading from line 135.
+
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/merge.js" start_line="70" end_line="134">
+ 70|  };
+ 71|}
+ 72|
+ 73|function expiryState(item, timestamp) {
+ 74|  const offers = Array.isArray(item.offers) ? item.offers : [];
+ 75|  const endTimes = offers.map((offer) => isoDate(offer?.price?.endsAt)).filter(Boolean).sort();
+ 76|  if (!endTimes.length) return item.lifecycle?.state || 'active';
+ 77|  const latestEnd = endTimes[endTimes.length - 1];
+ 78|  return latestEnd < timestamp ? 'expired' : (item.lifecycle?.state || 'active');
+ 79|}
+ 80|
+ 81|export function mergeMarketBlock(cacheRoot, result, options = {}) {
+ 82|  const timestamp = options.now || nowIso();
+ 83|  const market = result.market;
+ 84|  const marketState = readMarket(cacheRoot, market);
+ 85|  const items = new Map(marketState.items);
+ 86|  const incomingKeys = new Set();
+ 87|  const warnings = [];
+ 88|  let inserted = 0;
+ 89|  let changed = 0;
+ 90|  let unchanged = 0;
+ 91|  let rejected = 0;
+ 92|
+ 93|  for (const raw of result.items || []) {
+ 94|    if (!raw?.key || !raw?.title || !Array.isArray(raw.offers) || raw.offers.length === 0) {
+ 95|      rejected += 1;
+ 96|      continue;
+ 97|    }
+ 98|    incomingKeys.add(raw.key);
+ 99|    const item = structuredClone(raw);
+100|    item.schemaVersion = item.schemaVersion || 1;
+101|    item.checksum = checksumItem(item);
+102|    const existing = items.get(item.key);
+103|    item.lifecycle = normalizeLifecycle(existing, item, timestamp);
+104|    if (!existing) inserted += 1;
+105|    else if (existing.checksum !== item.checksum) changed += 1;
+106|    else unchanged += 1;
+107|    items.set(item.key, item);
+108|  }
+109|
+110|  const priorActive = [...marketState.items.values()].filter((item) => item.lifecycle?.state === 'active').length;
+111|  let coverage = structuredClone(result.coverage || { mode: 'unknown', complete: false });
+112|  if (coverage.complete && incomingKeys.siz
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:1fbf8969 h:eb9b2c69 -->
+### 2026-12-10 04:54:33 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/merge.js", "offset": 1, "limit": 80}`
+
+```
+Output truncated at line 80; continue reading from line 81.
+
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/merge.js" start_line="1" end_line="80">
+  1|import { contentHash, isoDate, nowIso } from './io.js';
+  2|import { readMarket, writeMarket } from './shards.js';
+  3|
+  4|function checksumItem(item) {
+  5|  const copy = structuredClone(item);
+  6|  delete copy.lifecycle;
+  7|  delete copy.checksum;
+  8|  delete copy.sourceRank;
+  9|  if (copy.sourceFlags) delete copy.sourceFlags.partialCoverage;
+ 10|  return contentHash(copy);
+ 11|}
+ 12|
+ 13|function primaryPrice(item) {
+ 14|  const offers = Array.isArray(item?.offers) ? item.offers : [];
+ 15|  const primary = offers.find((offer) => offer.offerKey === item.primaryOfferKey) || offers[0];
+ 16|  return primary?.price || null;
+ 17|}
+ 18|
+ 19|function applyPriceObservation(item, existing, timestamp) {
+ 20|  const price = primaryPrice(item);
+ 21|  if (!Number.isFinite(price?.currentMinor)) return;
+ 22|  const previous = existing?.sourceMeta?.priceObservation || null;
+ 23|  const current = price.currentMinor;
+ 24|  const next = {
+ 25|    lowestObservedMinor: current,
+ 26|    lowestFirstSeenAt: timestamp,
+ 27|    lowestLastSeenAt: timestamp,
+ 28|    currentObservedAt: timestamp,
+ 29|    signal: 'first-observed'
+ 30|  };
+ 31|  if (previous && Number.isFinite(previous.lowestObservedMinor)) {
+ 32|    if (current < previous.lowestObservedMinor) {
+ 33|      next.lowestObservedMinor = current;
+ 34|      next.lowestFirstSeenAt = timestamp;
+ 35|      next.previousLowestObservedMinor = previous.lowestObservedMinor;
+ 36|      next.signal = 'new-low';
+ 37|    } else {
+ 38|      next.lowestObservedMinor = previous.lowestObservedMinor;
+ 39|      next.lowestFirstSeenAt = previous.lowestFirstSeenAt || timestamp;
+ 40|      if (Number.isFinite(previous.previousLowestObservedMinor)) next.previousLowestObservedMinor = previous.previousLowestObservedMinor;
+ 41|      next.signal = current === previous.lowestObse
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:f2058635 h:5243622a -->
+### 2026-12-10 04:54:47 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/merge.js", "old_string": "  if (copy.sourceFlags) delete copy.sourceFlags.partialCoverage;\n  return contentHash(copy);\n", "new_string": "  if (copy.sourceFlags) delete copy.sourceFlags.partialCoverage;\n  if (copy.sourceMeta) {\n    delete copy.sourceMeta.priceObservation;\n    if (Object.keys(copy.sourceMeta).length === `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/merge.js' - made 1 replacement(s). 2 line(s) removed, 6 line(s) added at line 9.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:8a38bdd4 h:0595090a -->
+### 2026-12-10 04:54:55 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/merge.js", "old_string": "  const next = {\n    lowestObservedMinor: current,\n    lowestFirstSeenAt: timestamp,\n    lowestLastSeenAt: timestamp,\n    currentObservedAt: timestamp,\n    signal: 'first-observed'\n  };\n  if (previous && Number.isFinite(previous.lowestObservedMinor)) {\n    if (current < previous.lowestObser`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/merge.js' - made 1 replacement(s). 20 line(s) removed, 21 line(s) added at line 28.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:d6d5746c h:abd7939b -->
+### 2026-12-10 04:55:01 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/merge.js", "old_string": "    const item = structuredClone(raw);\n    item.schemaVersion = item.schemaVersion || 1;\n    item.checksum = checksumItem(item);\n    const existing = items.get(item.key);\n    item.lifecycle = normalizeLifecycle(existing, item, timestamp);\n", "new_string": "    const item = structuredClone(raw)`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/merge.js' - made 1 replacement(s). 5 line(s) removed, 6 line(s) added at line 104.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:aaebca53 h:93349687 -->
+### 2026-12-10 04:55:05 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js" start_line="1" end_line="170">
+  1|import path from 'node:path';
+  2|import { writeJsonAtomic } from '../cache/io.js';
+  3|import fs from 'node:fs';
+  4|
+  5|export const ownershipSchema = {
+  6|  $schema: 'https://json-schema.org/draft/2020-12/schema',
+  7|  $id: 'https://bobbigmac.github.io/deals/ownership.schema.json',
+  8|  title: 'Deals reader library state',
+  9|  type: 'object',
+ 10|  required: ['schema', 'items'],
+ 11|  properties: {
+ 12|    schema: { const: 'bobdavies.deals/library/v1' },
+ 13|    generatedAt: { type: 'string', format: 'date-time' },
+ 14|    agent: {
+ 15|      type: 'object',
+ 16|      properties: {
+ 17|        name: { type: 'string' },
+ 18|        version: { type: 'string' }
+ 19|      },
+ 20|      additionalProperties: true
+ 21|    },
+ 22|    items: {
+ 23|      type: 'array',
+ 24|      items: { $ref: '#/$defs/item' }
+ 25|    },
+ 26|    preferences: {
+ 27|      type: 'array',
+ 28|      items: { $ref: '#/$defs/item' }
+ 29|    }
+ 30|  },
+ 31|  additionalProperties: true,
+ 32|  $defs: {
+ 33|    item: {
+ 34|      type: 'object',
+ 35|      required: ['store', 'state'],
+ 36|      anyOf: [{ required: ['id'] }, { required: ['title'] }],
+ 37|      properties: {
+ 38|        store: { type: 'string', examples: ['xbox', 'steam', 'playstation', 'nintendo', 'google-play'] },
+ 39|        id: { type: 'string' },
+ 40|        title: { type: 'string' },
+ 41|        state: { enum: ['owned', 'subscription', 'wishlist', 'ignored', 'watch'] },
+ 42|        confidence: { enum: ['exact-id', 'store-title', 'cross-title', 'manual', 'uncertain'] },
+ 43|        aliases: { type: 'array', items: { type: 'string' } },
+ 44|        evidence: {
+ 45|          type: 'object',
+ 46|          properties: {
+ 47|            type: { type: 'string' },
+ 48|            detail: { type: 'string' }
+ 49|          },
+ 50|          additionalProperties: true
+ 51|        },
+ 52|        updatedAt: { type:
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:c7e9e42f h:0b7d9c40 -->
+### 2026-12-10 04:55:19 UTC tool `exec`
+
+`{"command": "ls /home/bobbigmac/projects/bobdavies/game-deals/tests && sed -n '1,220p' /home/bobbigmac/projects/bobdavies/game-deals/tests/*.test.js 2>/dev/null | sed -n '1,220p'", "timeout": 30000}`
+
+```
+Output from command in shell 5175fa:
+ls: cannot access '/home/bobbigmac/projects/bobdavies/game-deals/tests': No such file or directory
+
+
+Exit code: 2
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:7f4dbfa7 h:fb22422c -->
+### 2026-12-10 04:55:21 UTC tool `exec`
+
+`{"command": "find /home/bobbigmac/projects/bobdavies/game-deals -maxdepth 2 -type f | sort | sed -n '1,160p'"}`
+
+```
+Output from command in shell c79fc0:
+/home/bobbigmac/projects/bobdavies/game-deals/cache/manifest.json
+/home/bobbigmac/projects/bobdavies/game-deals/cache/run-log.json
+/home/bobbigmac/projects/bobdavies/game-deals/cache/run-state.json
+/home/bobbigmac/projects/bobdavies/game-deals/cache/source-status.json
+/home/bobbigmac/projects/bobdavies/game-deals/cache/validation.json
+/home/bobbigmac/projects/bobdavies/game-deals/config/catalogs.json
+/home/bobbigmac/projects/bobdavies/game-deals/config/sources.json
+/home/bobbigmac/projects/bobdavies/game-deals/dist/agent-instructions.md
+/home/bobbigmac/projects/bobdavies/game-deals/dist/build-report.json
+/home/bobbigmac/projects/bobdavies/game-deals/dist/index.html
+/home/bobbigmac/projects/bobdavies/game-deals/dist/llms.txt
+/home/bobbigmac/projects/bobdavies/game-deals/dist/ownership.schema.json
+/home/bobbigmac/projects/bobdavies/game-deals/dist/robots.txt
+/home/bobbigmac/projects/bobdavies/game-deals/dist/sitemap.xml
+/home/bobbigmac/projects/bobdavies/game-deals/docs/ChatGPT-Google_Play_Data_Extraction.md
+/home/bobbigmac/projects/bobdavies/game-deals/.git/COMMIT_EDITMSG
+/home/bobbigmac/projects/bobdavies/game-deals/.git/config
+/home/bobbigmac/projects/bobdavies/game-deals/.git/description
+/home/bobbigmac/projects/bobdavies/game-deals/.git/HEAD
+/home/bobbigmac/projects/bobdavies/game-deals/.gitignore
+/home/bobbigmac/projects/bobdavies/game-deals/.git/index
+/home/bobbigmac/projects/bobdavies/game-deals/package.json
+/home/bobbigmac/projects/bobdavies/game-deals/package-lock.json
+/home/bobbigmac/projects/bobdavies/game-deals/scripts/build.js
+/home/bobbigmac/projects/bobdavies/game-deals/scripts/import-catalogs.js
+/home/bobbigmac/projects/bobdavies/game-deals/scripts/pipeline.js
+/home/bobbigmac/projects/bobdavies/game-deals/test/merge.test.js
+/home/bobbigmac/projects/bobdavies/game-deals/test/parsers.test.js
+/home/bobbigmac/projects/bobdavies/game-deals/test/planner.test.js
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:7aea0872 h:d69a3f21 -->
+### 2026-12-10 04:55:36 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-data.js"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-data.js" start_line="1" end_line="202">
+  1|import fs from 'node:fs';
+  2|import path from 'node:path';
+  3|import { contentHash, readJson, sha256, writeJsonAtomic } from '../cache/io.js';
+  4|import { listMarketKeys, readMarket } from '../cache/shards.js';
+  5|import { readCatalog } from '../catalog/ephellon.js';
+  6|
+  7|function primaryOffer(item) {
+  8|  const offers = Array.isArray(item.offers) ? item.offers : [];
+  9|  return offers.find((offer) => offer.offerKey === item.primaryOfferKey) || offers[0] || null;
+ 10|}
+ 11|
+ 12|function publishOffer(offer) {
+ 13|  return {
+ 14|    key: offer.offerKey,
+ 15|    label: offer.label,
+ 16|    kind: offer.offerKind,
+ 17|    platforms: offer.platforms || [],
+ 18|    price: {
+ 19|      currency: offer.price?.currency || 'GBP',
+ 20|      current: offer.price?.currentMinor ?? null,
+ 21|      original: offer.price?.originalMinor ?? null,
+ 22|      discount: offer.price?.discountPercent ?? null,
+ 23|      startsAt: offer.price?.startsAt || null,
+ 24|      endsAt: offer.price?.endsAt || null
+ 25|    },
+ 26|    availability: offer.availability || null,
+ 27|    conditions: offer.conditions || []
+ 28|  };
+ 29|}
+ 30|
+ 31|export function publishItem(item) {
+ 32|  const primary = primaryOffer(item);
+ 33|  return {
+ 34|    key: item.key,
+ 35|    source: item.source,
+ 36|    region: item.region,
+ 37|    id: item.sourceId,
+ 38|    title: item.title,
+ 39|    titleKey: item.titleKey,
+ 40|    subtitle: item.subtitle || null,
+ 41|    publisher: item.publisher || item.developer || null,
+ 42|    url: item.url,
+ 43|    image: item.image || null,
+ 44|    platforms: item.platforms || [],
+ 45|    genres: item.genres || [],
+ 46|    kind: item.contentKind || 'game',
+ 47|    rank: Number.isFinite(item.sourceRank) ? item.sourceRank : 999999,
+ 48|    price: primary ? publishOffer(primary).price : null,
+ 49|    offers: (item.offers || []).map(publishOffer),
+ 50|    off
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:c5b21708 h:42498905 -->
+### 2026-12-10 04:55:58 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/layout.js", "old_string": "export function pageLayout({ title, description, body, depth = 0, pageClass = '' }) {\n  const prefix = depth ? '../'.repeat(depth) : './';\n  return `<!doctype html>\n<html lang=\"en-GB\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/layout.js' - made 1 replacement(s). 10 line(s) removed, 24 line(s) added at line 3.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:20e5d33b h:6d32a559 -->
+### 2026-12-10 04:56:42 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js", "old_string": "## Useful evidence by store\n\n- Steam: local \\`steamapps/appmanifest_*.acf\\` files and \\`libraryfolders.vdf\\`. App IDs map directly to Steam IDs.\n- Xbox PC: installed Xbox/Microsoft Store package state or XboxGames folders can provide package/title evidence. Xbox catalogue IDs may not b`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js' - made 1 replacement(s). 6 line(s) removed, 65 line(s) added at line 95.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:e8dd3e1e h:cf30a8ef -->
+### 2026-12-10 04:57:03 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js", "old_string": "### CDP injection\n\nIf the user has opened the Deals site in a browser controlled through the Chrome DevTools Protocol, use \\`Runtime.evaluate\\` in that page. The page exposes \\`window.dealsLibrary\\` after boot:\n\n\\`\\`\\`js\nwindow.dealsLibrary.importState(objectOrJsonText, { source: `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js' - made 1 replacement(s). 18 line(s) removed, 42 line(s) added at line 196.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:16d4c6d7 h:53c56c36 -->
+### 2026-12-10 04:57:14 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js", "old_string": "      anyOf: [{ required: ['id'] }, { required: ['title'] }],\n      properties: {\n        store: { type: 'string', examples: ['xbox', 'steam', 'playstation', 'nintendo', 'google-play'] },\n        id: { type: 'string' },\n        title: { type: 'string' },\n        state: { enum: ['owned', `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js' - made 1 replacement(s). 6 line(s) removed, 7 line(s) added at line 36.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:f95b2447 h:f99eb8e1 -->
+### 2026-12-10 04:57:24 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js", "old_string": "  fs.writeFileSync(path.join(distRoot, 'llms.txt'), `# Deals\\n\\nUser-controlled agents should read ./agent-instructions.md before creating or injecting library state. The canonical schema is ./ownership.schema.json. Lazy store-catalogue lookup files are listed in ./data/manifest.json; they `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 251.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:ea9f7ebe h:d4c7789a -->
+### 2026-12-10 04:57:34 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/library.js", "old_string": "import { clearLibrary, emptyLibrary, loadLibrary, saveLibrary } from './state.js';\n", "new_string": "// Agent note: this module is part of the site's intentional machine layer.\n// window.dealsLibrary is a narrow compatibility API; window.dealsAgent in\n// agent-api.js is the primary interface. Kee`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/library.js' - made 1 replacement(s). 1 line(s) removed, 6 line(s) added at line 1.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:431e7cf1 h:d370b43c -->
+### 2026-12-10 04:57:45 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/library.js", "old_string": "export function toggleDealState(item, state) {\n  const library = loadLibrary();\n  const existingIndex = library.items.findIndex((entry) => entry.dealKey === item.key && entry.state === state);\n  if (existingIndex >= 0) {\n    library.items.splice(existingIndex, 1);\n  } else {\n    library.items `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/library.js' - made 1 replacement(s). 22 line(s) removed, 29 line(s) added at line 221.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:105d3efb h:085786d8 -->
+### 2026-12-10 04:57:54 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/library.js", "old_string": "    exportState,\n    clearState,\n    summary,\n    matchLibrary\n", "new_string": "    exportState,\n    clearState,\n    summary,\n    matchLibrary,\n    setDealState,\n    toggleDealState\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/library.js' - made 1 replacement(s). 4 line(s) removed, 6 line(s) added at line 262.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:write:eeb8758b h:0edb8e32 -->
+### 2026-12-10 04:58:28 UTC tool `write`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/agent-api.js", "content": "// Agent-facing API for this static page.\n//\n// This object is intentionally public to user-controlled local agents. It is\n// not a server API and performs no network writes. The expected operator is a\n// local IDE/browser agent using CDP in the user's existing tab. Keep actions\n// deterministic`
+
+```
+Successfully wrote 4327 bytes (124 lines) to /home/bobbigmac/projects/bobdavies/game-deals/src/assets/agent-api.js
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:fbf3a417 h:e2fc6f2b -->
+### 2026-12-10 04:58:35 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/app.js", "old_string": "import { importState, installLibraryApi, summary, exportState, clearState } from './library.js';\nimport { initDashboard } from './view.js';\n\ninstallLibraryApi();\ninitDashboard();\n", "new_string": "// Boot note for agents: the formal interface is window.dealsAgent, installed\n// before dashboard ini`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/app.js' - made 1 replacement(s). 5 line(s) removed, 10 line(s) added at line 1.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:080ffbca h:8b7e89b1 -->
+### 2026-12-10 04:58:41 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/agent-api.js", "old_string": "async function lookupCatalog(query, { source = null, limit = 10 } = {}) {\n", "new_string": "async function instructions() {\n  const response = await fetch(new URL('../agent-instructions.md', import.meta.url));\n  if (!response.ok) throw new Error(`Unable to load agent instructions: HTTP ${respon`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/agent-api.js' - made 1 replacement(s). 1 line(s) removed, 11 line(s) added at line 79.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:43ef6266 h:e7e03b15 -->
+### 2026-12-10 04:58:47 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/agent-api.js", "old_string": "  window.dealsAgent = Object.freeze({\n    apiVersion: 'bobdavies.deals/agent-api/v1',\n    async instructions() {\n      const response = await fetch(new URL('../agent-instructions.md', import.meta.url));\n      if (!response.ok) throw new Error(`Unable to load agent instructions: HTTP ${response`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/agent-api.js' - made 1 replacement(s). 11 line(s) removed, 5 line(s) added at line 114.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:3e4a7644 h:20562f8a -->
+### 2026-12-10 04:58:52 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/agent-api.js", "offset": 75, "limit": 85}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/src/assets/agent-api.js" start_line="75" end_line="128">
+ 75|  if (!item) throw new Error(`Unknown deal key: ${key}`);
+ 76|  return clone(setLibraryDealState(item, state));
+ 77|}
+ 78|
+ 79|async function instructions() {
+ 80|  const response = await fetch(new URL('../agent-instructions.md', import.meta.url));
+ 81|  if (!response.ok) throw new Error(`Unable to load agent instructions: HTTP ${response.status}`);
+ 82|  return response.text();
+ 83|}
+ 84|
+ 85|async function schema() {
+ 86|  return fetchJson(new URL('../ownership.schema.json', import.meta.url));
+ 87|}
+ 88|
+ 89|async function lookupCatalog(query, { source = null, limit = 10 } = {}) {
+ 90|  const data = await loadDealData();
+ 91|  const catalogs = (data.manifest.catalogs || []).filter((catalog) => !source || catalog.catalog === source);
+ 92|  const normalized = titleKey(query);
+ 93|  if (!normalized) return [];
+ 94|  const rows = [];
+ 95|  for (const catalog of catalogs) {
+ 96|    let payload;
+ 97|    try {
+ 98|      payload = await catalogPayload(catalog.catalog);
+ 99|    } catch (_) {
+100|      continue;
+101|    }
+102|    for (const entry of payload.items || []) {
+103|      const key = entry.titleKey || titleKey(entry.title);
+104|      if (String(entry.id).toLowerCase() === String(query).toLowerCase() || key.includes(normalized)) {
+105|        rows.push({ catalog: catalog.catalog, ...clone(entry) });
+106|        if (rows.length >= limit) return rows;
+107|      }
+108|    }
+109|  }
+110|  return rows;
+111|}
+112|
+113|export function installAgentApi() {
+114|  window.dealsAgent = Object.freeze({
+115|    apiVersion: 'bobdavies.deals/agent-api/v1',
+116|    instructions,
+117|    schema,
+118|    manifest,
+119|    items,
+120|    importState,
+121|    exportState: () => clone(exportState()),
+122|    clearState: () => clone(clearState()),
+123|    summary: () => clone(librarySummary()),
+124|    matchLibrary: matchCurrentLibrary,
+125|    setDealState,
+126|    
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:21615152 h:b882c5b9 -->
+### 2026-12-10 04:59:04 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-data.js", "old_string": "    price: primary ? publishOffer(primary).price : null,\n    offers: (item.offers || []).map(publishOffer),\n", "new_string": "    price: primary ? publishOffer(primary).price : null,\n    priceObservation: item.sourceMeta?.priceObservation || null,\n    offers: (item.offers || []).map(publi`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-data.js' - made 1 replacement(s). 2 line(s) removed, 3 line(s) added at line 48.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:03ca6b4e h:9a060a29 -->
+### 2026-12-10 04:59:15 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-index.js", "old_string": "export function dealCardHtml(item) {\n  const price = item.price || {};\n  const discount = Number.isFinite(price.discount) ? `${Math.round(price.discount)}% off` : 'Sale';\n  const ends = price.endsAt ? `<span class=\"deal-ending\">ends ${escapeHtml(formatDateTime(price.endsAt))}</span>` : `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-index.js' - made 1 replacement(s). 4 line(s) removed, 15 line(s) added at line 21.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:339c86af h:6670bf4a -->
+### 2026-12-10 04:59:24 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-index.js", "old_string": "    <p class=\"deal-price\"><strong>${escapeHtml(formatMoney(price.current, price.currency))}</strong> <s>${escapeHtml(formatMoney(price.original, price.currency))}</s> <span>${escapeHtml(discount)}</span></p>\n    <p class=\"deal-meta\">${platforms}${ends}</p>\n    <div class=\"library-acti`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-index.js' - made 1 replacement(s). 7 line(s) removed, 7 line(s) added at line 45.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:68ab50e5 h:a62bcc0e -->
+### 2026-12-10 04:59:42 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-index.js", "old_string": "      <label>Sort\n        <select name=\"sort\" id=\"filter-sort\">\n          <option value=\"rank\">Storefront order</option>\n          <option value=\"discount\">Largest discount</option>\n          <option value=\"price\">Lowest price</option>\n          <option value=\"ending\">Ending`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-index.js' - made 1 replacement(s). 18 line(s) removed, 30 line(s) added at line 101.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:98ea9a1f h:3c5fa3b1 -->
+### 2026-12-10 04:59:50 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-index.js", "old_string": "    <p>Import a state file or let your own agent inject one through the browser. Nothing is uploaded to this static site.</p>\n    <p><a class=\"button-link\" href=\"./library/\">Import or export library state</a></p>\n", "new_string": "    <p>Import a state file or point your own local IDE/`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-index.js' - made 1 replacement(s). 2 line(s) removed, 2 line(s) added at line 143.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:d47a8d74 h:8bb07149 -->
+### 2026-12-10 05:00:01 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-index.js", "old_string": "    <p>A static UK games-deals dashboard built from first-party storefront data. The page is useful without JavaScript; client-side data then adds filtering and your own library state.</p>\n", "new_string": "    <p>A static UK games-deals dashboard built from first-party storefront data, foc`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-index.js' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 93.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:7e4b8e4a h:1dce20ed -->
+### 2026-12-10 05:00:13 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-library-page.js", "old_string": "    <div class=\"import-grid\">\n      <div>\n        <h3>Choose a file</h3>\n        <input type=\"file\" id=\"library-file\" accept=\".json,.csv,.txt,application/json,text/plain,text/csv\">\n      </div>\n", "new_string": "    <div class=\"import-grid\">\n      <div>\n        <h3>Ch`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-library-page.js' - made 1 replacement(s). 5 line(s) removed, 6 line(s) added at line 11.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:4be395e4 h:5a60ce2c -->
+### 2026-12-10 05:00:20 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-library-page.js", "old_string": "    <pre id=\"library-summary\" tabindex=\"0\">No library state loaded in this browser.</pre>\n  </section>\n\n  <section class=\"schema-notes\" aria-labelledby=\"schema-heading\">\n", "new_string": "    <pre id=\"library-summary\" tabindex=\"0\">No library state loaded in this browse`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-library-page.js' - made 1 replacement(s). 4 line(s) removed, 7 line(s) added at line 28.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:572e648f h:48ab4c40 -->
+### 2026-12-10 05:00:36 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-library-page.js", "old_string": "    <p>States are <code>owned</code>, <code>subscription</code>, <code>wishlist</code>, <code>ignored</code> or <code>watch</code>. Exact storefront IDs match best; titles can match too, but the dashboard labels lower-confidence matches.</p>\n    <p><a href=\"../ownership.schema.json\`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-library-page.js' - made 1 replacement(s). 3 line(s) removed, 23 line(s) added at line 37.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:04fedb1f h:c2977981 -->
+### 2026-12-10 05:00:49 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/state.js", "old_string": "      sort: 'rank',\n      minDiscount: 0,\n      stores: null,\n      hideOwned: false,\n      showIgnored: false,\n      search: '',\n      ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')\n    };\n  } catch (_) {\n    return { sort: 'rank', minDiscount: 0, stores: null, hideOwned: false, s`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/state.js' - made 1 replacement(s). 10 line(s) removed, 13 line(s) added at line 7.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:5b43ca24 h:092e696a -->
+### 2026-12-10 05:01:05 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js", "old_string": "function formatDateTime(value) {\n", "new_string": "function savingsMinor(item) {\n  if (!Number.isFinite(item.price?.original) || !Number.isFinite(item.price?.current)) return 0;\n  return Math.max(0, item.price.original - item.price.current);\n}\n\nfunction isLowestSeen(item) {\n  return ['new-low', `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js' - made 1 replacement(s). 1 line(s) removed, 17 line(s) added at line 31.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:72b7e79e h:4e79a7fd -->
+### 2026-12-10 05:01:14 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js", "old_string": "  const platforms = (item.platforms || []).slice(0, 4).map((platform) => `<span>${escapeHtml(platform)}</span>`).join('');\n  const active = match?.state || '';\n", "new_string": "  const platforms = (item.platforms || []).slice(0, 4).map((platform) => `<span>${escapeHtml(platform)}</span>`).join('');\`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js' - made 1 replacement(s). 2 line(s) removed, 6 line(s) added at line 185.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:cd209a53 h:775790a0 -->
+### 2026-12-10 05:01:26 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js", "old_string": "    <p class=\"deal-price\"><strong>${escapeHtml(formatMoney(price.current, price.currency))}</strong> <s>${escapeHtml(formatMoney(price.original, price.currency))}</s> <span>${escapeHtml(discount)}</span></p>\n    <p class=\"deal-meta\">${platforms}${ends}</p>\n    <div class=\"library-actions\" role=`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js' - made 1 replacement(s). 7 line(s) removed, 7 line(s) added at line 196.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:daf1263e h:eceec4de -->
+### 2026-12-10 05:01:37 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js", "old_string": "function readControls() {\n  const settings = loadSettings();\n  const checkedStores = [...document.querySelectorAll('#store-filters input[type=\"checkbox\"]:checked')].map((input) => input.value);\n  return {\n    search: document.querySelector('#filter-search')?.value.trim().toLowerCase() || '',\n   `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js' - made 1 replacement(s). 12 line(s) removed, 22 line(s) added at line 207.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:4e170ce2 h:8ea569a8 -->
+### 2026-12-10 05:01:44 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js", "old_string": "    if (!controls.stores.includes(item.source)) return false;\n    if ((item.price?.discount || 0) < controls.minDiscount) return false;\n    const match = matches.get(item.key);\n", "new_string": "    if (!controls.stores.includes(item.source)) return false;\n    if ((item.price?.discount || 0) < cont`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js' - made 1 replacement(s). 3 line(s) removed, 6 line(s) added at line 233.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:9b000b4c h:f8ece903 -->
+### 2026-12-10 05:01:57 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js", "old_string": "  if (sort === 'discount') sorted.sort((a, b) => (b.price.discount || 0) - (a.price.discount || 0) || a.price.current - b.price.current);\n  else if (sort === 'price') sorted.sort((a, b) => a.price.current - b.price.current);\n  else if (sort === 'title') sorted.sort((a, b) => a.title.localeCompare(b.t`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js' - made 1 replacement(s). 4 line(s) removed, 6 line(s) added at line 251.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:59fe5cc4 h:04cf56d7 -->
+### 2026-12-10 05:02:30 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js", "old_string": "export function renderDashboard() {\n", "new_string": "function moneyMajor(minor) {\n  return Number.isFinite(minor) ? String((minor / 100).toFixed(2)).replace(/\\.00$/, '') : '';\n}\n\nfunction urlControlSettings() {\n  const params = new URLSearchParams(window.location.search);\n  const settings = {}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js' - made 1 replacement(s). 1 line(s) removed, 59 line(s) added at line 261.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:984cef0c h:5f8d09cc -->
+### 2026-12-10 05:02:37 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js", "old_string": "  const controls = readControls();\n  saveSettings({ ...loadSettings(), ...controls });\n  requestCatalogData(controls);\n", "new_string": "  const controls = readControls();\n  saveSettings({ ...loadSettings(), ...controls });\n  updateUrlState(controls);\n  updateActiveFilterSummary(controls);\n  req`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js' - made 1 replacement(s). 3 line(s) removed, 5 line(s) added at line 322.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:d7184500 h:53127b96 -->
+### 2026-12-10 05:02:53 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js", "old_string": "function applyStoredSettings() {\n  const settings = loadSettings();\n  const search = document.querySelector('#filter-search');\n  const sort = document.querySelector('#filter-sort');\n  const discount = document.querySelector('#filter-discount');\n  const hideOwned = document.querySelector('#filter-h`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js' - made 1 replacement(s). 12 line(s) removed, 18 line(s) added at line 347.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:59bd5180 h:96e0fba0 -->
+### 2026-12-10 05:03:05 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js", "old_string": "  controls.addEventListener('submit', (event) => event.preventDefault());\n\n  document.addEventListener('click', (event) => {\n", "new_string": "  controls.addEventListener('submit', (event) => event.preventDefault());\n\n  document.querySelector('#clear-filters')?.addEventListener('click', () => {\n `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js' - made 1 replacement(s). 3 line(s) removed, 27 line(s) added at line 393.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:fccd10ba h:b4a76a60 -->
+### 2026-12-10 05:03:15 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js", "old_string": "import { matchLibrary, titleKey, toggleDealState } from './library.js';\n", "new_string": "// Agent note: this module renders the user-visible deal surface. Manual card\n// actions are deterministic state transitions in library.js; agents should\n// normally call window.dealsAgent rather than clicking `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js' - made 1 replacement(s). 1 line(s) removed, 7 line(s) added at line 1.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:f90ba0a7 h:6609436e -->
+### 2026-12-10 05:03:21 UTC tool `exec`
+
+`{"command": "npm test && npm run build", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 120000}`
+
+```
+Output from command in shell 2e509a:
+
+> bobdavies-deals@0.1.0 test
+> node --test test/*.test.js
+
+✔ merge preserves firstSeen for unchanged items and retires only after full absences (28.599349ms)
+✔ partial coverage does not retire absent items (12.289592ms)
+✔ Google Play collection parser extracts sale card fields (8.04118ms)
+✔ Steam parser extracts sale rows from results_html (4.111692ms)
+✔ library input accepts canonical JSON arrays, CSV and newline text (1.820655ms)
+✔ title keys remove compatibility trademark characters consistently (0.697332ms)
+✔ Ephellon catalog normalization keeps compact ID/title lookup data only (1.123955ms)
+✔ planner respects freshness TTL (3.018869ms)
+✔ planner schedules stale sources and manual source selection (0.649191ms)
+✔ planner honours failure backoff unless full refresh is requested (0.926027ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 204.966525
+
+> bobdavies-deals@0.1.0 build
+> node scripts/build.js
+
+Built dist: 22 files, 17.10 MiB, 4 market shard(s).
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:01086825 h:3057c80d -->
+### 2026-12-10 05:03:46 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-index.js", "old_string": "  <a class=\"deal-image\" href=\"${escapeHtml(item.url)}\" rel=\"noopener noreferrer\">${image}</a>\n", "new_string": "  <a class=\"deal-image\" href=\"${escapeHtml(item.url)}\" rel=\"noopener noreferrer\">${image}<span class=\"discount-badge\">${escapeHtml(discount)}</span></a>\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-index.js' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 41.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:fc41daec h:ff502f4d -->
+### 2026-12-10 05:03:51 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js", "old_string": "  <a class=\"deal-image\" href=\"${escapeHtml(item.url)}\" rel=\"noopener noreferrer\">${image}</a>\n", "new_string": "  <a class=\"deal-image\" href=\"${escapeHtml(item.url)}\" rel=\"noopener noreferrer\">${image}<span class=\"discount-badge\">${escapeHtml(discount)}</span></a>\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 198.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:c8ca8401 h:529fe1d3 -->
+### 2026-12-10 05:03:58 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/layout.js", "old_string": "  <link rel=\"stylesheet\" href=\"${prefix}assets/style.css\">\n", "new_string": "  <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n  <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n  <link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?famil`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/layout.js' - made 1 replacement(s). 1 line(s) removed, 4 line(s) added at line 35.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:b7aca760 h:9afe77ba -->
+### 2026-12-10 05:04:14 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/style.css", "old_string": ":root {\n  color-scheme: dark;\n  --bg: #101216;\n  --panel: #191d23;\n  --panel-strong: #20262e;\n  --text: #edf1f5;\n  --muted: #a9b4bf;\n  --line: #303944;\n  --accent: #77c7ff;\n  --accent-strong: #a7dcff;\n  --good: #8ee6a8;\n  --warn: #ffd37a;\n  --bad: #ff9c9c;\n  --shadow: 0 16px 48px rgb(0 0`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/style.css' - made 1 replacement(s). 16 line(s) removed, 19 line(s) added at line 1.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:68f59457 h:e5170f3d -->
+### 2026-12-10 05:04:18 UTC tool `exec`
+
+`{"command": "python3 - <<'PY'\np='/home/bobbigmac/projects/bobdavies/game-deals/src/assets/style.css'\ns=open(p).read()\ns=s.replace('border-radius: 0.55rem;', 'border-radius: var(--radius);')\ns=s.replace('border-radius: 0.5rem;', 'border-radius: var(--radius);')\ns=s.replace('border-radius: 0.6rem;', 'border-radius: var(--radius);')\ns=s.replace('border-radius: 0.9rem;', 'border-radius: 6px;')\n`
+
+```
+Output from command in shell 4c4a79:
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:111ef4c2 h:e491c47a -->
+### 2026-12-10 05:04:25 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/style.css", "offset": 430, "limit": 100}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/src/assets/style.css" start_line="430" end_line="520">
+430|}
+431|
+432|.library-buttons {
+433|  display: flex;
+434|  flex-wrap: wrap;
+435|  gap: 0.6rem;
+436|  margin-block: 1rem;
+437|}
+438|
+439|#library-summary {
+440|  white-space: pre-wrap;
+441|  overflow-wrap: anywhere;
+442|  background: var(--bg);
+443|  border: 1px solid var(--line);
+444|  border-radius: var(--radius);
+445|  padding: 1rem;
+446|  max-height: 32rem;
+447|  overflow: auto;
+448|}
+449|
+450|code {
+451|  background: var(--panel-strong);
+452|  border-radius: 0.3rem;
+453|  padding: 0.1rem 0.25rem;
+454|}
+455|
+456|.catalog-results {
+457|  margin-block: 2rem;
+458|  padding: 1rem;
+459|  border: 1px dashed var(--line);
+460|  border-radius: 0.8rem;
+461|  background: color-mix(in srgb, var(--panel) 72%, transparent);
+462|}
+463|
+464|.catalog-results ul {
+465|  list-style: none;
+466|  margin: 0;
+467|  padding: 0;
+468|  display: grid;
+469|  gap: 0.55rem;
+470|}
+471|
+472|.catalog-results li {
+473|  display: flex;
+474|  flex-wrap: wrap;
+475|  align-items: baseline;
+476|  gap: 0.5rem;
+477|}
+478|
+479|.catalog-results li span,
+480|.catalog-results li small {
+481|  color: var(--muted);
+482|}
+483|
+484|.site-footer {
+485|  border-top: 1px solid var(--line);
+486|  color: var(--muted);
+487|  padding: 1.5rem 1rem;
+488|  text-align: center;
+489|}
+490|
+491|@media (max-width: 720px) {
+492|  main {
+493|    width: min(100% - 1rem, 1440px);
+494|    padding-top: 1rem;
+495|  }
+496|
+497|  .section-heading {
+498|    display: block;
+499|  }
+500|
+501|  .hero,
+502|  .controls-panel,
+503|  .source-status,
+504|  .library-callout,
+505|  .library-tools,
+506|  .schema-notes {
+507|    border-radius: 0.7rem;
+508|  }
+509|}
+510|
+511|@media (prefers-reduced-motion: no-preference) {
+512|  .deal-card {
+513|    transition: border-color 150ms ease, transform 150ms ease;
+514|  }
+515|
+516|  .deal-card:hover {
+517|    transform: translateY(-1px);
+518|    border-color: color-mix(in srgb, var(--acc
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:7bd01176 h:7fd99a25 -->
+### 2026-12-10 05:05:09 UTC tool `exec`
+
+`{"command": "cat >> /home/bobbigmac/projects/bobdavies/game-deals/src/assets/style.css <<'EOF'\n\n/* Deals visual layer: compact my-apps density with liked-videos rails/cards. */\nbody {\n  font-size: 14px;\n  -webkit-font-smoothing: antialiased;\n}\n\n.site-header {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n  background: rgb(14 17 20 / 0.94);\n  backdrop-filter: blur(10px);\n}\n\n.site-nav`
+
+```
+Output from command in shell 584070:
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:fae77f52 h:fa62280a -->
+### 2026-12-10 05:05:17 UTC tool `exec`
+
+`{"command": "npm run build", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 120000}`
+
+```
+Output from command in shell ba47d7:
+
+> bobdavies-deals@0.1.0 build
+> node scripts/build.js
+
+Built dist: 22 files, 17.11 MiB, 4 market shard(s).
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:cdfcaa1e h:3d066226 -->
+### 2026-12-10 05:05:25 UTC tool `exec`
+
+`{"command": "node --check src/assets/agent-api.js && node --check src/assets/view.js && node --check src/assets/library.js && sed -n '1,90p' dist/index.html && sed -n '1,110p' dist/llms.txt", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 30000}`
+
+```
+Output from command in shell 9e020d:
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deals — what is on sale right now</title>
+  <meta name="description" content="A static UK games-deals dashboard with client-owned library matching.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="llms:description" content="Static games-deals dashboard with reader-owned library state; no accounts, credentials, or server-side personal data.">
+  <meta name="llms:instructions" content="Read agent-instructions.md and ownership.schema.json before generating or injecting user library state. Prefer the formal window.dealsAgent browser API over scraping or synthesising clicks.">
+  <link rel="describedby" href="./llms.txt">
+  <script type="text/llms.txt">
+Deals agent bootstrap. This page intentionally carries a small distributed machine layer for user-controlled local agents.
+
+Required reading order:
+1. ./agent-instructions.md — safety, evidence acquisition, file format, storefront ID guidance, and CDP/file fallback workflow.
+2. ./ownership.schema.json — canonical import/export document schema.
+3. Scoped script[type="text/llms.txt"][data-agent-scope] blocks near the dashboard and library controls — task-specific instructions for the visible user feature behind them.
+4. assets/library.js, assets/view.js and assets/agent-api.js — implementation comments and the formal client-side API.
+
+Do not collect or transmit credentials, cookies, tokens, payment data or unrelated personal data. If operating in a browser through CDP, use the user's existing open page and call window.dealsAgent/window.dealsLibrary rather than scraping pixels or synthesising human clicks. If CDP is unavailable, write a canonical state file and ask the user to import it on the Library page.
+  </script>
+  <script>
+    (function () {
+      try {
+        var settings = JSON.parse(localStorage.getItem('deals-setting
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:8c632f74 h:7de99f36 -->
+### 2026-12-10 05:05:37 UTC tool `exec`
+
+`{"command": "node --input-type=module -e \"global.window={addEventListener(){},dispatchEvent(){}}; global.document={querySelector(){return null},querySelectorAll(){return[]},addEventListener(){}}; global.localStorage={getItem(){return null},setItem(){},removeItem(){}}; await import('./src/assets/app.js'); console.log(window.dealsAgent?.apiVersion, Object.keys(window.dealsAgent||{}).sort().join(','`
+
+```
+Output from command in shell 630d60:
+bobdavies.deals/agent-api/v1 apiVersion,clearState,exportState,importState,instructions,items,lookupCatalog,manifest,matchLibrary,schema,setDealState,summary
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:70aaac04 h:40bc7e6e -->
+### 2026-12-10 05:05:41 UTC tool `exec`
+
+`{"command": "sed -n '1,280p' dist/agent-instructions.md", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 30000}`
+
+```
+Output from command in shell 318b34:
+# Deals library export instructions for user-controlled agents
+
+This static site accepts a reader-owned library state file. The site does not provide account access, does not need credentials, and does not upload the resulting state. Your job as the user's agent is to inspect evidence the user has explicitly asked you to use on their own machine/browser, produce the canonical state file, and then either give the user the file or inject it into an already open Deals page through CDP.
+
+## Canonical output
+
+Write JSON with this top-level shape:
+
+```json
+{
+  "schema": "bobdavies.deals/library/v1",
+  "generatedAt": "2026-12-10T04:00:00.000Z",
+  "agent": { "name": "your-agent-name", "version": "1" },
+  "items": [
+    {
+      "store": "steam",
+      "id": "1091500",
+      "title": "Cyberpunk 2077",
+      "state": "owned",
+      "confidence": "exact-id",
+      "evidence": { "type": "local-steamapps", "detail": "steamapps/appmanifest_1091500.acf" }
+    }
+  ],
+  "preferences": []
+}
+```
+
+Rules:
+
+- Every item needs `store`, `state`, and at least one of `id` or `title`.
+- Valid states: `owned`, `subscription`, `wishlist`, `ignored`, `watch`.
+- Prefer exact storefront IDs. Use title-only entries when IDs are unavailable and mark confidence accordingly.
+- Do not include cookies, tokens, credentials, email addresses or unrelated personal data.
+- Installed software is evidence of installation, not always proof of purchase. Use `evidence.type` accurately.
+- Do not mark subscription access as permanent ownership. Use `subscription`.
+
+## Finding the user's real owned games and storefront IDs
+
+Use only evidence the user explicitly asks you to inspect. Prefer exact IDs, but do not fabricate them: a clearly-labelled title-only entry is better than a guessed ID. Preserve acquisition evidence in `evidence.type`/`evidence.detail`, without copying sensitive raw export rows.
+
+### Steam
+
+Strongest local evidence:
+
+- `steamapps/appmanifest_<appid>.acf` in eac
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:d1baa493 h:85d15f1e -->
+### 2026-12-10 05:05:50 UTC tool `exec`
+
+`{"command": "node -e \"const x=require('./dist/data/xbox.json'); console.log(x.items[0].key); const s=require('./dist/data/manifest.json'); console.log(s.markets.map(m=>m.source))\" 2>/dev/null || node -e \"const fs=require('fs'); const x=JSON.parse(fs.readFileSync('./dist/data/xbox.json')); console.log(x.items[0].key); const s=JSON.parse(fs.readFileSync('./dist/data/manifest.json')); console.log(`
+
+```
+Output from command in shell 67ab0d:
+xbox:gb:9MX185VBDV0F
+[ 'google-play', 'nintendo', 'playstation', 'xbox' ]
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:6f5268eb h:4c23b0e1 -->
+### 2026-12-10 05:05:55 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js", "old_string": "- Every item needs \\`store\\`, \\`state\\`, and at least one of \\`id\\` or \\`title\\`.\n", "new_string": "- Every item needs \\`store\\`, \\`state\\`, and at least one of \\`id\\`, \\`title\\` or \\`dealKey\\`.\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 89.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:215e1785 h:2b038470 -->
+### 2026-12-10 05:06:01 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/test/merge.test.js"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/test/merge.test.js" start_line="1" end_line="64">
+  1|import test from 'node:test';
+  2|import assert from 'node:assert/strict';
+  3|import fs from 'node:fs';
+  4|import os from 'node:os';
+  5|import path from 'node:path';
+  6|import { mergeMarketBlock } from '../scripts/cache/merge.js';
+  7|import { readMarket } from '../scripts/cache/shards.js';
+  8|import { makeItem, makeOffer, makePrice } from '../scripts/sources/normalize.js';
+  9|
+ 10|function fixtureItem(id, price = 100) {
+ 11|  return makeItem({
+ 12|    source: 'test',
+ 13|    region: 'GB',
+ 14|    sourceId: id,
+ 15|    title: `Fixture ${id}`,
+ 16|    url: `https://example.com/${id}`,
+ 17|    sourceRank: Number(id),
+ 18|    offers: [makeOffer({
+ 19|      price: makePrice({ currency: 'GBP', current: price / 100, original: 10 })
+ 20|    })]
+ 21|  });
+ 22|}
+ 23|
+ 24|function result(items, complete = true) {
+ 25|  return {
+ 26|    market: 'test:gb',
+ 27|    source: 'test',
+ 28|    status: 'success',
+ 29|    coverage: { mode: 'full', complete, expectedRows: items.length, fetchedRows: items.length },
+ 30|    items,
+ 31|    warnings: []
+ 32|  };
+ 33|}
+ 34|
+ 35|test('merge preserves firstSeen for unchanged items and retires only after full absences', () => {
+ 36|  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'deals-cache-'));
+ 37|  const first = mergeMarketBlock(root, result([fixtureItem('1'), fixtureItem('2')]), { now: '2026-01-01T00:00:00.000Z' });
+ 38|  assert.equal(first.inserted, 2);
+ 39|
+ 40|  const second = mergeMarketBlock(root, result([fixtureItem('1')]), { now: '2026-01-02T00:00:00.000Z' });
+ 41|  assert.equal(second.unchanged, 1);
+ 42|  assert.equal(second.missing, 1);
+ 43|  let market = readMarket(root, 'test:gb');
+ 44|  const one = market.items.get('test:gb:1');
+ 45|  const two = market.items.get('test:gb:2');
+ 46|  assert.equal(one.lifecycle.firstSeenAt, '2026-01-01T00:00:00.000Z');
+ 47|  assert.equal(two.lifecycle.state, 'missing');
+
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:13f52017 h:f1e03c34 -->
+### 2026-12-10 05:06:20 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/test/merge.test.js", "old_string": "test('partial coverage does not retire absent items', () => {\n", "new_string": "test('merge tracks lowest observed price without making routine observation a content change', () => {\n  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'deals-cache-'));\n  mergeMarketBlock(root, result([fixtureItem('`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/test/merge.test.js' - made 1 replacement(s). 1 line(s) removed, 17 line(s) added at line 55.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:28bbcacd h:2ae8e7da -->
+### 2026-12-10 05:06:27 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js" start_line="1" end_line="123">
+  1|import { decodeEntities } from '../cache/io.js';
+  2|import { fetchJson, sleep } from './http.js';
+  3|import { isDiscountedOffer, makeItem, makeOffer, makePrice } from './normalize.js';
+  4|
+  5|function firstMatch(text, regex) {
+  6|  const match = text.match(regex);
+  7|  return match ? decodeEntities(match[1]).trim() : null;
+  8|}
+  9|
+ 10|function cleanUrl(url) {
+ 11|  return url ? decodeEntities(url).replace(/\\/g, '') : null;
+ 12|}
+ 13|
+ 14|export function parseSteamResults(html, offset = 0) {
+ 15|  const rows = html.split(/<a href="https:\\?\/\\?\/store\.steampowered\.com\\?\/app\\?\//).slice(1);
+ 16|  const items = [];
+ 17|  for (const [index, row] of rows.entries()) {
+ 18|    const fullRow = `<a href="https://store.steampowered.com/app/${row}`;
+ 19|    const appId = firstMatch(fullRow, /data-ds-appid="(\d+)"/);
+ 20|    const title = firstMatch(fullRow, /<span class="title">([^<]+)<\/span>/);
+ 21|    if (!appId || !title) continue;
+ 22|    const image = firstMatch(fullRow, /<div class="search_capsule"><img src="([^"]+)"/);
+ 23|    const originalText = firstMatch(fullRow, /<div class="discount_original_price">([^<]+)<\/div>/);
+ 24|    const currentText = firstMatch(fullRow, /<div class="discount_final_price">([^<]+)<\/div>/);
+ 25|    const discountText = firstMatch(fullRow, /<div class="discount_pct"[^>]*>([^<]+)<\/div>/);
+ 26|    const href = cleanUrl(firstMatch(fullRow, /^<a href="([^"]+)"/));
+ 27|    const platforms = [];
+ 28|    if (/platform_img win/.test(fullRow)) platforms.push('Windows');
+ 29|    if (/platform_img mac/.test(fullRow)) platforms.push('macOS');
+ 30|    if (/platform_img linux/.test(fullRow)) platforms.push('Linux');
+ 31|    const offer = makeOffer({
+ 32|      platforms,
+ 33|      price: makePrice({
+ 34|        currency: 'GBP',
+ 35|        current: currentText,
+ 36|        original: originalText,
+ 37|        discoun
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:32bcb10b h:82adc1c9 -->
+### 2026-12-10 05:06:28 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/pipeline.js"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/pipeline.js" start_line="1" end_line="158">
+  1|#!/usr/bin/env node
+  2|import { mergeMarketBlock } from './cache/merge.js';
+  3|import { appendRunLog, writeSourceStatus } from './cache/status.js';
+  4|import { nowIso, readJson, writeJsonAtomic } from './cache/io.js';
+  5|import { planBlocks } from './cache/planner.js';
+  6|import { validateCache } from './cache/validate.js';
+  7|import { readMarket } from './cache/shards.js';
+  8|import { adapterFor } from './sources/registry.js';
+  9|import { refreshCatalogs } from './catalog/ephellon.js';
+ 10|
+ 11|const CACHE_ROOT = process.env.DEALS_CACHE_ROOT || 'cache';
+ 12|
+ 13|function argValue(name) {
+ 14|  const prefix = `--${name}=`;
+ 15|  const found = process.argv.slice(2).find((arg) => arg.startsWith(prefix));
+ 16|  return found ? found.slice(prefix.length) : null;
+ 17|}
+ 18|
+ 19|function truthy(value) {
+ 20|  return ['1', 'true', 'yes', 'on'].includes(String(value || '').toLowerCase());
+ 21|}
+ 22|
+ 23|async function main() {
+ 24|  const started = Date.now();
+ 25|  const timestamp = nowIso();
+ 26|  const source = argValue('source') || process.env.INPUT_SOURCE || null;
+ 27|  const fullRefresh = truthy(argValue('full') || process.env.INPUT_FULL_REFRESH);
+ 28|  const runState = readJson(`${CACHE_ROOT}/run-state.json`, { schemaVersion: 1, sources: {} });
+ 29|  try {
+ 30|    const catalogResult = await refreshCatalogs({ cacheRoot: CACHE_ROOT });
+ 31|    for (const catalog of catalogResult.results) {
+ 32|      if (catalog.status === 'refreshed') console.log(`catalog ${catalog.catalog}: refreshed ${catalog.itemCount} entries`);
+ 33|      else if (catalog.status === 'stale-kept') console.warn(`catalog ${catalog.catalog}: refresh failed; keeping ${catalog.itemCount} cached entries (${catalog.error})`);
+ 34|    }
+ 35|  } catch (error) {
+ 36|    console.warn(`catalog refresh skipped: ${error.message}`);
+ 37|  }
+ 38|  const plan = planBlocks({
+ 39|    runState,
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:e96e2d92 h:276ea649 -->
+### 2026-12-10 05:06:28 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/planner.js"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/planner.js" start_line="1" end_line="96">
+  1|import fs from 'node:fs';
+  2|import { readJson } from './io.js';
+  3|
+  4|function minutesBetween(later, earlier) {
+  5|  return (new Date(later).getTime() - new Date(earlier).getTime()) / 60000;
+  6|}
+  7|
+  8|function backoffMinutes(consecutiveFailures) {
+  9|  if (consecutiveFailures <= 0) return 0;
+ 10|  return Math.min(720, [15, 60, 240, 720][Math.min(consecutiveFailures - 1, 3)]);
+ 11|}
+ 12|
+ 13|export function loadSourceConfig(file = 'config/sources.json') {
+ 14|  const config = readJson(file, null);
+ 15|  if (!config?.sources) throw new Error(`Missing source registry: ${file}`);
+ 16|  return config.sources;
+ 17|}
+ 18|
+ 19|export function planBlocks({ configFile = 'config/sources.json', runState = {}, now = new Date().toISOString(), source = null, fullRefresh = false } = {}) {
+ 20|  const sources = loadSourceConfig(configFile)
+ 21|    .filter((entry) => entry.enabled)
+ 22|    .filter((entry) => !source || entry.id === source)
+ 23|    .sort((a, b) => (b.priority || 0) - (a.priority || 0));
+ 24|
+ 25|  const blocks = [];
+ 26|  const skipped = [];
+ 27|
+ 28|  for (const entry of sources) {
+ 29|    const state = runState.sources?.[entry.id] || {};
+ 30|    const failures = state.consecutiveFailures || 0;
+ 31|    const backoffUntil = state.backoffUntil || (failures ? new Date(new Date(state.lastAttemptAt || now).getTime() + backoffMinutes(failures) * 60000).toISOString() : null);
+ 32|    let reason = null;
+ 33|
+ 34|    if (fullRefresh) reason = 'manual-full-refresh';
+ 35|    else if (!state.lastSuccessAt) reason = 'no-successful-run';
+ 36|    else if (minutesBetween(now, state.lastSuccessAt) >= (entry.ttlMinutes || 360)) reason = 'ttl-expired';
+ 37|
+ 38|    if (!reason) {
+ 39|      skipped.push({ id: entry.id, reason: 'fresh', lastSuccessAt: state.lastSuccessAt });
+ 40|      continue;
+ 41|    }
+ 42|    if (!fullRefresh && backoffUntil && backoff
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:44448078 h:ac1d4cbc -->
+### 2026-12-10 05:06:28 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/cache/run-state.json"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/cache/run-state.json" start_line="1" end_line="60">
+  1|{
+  2|  "schemaVersion": 1,
+  3|  "sources": {
+  4|    "nintendo:gb": {
+  5|      "lastPlannedAt": "2026-12-10T04:10:08.755Z",
+  6|      "lastAttemptAt": "2026-12-10T04:10:08.755Z",
+  7|      "lastSuccessAt": "2026-12-10T04:10:08.755Z",
+  8|      "consecutiveFailures": 0,
+  9|      "backoffUntil": null,
+ 10|      "lastCoverageMode": "full",
+ 11|      "lastContentHash": "16770490545d11f688b19d400db41ec39b616e3e2cb496f52b1ca3f7436d49fd",
+ 12|      "runsSinceFull": 0,
+ 13|      "lastError": null
+ 14|    },
+ 15|    "playstation:gb": {
+ 16|      "lastPlannedAt": "2026-12-10T04:10:22.399Z",
+ 17|      "lastAttemptAt": "2026-12-10T04:10:22.399Z",
+ 18|      "lastSuccessAt": "2026-12-10T04:10:22.399Z",
+ 19|      "consecutiveFailures": 0,
+ 20|      "backoffUntil": null,
+ 21|      "lastCoverageMode": "full",
+ 22|      "lastContentHash": "ea8bd34f4f88dea94d72827716a6d5763b91772d5d8308dae28f3861d71c8007",
+ 23|      "runsSinceFull": 0,
+ 24|      "lastError": null
+ 25|    },
+ 26|    "xbox:gb": {
+ 27|      "lastPlannedAt": "2026-12-10T04:27:51.382Z",
+ 28|      "lastAttemptAt": "2026-12-10T04:27:51.382Z",
+ 29|      "lastSuccessAt": "2026-12-10T04:27:51.382Z",
+ 30|      "consecutiveFailures": 0,
+ 31|      "backoffUntil": null,
+ 32|      "lastCoverageMode": "emerald",
+ 33|      "lastContentHash": "f558c57c72127e452eb38bdbb426953ee49f1f1f6d7935eb4eef1e81d69e9774",
+ 34|      "runsSinceFull": 0,
+ 35|      "lastError": null
+ 36|    },
+ 37|    "google-play:gb": {
+ 38|      "lastPlannedAt": "2026-12-10T04:11:14.704Z",
+ 39|      "lastAttemptAt": "2026-12-10T04:11:14.704Z",
+ 40|      "lastSuccessAt": "2026-12-10T04:11:14.704Z",
+ 41|      "consecutiveFailures": 0,
+ 42|      "backoffUntil": null,
+ 43|      "lastCoverageMode": "collection",
+ 44|      "lastContentHash": "7a73ff1f810d89fd6c883cccf76d16709724caa765436c076c104970d2c33f9b",
+ 45|      "runsSinceFull": 0,
+ 46|      "las
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:2d712792 h:aac3422c -->
+### 2026-12-10 05:06:38 UTC tool `exec`
+
+`{"command": "cat config/sources.json", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell e90cab:
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "nintendo:gb",
+      "source": "nintendo",
+      "region": "GB",
+      "adapter": "nintendo-solr",
+      "enabled": true,
+      "ttlMinutes": 360,
+      "priority": 100,
+      "operation": "snapshot",
+      "maxRequestsPerRun": 10,
+      "fullSweepEveryRuns": 1
+    },
+    {
+      "id": "playstation:gb",
+      "source": "playstation",
+      "region": "GB",
+      "adapter": "playstation-graphql",
+      "enabled": true,
+      "ttlMinutes": 360,
+      "priority": 90,
+      "operation": "snapshot",
+      "maxRequestsPerRun": 4,
+      "fullSweepEveryRuns": 1
+    },
+    {
+      "id": "xbox:gb",
+      "source": "xbox",
+      "region": "GB",
+      "adapter": "xbox-catalog",
+      "enabled": true,
+      "ttlMinutes": 360,
+      "priority": 80,
+      "operation": "discover-detail",
+      "maxRequestsPerRun": 70,
+      "metadataDetailMax": 150,
+      "priceTtlHours": 24,
+      "expiryRefreshWindowHours": 36,
+      "fullSweepEveryRuns": 1
+    },
+    {
+      "id": "google-play:gb",
+      "source": "google-play",
+      "region": "GB",
+      "adapter": "google-play-collection",
+      "enabled": true,
+      "ttlMinutes": 360,
+      "priority": 70,
+      "operation": "sample",
+      "maxRequestsPerRun": 3,
+      "fullSweepEveryRuns": 1
+    },
+    {
+      "id": "steam:gb",
+      "source": "steam",
+      "region": "GB",
+      "adapter": "steam-specials",
+      "enabled": true,
+      "ttlMinutes": 1440,
+      "priority": 30,
+      "operation": "snapshot",
+      "maxRequestsPerRun": 130,
+      "maxItems": 13000,
+      "maxDurationMs": 240000,
+      "requestDelayMs": 125,
+      "sortBy": "Name_ASC",
+      "fullSweepEveryRuns": 1
+    }
+  ]
+}
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:6b963829 h:564538e3 -->
+### 2026-12-10 05:07:35 UTC tool `exec`
+
+`{"command": "sed -n '1,120p' .github/workflows/deploy.yml", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 0b4653:
+name: Build & Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'config/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/deploy.yml'
+  schedule:
+    # Four runs/day at deliberately odd UTC minutes. Deals do not need news-level
+    # freshness, and the cache TTL planner decides whether each source is due.
+    - cron: '19 5 * * *'
+    - cron: '43 11 * * *'
+    - cron: '27 17 * * *'
+    - cron: '51 22 * * *'
+  workflow_dispatch:
+    inputs:
+      source:
+        description: 'Optional source-market ID, for example xbox:gb'
+        required: false
+        type: string
+      full_refresh:
+        description: 'Collect every enabled source-market regardless of TTL'
+        required: false
+        default: false
+        type: boolean
+      skip_publish:
+        description: 'Collect/cache only; do not deploy Pages'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pages: write
+  id-token: [REDACTED:SECRET]
+
+concurrency:
+  group: deals-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm ci
+
+      - name: Restore cache branch
+        run: |
+          if git fetch origin cache-data --depth=1; then
+            if git checkout origin/cache-data -- cache/; then
+              echo "Restored cache/ from origin/cache-data"
+            else
+              echo "cache-data exists but cache/ could not be checked out"
+              exit 1
+            fi
+          else
+            echo "No cache-data branch yet; first ingest run will create it"
+          fi
+          mkdir -p cache
+
+      # Push-triggered runs publish code/template changes 
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:41b17161 h:74b76764 -->
+### 2026-12-10 05:07:42 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/io.js", "offset": 1, "limit": 100}`
+
+```
+Output truncated at line 100; continue reading from line 101.
+
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/io.js" start_line="1" end_line="100">
+  1|import fs from 'node:fs';
+  2|import path from 'node:path';
+  3|import crypto from 'node:crypto';
+  4|
+  5|export function ensureDir(dir) {
+  6|  fs.mkdirSync(dir, { recursive: true });
+  7|}
+  8|
+  9|export function readJson(file, fallback = null) {
+ 10|  try {
+ 11|    return JSON.parse(fs.readFileSync(file, 'utf8'));
+ 12|  } catch (error) {
+ 13|    if (error.code === 'ENOENT') return fallback;
+ 14|    throw new Error(`Unable to parse JSON ${file}: ${error.message}`);
+ 15|  }
+ 16|}
+ 17|
+ 18|export function writeJsonAtomic(file, value, { pretty = false } = {}) {
+ 19|  ensureDir(path.dirname(file));
+ 20|  const body = JSON.stringify(value, null, pretty ? 2 : 0) + '\n';
+ 21|  const tmp = `${file}.tmp-${process.pid}`;
+ 22|  fs.writeFileSync(tmp, body);
+ 23|  fs.renameSync(tmp, file);
+ 24|  return Buffer.byteLength(body);
+ 25|}
+ 26|
+ 27|export function sha256(value) {
+ 28|  return crypto.createHash('sha256').update(value).digest('hex');
+ 29|}
+ 30|
+ 31|export function stableStringify(value) {
+ 32|  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+ 33|  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+ 34|  const keys = Object.keys(value).sort();
+ 35|  return `{${keys.map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(',')}}`;
+ 36|}
+ 37|
+ 38|export function contentHash(value) {
+ 39|  return sha256(stableStringify(value));
+ 40|}
+ 41|
+ 42|export function nowIso() {
+ 43|  return new Date().toISOString();
+ 44|}
+ 45|
+ 46|export function titleKey(title) {
+ 47|  return String(title || '')
+ 48|    .replace(/[™®©]/g, '')
+ 49|    .normalize('NFKD')
+ 50|    .replace(/[\u0300-\u036f]/g, '')
+ 51|    .toLowerCase()
+ 52|    .replace(/&/g, ' and ')
+ 53|    .replace(/[^a-z0-9]+/g, ' ')
+ 54|    .trim()
+ 55|    .replace(/\s+/g, ' 
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:9817bd48 h:5f5135c8 -->
+### 2026-12-10 05:08:13 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js", "old_string": "import { decodeEntities } from '../cache/io.js';\n", "new_string": "import path from 'node:path';\nimport { decodeEntities, nowIso, readJson, writeJsonAtomic } from '../cache/io.js';\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js' - made 1 replacement(s). 1 line(s) removed, 2 line(s) added at line 1.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:8c00446f h:64762218 -->
+### 2026-12-10 05:08:43 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js", "old_string": "export async function collectSteam(block) {\n  const started = Date.now();\n  const metrics = { requests: 0, bytes: 0 };\n  const warnings = [];\n  const byId = new Map();\n  const count = 100;\n  const delayMs = block.config.requestDelayMs ?? 125;\n  let total = null;\n  let complete = false;\n `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js' - made 1 replacement(s). 65 line(s) removed, 126 line(s) added at line 60.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:e84abcf1 h:88150f5f -->
+### 2026-12-10 05:08:53 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/planner.js", "old_string": "    if (fullRefresh) reason = 'manual-full-refresh';\n    else if (!state.lastSuccessAt) reason = 'no-successful-run';\n    else if (minutesBetween(now, state.lastSuccessAt) >= (entry.ttlMinutes || 360)) reason = 'ttl-expired';\n", "new_string": "    if (fullRefresh) reason = 'manual-full-refresh`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/planner.js' - made 1 replacement(s). 3 line(s) removed, 4 line(s) added at line 34.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:8553c5ad h:13e76ce8 -->
+### 2026-12-10 05:08:59 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/config/sources.json", "old_string": "      \"maxRequestsPerRun\": 130,\n      \"maxItems\": 13000,\n      \"maxDurationMs\": 240000,\n      \"requestDelayMs\": 125,\n", "new_string": "      \"maxRequestsPerRun\": 45,\n      \"maxItems\": 13000,\n      \"maxDurationMs\": 240000,\n      \"requestDelayMs\": 1000,\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/config/sources.json' - made 1 replacement(s). 4 line(s) removed, 4 line(s) added at line 64.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:730bc6f4 h:8037f8e0 -->
+### 2026-12-10 05:09:09 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/test/planner.test.js", "old_string": "test('planner honours failure backoff unless full refresh is requested', () => {\n", "new_string": "test('planner resumes incomplete cursor sweeps before TTL expiry', () => {\n  const runState = {\n    sources: {\n      'nintendo:gb': {\n        lastSuccessAt: '2026-01-10T11:30:00.000Z',\n        cur`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/test/planner.test.js' - made 1 replacement(s). 1 line(s) removed, 16 line(s) added at line 30.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:39e9767f h:b22e4d0e -->
+### 2026-12-10 05:09:19 UTC tool `exec`
+
+`{"command": "npm test && npm run build", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 120000}`
+
+```
+Output from command in shell 5f4a70:
+
+> bobdavies-deals@0.1.0 test
+> node --test test/*.test.js
+
+✔ merge preserves firstSeen for unchanged items and retires only after full absences (29.22384ms)
+✔ merge tracks lowest observed price without making routine observation a content change (23.380596ms)
+✔ partial coverage does not retire absent items (15.688607ms)
+✔ Google Play collection parser extracts sale card fields (9.520328ms)
+✔ Steam parser extracts sale rows from results_html (3.82191ms)
+✔ library input accepts canonical JSON arrays, CSV and newline text (1.979949ms)
+✔ title keys remove compatibility trademark characters consistently (0.936847ms)
+✔ Ephellon catalog normalization keeps compact ID/title lookup data only (1.094415ms)
+✔ planner respects freshness TTL (3.710067ms)
+✔ planner schedules stale sources and manual source selection (1.102143ms)
+✔ planner resumes incomplete cursor sweeps before TTL expiry (0.80294ms)
+✔ planner honours failure backoff unless full refresh is requested (1.081915ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 276.390703
+
+> bobdavies-deals@0.1.0 build
+> node scripts/build.js
+
+Built dist: 22 files, 17.11 MiB, 4 market shard(s).
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:ddb2604d h:8cc3f524 -->
+### 2026-12-10 05:09:22 UTC tool `exec`
+
+`{"command": "date -u +%Y-%m-%dT%H:%M:%SZ"}`
+
+```
+Output from command in shell c5189b:
+2026-12-10T05:09:22Z
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:d2f4db68 h:befe03f8 -->
+### 2026-12-10 05:09:27 UTC tool `exec`
+
+`{"command": "cat package.json", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 0f8177:
+{
+  "name": "bobdavies-deals",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A static, cache-backed dashboard of current game deals with client-owned library matching.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "pipeline": "node scripts/pipeline.js",
+    "catalogs": "node scripts/import-catalogs.js",
+    "test": "node --test test/*.test.js",
+    "check": "npm test && npm run build"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:8a5552f8 h:5ebe59db -->
+### 2026-12-10 05:09:42 UTC tool `exec`
+
+`{"command": "npm run pipeline -- --source=steam:gb", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 90000}`
+
+```
+> bobdavies-deals@0.1.0 pipeline
+> node scripts/pipeline.js --source=steam:gb
+
+Planned 1 ingest block(s); skipped 0.
+collect steam:gb:snapshot: no-successful-run
+
+===
+Stopped waiting for output after 10.8 seconds. Command running in background with ID: 825f68. Run get_output with timeout if you need to wait.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:8ac95e4b h:c8f5f621 -->
+### 2026-12-10 05:09:51 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md" start_line="1" end_line="367">
+  1|# Dashboard, library import, and workflow architecture
+  2|
+  3|This document is the implementation contract for the first version. It combines the static-site behaviour borrowed from the blog/news projects with the data/cache design in `data-cache.md`.
+  4|
+  5|## Project shape
+  6|
+  7|The repository follows the blog pattern: thin orchestrators with real behaviour in focused modules.
+  8|
+  9|```text
+ 10|scripts/
+ 11|  build.js                     thin build orchestrator
+ 12|  pipeline.js                  thin ingest orchestrator
+ 13|  build/
+ 14|    config.js
+ 15|    files.js
+ 16|    layout.js
+ 17|    render-index.js
+ 18|    render-library-page.js
+ 19|    render-data.js
+ 20|    render-misc.js
+ 21|    validate.js
+ 22|  cache/
+ 23|    io.js                      atomic JSON read/write
+ 24|    shards.js                  stable shard routing/loading
+ 25|    merge.js                   lifecycle-aware item merge
+ 26|    planner.js                 block scheduling/backoff
+ 27|    status.js                  public source status derivation
+ 28|    validate.js
+ 29|  catalog/
+ 30|    ephellon.js                compact reference-catalogue import/sharding
+ 31|  sources/
+ 32|    registry.js                checked-in source-market definitions
+ 33|    http.js                    bounded fetch helpers, timeouts, retries
+ 34|    nintendo.js
+ 35|    playstation.js
+ 36|    xbox.js
+ 37|    google-play.js
+ 38|    steam.js                   optional/bounded
+ 39|  library/
+ 40|    schema.js                  shared ownership schema helpers
+ 41|src/
+ 42|  assets/
+ 43|    app.js                     browser boot/orchestration
+ 44|    library.js                 import/export/matching/CDP API
+ 45|    view.js                    rendering and filtering
+ 46|    state.js                   localStorage state
+ 47|    style.css
+ 48|test/
+ 49|  fixtures/
+ 50
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:6fff7817 h:607ce956 -->
+### 2026-12-10 05:10:01 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md", "old_string": "    app.js                     browser boot/orchestration\n    library.js                 import/export/matching/CDP API\n    view.js                    rendering and filtering\n", "new_string": "    app.js                     browser boot/orchestration\n    agent-api.js   `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md' - made 1 replacement(s). 3 line(s) removed, 4 line(s) added at line 43.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:c7a4fed3 h:a8e8025c -->
+### 2026-12-10 05:10:15 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md", "old_string": "| Stores | all enabled |\n| Sort | storefront order |\n| Ignored items | hidden |\n| Owned items | shown with badge |\n| Minimum discount | 0% |\n| Search | empty |\n", "new_string": "| Stores | all enabled |\n| Sort | storefront order |\n| Ignored/rejected items | hidden |`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md' - made 1 replacement(s). 6 line(s) removed, 8 line(s) added at line 88.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:55ea6b6d h:bb5fb019 -->
+### 2026-12-10 05:10:29 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md", "old_string": "- sort by storefront order, largest discount, lowest price, ending soon, title;\n- owned/subscription/wishlist/ignored badges;\n- per-item state controls that do not require imported data;\n- hide/show owned and hide/show ignored controls;\n", "new_string": "- sort by store`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md' - made 1 replacement(s). 4 line(s) removed, 7 line(s) added at line 106.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:86700bad h:23ea7566 -->
+### 2026-12-10 05:10:35 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md", "old_string": "| `id` | optional but preferred | exact storefront ID where known |\n| `title` | optional but strongly recommended | needed for human inspection and title matching |\n", "new_string": "| `id` | optional but preferred | exact storefront ID where known |\n| `dealKey` | option`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md' - made 1 replacement(s). 2 line(s) removed, 3 line(s) added at line 162.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:decb441a h:269db858 -->
+### 2026-12-10 05:10:39 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md", "old_string": "At least one of `id` or `title` is required.\n", "new_string": "At least one of `id`, `title` or `dealKey` is required.\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 169.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:9af8a5ed h:7e7079f2 -->
+### 2026-12-10 05:10:45 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md", "old_string": "| Google Play | Android package inventory, Google Takeout/account exports where available | installed/free apps are not proof of paid ownership |\n", "new_string": "| Google Play | Google Takeout with only Google Play Store selected, processing only `Takeout/Google Play Sto`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 215.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:caa24247 h:14966d94 -->
+### 2026-12-10 05:11:16 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md", "old_string": "## CDP injection contract\n\nThe client exposes a stable global API after boot:\n\n```js\nwindow.dealsLibrary.importState(objectOrText, {\n  source: 'cdp',\n  merge: true\n})\nwindow.dealsLibrary.exportState()\nwindow.dealsLibrary.clearState()\nwindow.dealsLibrary.summary()`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md' - made 1 replacement(s). 36 line(s) removed, 45 line(s) added at line 221.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:d05d3bbc h:396507a9 -->
+### 2026-12-10 05:11:21 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md", "old_string": "    items: [],\n    warnings: [],\n    metrics: {\n", "new_string": "    items: [],\n    warnings: [],\n    nextCursor: null,\n    metrics: {\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md' - made 1 replacement(s). 3 line(s) removed, 4 line(s) added at line 344.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:fed97e51 h:6273282f -->
+### 2026-12-10 05:11:30 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md", "old_string": "Adapters do not write cache directly. The merge layer owns persistence. This separation is what makes validation, retries, tests and partial coverage consistent across markets.\n", "new_string": "Adapters do not write market-item cache directly. The merge layer owns item pe`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 356.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:59024a16 h:86c7f000 -->
+### 2026-12-10 05:11:36 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md", "old_string": "5. Steam: optional bounded sample because the user values it less and the long tail is huge.\n", "new_string": "5. Steam: bounded resumable sweep of games-only specials. The long tail is huge and the endpoint rate-limits bursts, so each run fetches a serial budgeted slice, `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 366.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:1d3ac644 h:a894c54a -->
+### 2026-12-10 05:11:42 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md", "old_string": "- `window.dealsLibrary` exists and is documented;\n", "new_string": "- `window.dealsAgent` exists as the formal page API and `window.dealsLibrary` remains documented as the compatibility API;\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 382.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:e9e2f6d6 h:5c6fb628 -->
+### 2026-12-10 05:11:46 UTC tool `exec`
+
+`{"command": "grep -n \"price\\|history\\|sourceMeta\" docs/architecture/data-cache.md | sed -n '1,100p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 93f552:
+15:7. **No endless growth.** This is a current-deals dashboard, not a price-history archive. Keep enough lifecycle data to detect flapping and avoid re-ingesting noise, not permanent observations.
+68:One item is a sellable product/catalogue entry, not necessarily one price. Xbox in particular can expose several SKU availabilities for one product.
+95:      "price": {
+132:Required fields are deliberately small. Adapter-specific data belongs in `sourceMeta` only when it is needed for matching, debugging or future features; otherwise it is dropped.
+226:Store catalogues change slowly compared with prices. They are therefore a separate cache dimension rather than a reason to refetch full product-detail documents for every item on every run.
+236:It intentionally drops upstream prices and images. The upstream snapshot is US-centric and not updated often enough to be price evidence, but IDs/titles/platforms are useful reference facts. The complete Steam snapshot is not mirrored at present: it is very large, and local Steam library evidence normally already contains exact app IDs. Steam lookups should be small as-needed queries rather than a bulk mirror.
+426:Checksums exclude volatile request metadata. They include title, URL, platforms, offer price, offer dates, availability and content kind.
+526:      "price": {
+638:The cache branch is force-reset to one commit by the workflow, following the news project's pattern. This prevents unlimited cache history accumulation. It is acceptable there because `cache-data` is machine state; `main` history is never rewritten. Raw payloads are excluded so the branch remains compact.
+664:- rows have expected ID/title/price paths;
+693:2. Normalizer tests verify exact canonical output for representative rows: ordinary sale, subscription-included, free, multi-SKU, missing expiry and malformed price.
+694:3. Merge tests verify first-seen preservation, changed-price updates, partial coverage and full-sweep ret
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:b72545e5 h:8f9338eb -->
+### 2026-12-10 05:11:50 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/data-cache.md", "offset": 120, "limit": 130}`
+
+```
+Output truncated at line 249; continue reading from line 250.
+
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/data-cache.md" start_line="120" end_line="249">
+120|    "seenRuns": 1
+121|  },
+122|  "sourceFlags": {
+123|    "categoryRow": true,
+124|    "actualDiscount": true,
+125|    "subscriptionIncluded": false,
+126|    "partialCoverage": false
+127|  },
+128|  "checksum": "stable-content-hash"
+129|}
+130|```
+131|
+132|Required fields are deliberately small. Adapter-specific data belongs in `sourceMeta` only when it is needed for matching, debugging or future features; otherwise it is dropped.
+133|
+134|### Offer kinds
+135|
+136|Initial values:
+137|
+138|| `offerKind` | Meaning |
+139|| --- | --- |
+140|| `sale` | ordinary temporary markdown |
+141|| `free` | currently free or free-to-own |
+142|| `subscription-included` | included through PS Plus/Game Pass/etc., not an ordinary purchase discount |
+143|| `bundle` | multiple products sold as one SKU |
+144|| `multibuy` | conditional offer such as two for £25 |
+145|| `clearance` | stock-clearance retail offer |
+146|| `used` | pre-owned item |
+147|| `unknown` | source shape does not establish the kind |
+148|
+149|Retail sources also need `condition`, `stock`, `fulfilment`, and `conditions`; those are present in the model from the start rather than retrofitted.
+150|
+151|### Lifecycle states
+152|
+153|| State | Meaning |
+154|| --- | --- |
+155|| `active` | seen in a reliable current snapshot and currently discounted |
+156|| `missing` | absent from one or more reliable full snapshots, retained during a grace window |
+157|| `expired` | known end time has passed or source explicitly marks it ended |
+158|| `retired` | no longer publishable; retained in cache temporarily for matching/debugging if useful |
+159|
+160|Retirement rule:
+161|
+162|- after a `full` coverage snapshot, increment `absenceCount` for active items not present;
+163|- after a partial snapshot, do not increment absence for items outside that c
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:bfe2e9b7 h:0502308d -->
+### 2026-12-10 05:12:01 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/data-cache.md", "old_string": "This prevents one bad response or one truncated page from wiping a market.\n\n## Cache layout\n", "new_string": "This prevents one bad response or one truncated page from wiping a market.\n\n### Lowest-observed price signal\n\nThe cache is not a price-history archive, but a single compact `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/data-cache.md' - made 1 replacement(s). 3 line(s) removed, 14 line(s) added at line 167.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:d29410ef h:56c92df0 -->
+### 2026-12-10 05:12:06 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/data-cache.md", "old_string": "  catalogs/\n    xbox/\n", "new_string": "  sweeps/\n    steam-gb.json             resumable in-progress sweep rows/cursor\n  catalogs/\n    xbox/\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/data-cache.md' - made 1 replacement(s). 2 line(s) removed, 4 line(s) added at line 208.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:get_output:65bba08f h:91c897ca -->
+### 2026-12-10 05:12:09 UTC tool `get_output`
+
+`{"shell_id": "825f68", "timeout": 1000}`
+
+```
+partial steam:gb:snapshot: 2993 item(s)
+{
+  "ok": true,
+  "planned": 1,
+  "results": [
+    {
+      "block": "steam:gb:snapshot",
+      "status": "partial",
+      "items": 2993,
+      "error": null
+    }
+  ],
+  "sources": [
+    "nintendo:gb",
+    "playstation:gb",
+    "xbox:gb",
+    "google-play:gb",
+    "steam:gb"
+  ],
+  "durationMs": 42881
+}
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:74bb7f0d h:5472d2c5 -->
+### 2026-12-10 05:12:14 UTC tool `exec`
+
+`{"command": "node - <<'NODE'\nconst fs=require('fs');\nconst state=JSON.parse(fs.readFileSync('cache/run-state.json'));\nconsole.log(state.sources['steam:gb']);\nconst log=JSON.parse(fs.readFileSync('cache/run-log.json'));\nconsole.log(log.at(-1));\nconst sweep=JSON.parse(fs.readFileSync('cache/sweeps/steam-gb.json'));\nconsole.log({total:sweep.total,nextStart:sweep.nextStart,items:sweep.items.len`
+
+```
+Output from command in shell 76576d:
+{
+  lastPlannedAt: '2026-12-10T05:10:14.667Z',
+  lastAttemptAt: '2026-12-10T05:10:14.667Z',
+  lastSuccessAt: '2026-12-10T05:10:14.667Z',
+  consecutiveFailures: 0,
+  backoffUntil: null,
+  lastCoverageMode: 'partial-sweep',
+  lastContentHash: '4fd43f217a4877fd9896946cd2e55bc9b80157399ad6d39c805150848d68a894',
+  runsSinceFull: 2,
+  lastError: null,
+  cursor: {
+    nextStart: 3000,
+    total: 11005,
+    sortBy: 'Name_ASC',
+    sweepStartedAt: '2026-12-10T05:09:32.462Z'
+  }
+}
+{
+  timestamp: '2026-12-10T04:10:08.755Z',
+  startedAt: '2026-12-10T04:10:06.098Z',
+  block: 'nintendo:gb:snapshot',
+  market: 'nintendo:gb',
+  status: 'success',
+  error: null,
+  coverage: {
+    mode: 'full',
+    complete: true,
+    expectedRows: 3022,
+    fetchedRows: 3004,
+    pagesFetched: 7
+  },
+  rowsRead: 3022,
+  itemsAccepted: 3004,
+  inserted: 3004,
+  changed: 0,
+  unchanged: 0,
+  retired: 0,
+  rejected: 0,
+  warnings: [],
+  metrics: { requests: 7, bytes: 12094876, durationMs: 1593 },
+  durationMs: 2658
+}
+{ total: 11005, nextStart: 3000, items: 2993 }
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:32b77fd5 h:e74c42cc -->
+### 2026-12-10 05:12:23 UTC tool `exec`
+
+`{"command": "grep -A12 '\"id\": \"steam:gb\"' config/sources.json; grep -n \"Stopped Steam\" -R cache/run-log.json | tail -3", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell b64d8c:
+      "id": "steam:gb",
+      "source": "steam",
+      "region": "GB",
+      "adapter": "steam-specials",
+      "enabled": true,
+      "ttlMinutes": 1440,
+      "priority": 30,
+      "operation": "snapshot",
+      "maxRequestsPerRun": 45,
+      "maxItems": 13000,
+      "maxDurationMs": 240000,
+      "requestDelayMs": 1000,
+      "sortBy": "Name_ASC",
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:d543a332 h:4ff038b5 -->
+### 2026-12-10 05:12:29 UTC tool `exec`
+
+`{"command": "tail -80 cache/run-log.json", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 2250a8:
+    "changed": 0,
+    "unchanged": 0,
+    "retired": 0,
+    "rejected": 0,
+    "warnings": [
+      "Microsoft Reco discovery failed: fetch failed",
+      "Xbox Reco discovery unavailable; HTML fallback exposed 25 of 902 advertised sale products.",
+      "Microsoft Reco discovery failed: fetch failed",
+      "Xbox Reco discovery unavailable; HTML fallback exposed 25 of 902 advertised sale products."
+    ],
+    "metrics": {
+      "requests": 4,
+      "bytes": 1935733,
+      "durationMs": 1629
+    },
+    "durationMs": 1676
+  },
+  {
+    "timestamp": "2026-12-10T04:10:22.399Z",
+    "startedAt": "2026-12-10T04:10:16.997Z",
+    "block": "playstation:gb:snapshot",
+    "market": "playstation:gb",
+    "status": "success",
+    "error": null,
+    "coverage": {
+      "mode": "full",
+      "complete": true,
+      "expectedRows": 1705,
+      "fetchedRows": 341,
+      "categoryRows": 1705,
+      "pagesFetched": 2
+    },
+    "rowsRead": 1705,
+    "itemsAccepted": 341,
+    "inserted": 341,
+    "changed": 0,
+    "unchanged": 0,
+    "retired": 0,
+    "rejected": 0,
+    "warnings": [
+      "1364 PlayStation category rows were not ordinary discounted purchase offers.",
+      "1364 PlayStation category rows were not ordinary discounted purchase offers."
+    ],
+    "metrics": {
+      "requests": 2,
+      "bytes": 4140005,
+      "durationMs": 5203
+    },
+    "durationMs": 5403
+  },
+  {
+    "timestamp": "2026-12-10T04:10:08.755Z",
+    "startedAt": "2026-12-10T04:10:06.098Z",
+    "block": "nintendo:gb:snapshot",
+    "market": "nintendo:gb",
+    "status": "success",
+    "error": null,
+    "coverage": {
+      "mode": "full",
+      "complete": true,
+      "expectedRows": 3022,
+      "fetchedRows": 3004,
+      "pagesFetched": 7
+    },
+    "rowsRead": 3022,
+    "itemsAccepted": 3004,
+    "inserted": 3004,
+    "changed": 0,
+    "unchanged": 0,
+    "retired": 0,
+    "rejected": 0,
+    "warnings": [],
+    "metrics": {
+      "requests": 7,
+      "bytes": 12094876,
+
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:cfe2023d h:9d7f042f -->
+### 2026-12-10 05:12:33 UTC tool `exec`
+
+`{"command": "sed -n '1,95p' cache/run-log.json", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 8da1b4:
+[
+  {
+    "timestamp": "2026-12-10T05:10:14.667Z",
+    "startedAt": "2026-12-10T05:09:32.457Z",
+    "block": "steam:gb:snapshot",
+    "market": "steam:gb",
+    "status": "partial",
+    "error": null,
+    "coverage": {
+      "mode": "partial-sweep",
+      "complete": false,
+      "expectedRows": 11005,
+      "fetchedRows": 2993,
+      "pagesFetched": 30,
+      "resumeStart": 0,
+      "nextStart": 3000,
+      "stoppedEarly": true
+    },
+    "rowsRead": 11005,
+    "itemsAccepted": 2993,
+    "inserted": 2993,
+    "changed": 0,
+    "unchanged": 0,
+    "retired": 0,
+    "rejected": 0,
+    "warnings": [
+      "Steam sweep stopped at 3000: HTTP 429; 2993 unique row(s) preserved for resumable partial coverage.",
+      "Steam coverage is partial: 2993 unique rows preserved from 11005 reported game specials; next run resumes at 3000."
+    ],
+    "metrics": {
+      "requests": 32,
+      "bytes": 7210911,
+      "durationMs": 41298
+    },
+    "durationMs": 42211
+  },
+  {
+    "timestamp": "2026-12-10T04:43:30.456Z",
+    "startedAt": "2026-12-10T04:43:16.844Z",
+    "block": "steam:gb:snapshot",
+    "market": "steam:gb",
+    "status": "failed",
+    "error": "HTTP 429 for https://store.steampowered.com/search/results/?query=&start=3000&count=100&dynamic_data=&sort_by=Name_ASC&category1=998&specials=1&snr=1_7_7_7000_7&filter=specials&infinite=1&cc=gb&l=en",
+    "coverage": {
+      "mode": "failed",
+      "complete": false,
+      "fetchedRows": 0
+    },
+    "rowsRead": null,
+    "itemsAccepted": 0,
+    "inserted": 0,
+    "changed": 0,
+    "unchanged": 0,
+    "retired": 0,
+    "rejected": 0,
+    "warnings": [],
+    "metrics": {
+      "requests": 0,
+      "bytes": 0,
+      "durationMs": 0
+    },
+    "durationMs": 13614
+  },
+  {
+    "timestamp": "2026-12-10T04:27:51.382Z",
+    "startedAt": "2026-12-10T04:27:41.371Z",
+    "block": "xbox:gb:discover-detail",
+    "market": "xbox:gb",
+    "status": "success",
+    "error": null,
+    "coverage": {
+      "mod
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:0ddd44c0 h:ccc8bc4d -->
+### 2026-12-10 05:13:23 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js", "old_string": "  let complete = false;\n  let pages = 0;\n  let stoppedEarly = false;\n", "new_string": "  let complete = false;\n  let pages = 0;\n  let stoppedEarly = false;\n  let rateLimited = false;\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js' - made 1 replacement(s). 3 line(s) removed, 4 line(s) added at line 105.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:d8453a00 h:51fe9eb1 -->
+### 2026-12-10 05:13:27 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js", "old_string": "    } catch (error) {\n      stoppedEarly = true;\n      const status = error.status ? `HTTP ${error.status}` : error.message;\n", "new_string": "    } catch (error) {\n      stoppedEarly = true;\n      if (error.status === 429) rateLimited = true;\n      const status = error.status ? `HTTP ${err`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js' - made 1 replacement(s). 3 line(s) removed, 4 line(s) added at line 134.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:8d931a23 h:66b8e85d -->
+### 2026-12-10 05:13:32 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js", "old_string": "    nextCursor,\n    items,\n    warnings,\n", "new_string": "    nextCursor,\n    retryAfterMinutes: rateLimited ? 60 : 0,\n    items,\n    warnings,\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js' - made 1 replacement(s). 3 line(s) removed, 4 line(s) added at line 182.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:d53843d9 h:c012f8ff -->
+### 2026-12-10 05:13:40 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/pipeline.js", "old_string": "  const failureCount = succeeded ? 0 : (previous.consecutiveFailures || 0) + 1;\n  const backoffMinutes = failureCount ? Math.min(720, [15, 60, 240, 720][Math.min(failureCount - 1, 3)]) : 0;\n", "new_string": "  const failureCount = succeeded ? 0 : (previous.consecutiveFailures || 0) + 1;\n  const coo`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/pipeline.js' - made 1 replacement(s). 2 line(s) removed, 3 line(s) added at line 136.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:0654ef52 h:f933fc98 -->
+### 2026-12-10 05:13:47 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/pipeline.js", "old_string": "    backoffUntil: failureCount ? new Date(new Date(timestamp).getTime() + backoffMinutes * 60000).toISOString() : null,\n", "new_string": "    backoffUntil: backoffMinutes ? new Date(new Date(timestamp).getTime() + backoffMinutes * 60000).toISOString() : null,\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/pipeline.js' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 145.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:15e2fc90 h:b690ed3e -->
+### 2026-12-10 05:14:02 UTC tool `exec`
+
+`{"command": "grep -n \"Steam\" -A45 docs/provenance/storefront-endpoints.md | sed -n '1,100p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 40d1ed:
+15:| Steam | Steam search results endpoint with `specials=1` | Same HTML fragment; `featuredcategories` for a small featured set | 17,623 total specials reported | Result is JSON wrapping HTML, not clean records; huge long tail | Optional/low-priority source |
+16-
+17-## Google Play
+18-
+19-### Discovery endpoint
+20-
+21-```http
+22-GET https://play.google.com/store/apps/collection/promotion_3002a18_gamesonsale?hl=en_GB&gl=GB
+23-```
+24-
+25-Observed response:
+26-
+27-- HTTP 200, `text/html`, about 1.3 MB.
+28-- Anonymous request; no Google cookies or account state.
+29-- 20 `<div class="ULeU3b" role="listitem">` cards in the initial HTML.
+30-- 20 unique `/store/apps/details?id={package}` links.
+31-- No bot block observed.
+32-- No pagination marker or working continuation was identified in the initial pass.
+33-
+34-The response is not merely a shell. Cards are present in the HTML and can be extracted without executing JavaScript.
+35-
+36-Example card data observed for `com.AlexeySuslin.RunicCurse`:
+37-
+38-```html
+39-<a class="Si6A0c Gy4nib" href="/store/apps/details?id=com.AlexeySuslin.RunicCurse">
+40-...
+41-<span class="sT93pb DdYX5 OnEJge ">Runic Curse</span>
+42-...
+43-<span class="W0agu">75% off</span>
+44-<span class="sT93pb JUF8md ePXqnb">£4.79</span>
+45-<span class="sT93pb w2kbF Q64Ric">£1.20</span>
+46-```
+47-
+48-Useful card fields:
+49-
+50-| Field | Observed location |
+51-| --- | --- |
+52-| Package ID | `href="/store/apps/details?id=..."` |
+53-| Title | `.sT93pb.DdYX5.OnEJge` text |
+54-| Store category | nearby `.sT93pb.w2kbF` text before rating/price area |
+55-| Rating | `aria-label="Rated 4.3 stars out of five stars"` and visible rating text |
+56-| Discount percent | `.W0agu`, for example `75% off` |
+57-| Original price | `.sT93pb.JUF8md`, for example `£4.79` |
+58-| Sale price | `.sT93pb.w2kbF.Q64Ric`, for example `£1.20` |
+59-| Image | `img.T75of` `src` / `srcset` |
+60-
+--
+294:- `Ephellon/game-store-catalog` exposes simple per-store
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:faea68da h:e04b8671 -->
+### 2026-12-10 05:14:06 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/provenance/storefront-endpoints.md", "offset": 632, "limit": 130}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/docs/provenance/storefront-endpoints.md" start_line="632" end_line="723">
+632|## Steam
+633|
+634|Steam was explicitly lower priority for the user's dashboard, but it matters for ownership imports and is a useful comparison case.
+635|
+636|### Featured categories endpoint
+637|
+638|```http
+639|GET https://store.steampowered.com/api/featuredcategories?cc=gb&l=en
+640|```
+641|
+642|Observed:
+643|
+644|- HTTP 200, `application/json`.
+645|- `specials.items` contained only 10 rows.
+646|- Rows are clean JSON and include `id`, `name`, `discounted`, `discount_percent`, `original_price`, `final_price`, `currency`, capsule images and platform availability.
+647|- `top_sellers` and `new_releases` also exist, but those are not sale discovery feeds.
+648|
+649|This endpoint is useful as a featured slice only, not sale coverage.
+650|
+651|### Search results endpoint
+652|
+653|```http
+654|GET https://store.steampowered.com/search/results/
+655|    ?query&start=0&count=5&dynamic_data=
+656|    &sort_by=_ASC&specials=1&snr=1_7_7_7000_7
+657|    &filter=specials&infinite=1&cc=gb&l=en
+658|```
+659|
+660|Observed:
+661|
+662|- HTTP 200, `application/json`.
+663|- `total_count: 17623`.
+664|- Payload keys: `success`, `results_html`, `total_count`, `start`.
+665|- Results are HTML fragments embedded in JSON, not structured item objects.
+666|- No bot block observed with a plain fetch.
+667|
+668|Example fragment:
+669|
+670|```html
+671|<a href="https://store.steampowered.com/app/1091500/Cyberpunk_2077/?snr=..."
+672|   data-ds-appid="1091500"
+673|   class="search_result_row">
+674|  <div class="search_capsule"><img src="...capsule_231x87..."></div>
+675|  <span class="title">Cyberpunk 2077</span>
+676|  ...
+677|</a>
+678|```
+679|
+680|The fragment includes title, app ID, capsule image, release date, review summary, platforms and price/discount markup. A parser is straightforward but more brittle than the JSON sources. Because the long tail is huge, a sustain
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:f3e7bcc6 h:98b02e56 -->
+### 2026-12-10 05:14:19 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/provenance/storefront-endpoints.md", "old_string": "The fragment includes title, app ID, capsule image, release date, review summary, platforms and price/discount markup. A parser is straightforward but more brittle than the JSON sources. Because the long tail is huge, a sustainable adapter should use a configured depth (for example`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/docs/provenance/storefront-endpoints.md' - made 1 replacement(s). 1 line(s) removed, 11 line(s) added at line 680.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:83aebcf3 h:a32979c0 -->
+### 2026-12-10 05:14:26 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/provenance/storefront-endpoints.md", "old_string": "| `http-block` | storefront returns 401/403/429 or an explicit block page | none observed in successful probes |\n", "new_string": "| `http-block` | storefront returns 401/403/429 or an explicit block page | Steam search results HTTP 429 after roughly 30 rapid pages |\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/docs/provenance/storefront-endpoints.md' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 719.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:020f30b9 h:8cae12f0 -->
+### 2026-12-10 05:14:36 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/provenance/storefront-endpoints.md", "old_string": "| Steam | Steam search results endpoint with `specials=1` | Same HTML fragment; `featuredcategories` for a small featured set | 17,623 total specials reported | Result is JSON wrapping HTML, not clean records; huge long tail | Optional/low-priority source |\n", "new_string": "| Ste`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/docs/provenance/storefront-endpoints.md' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 15.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:06ed3d53 h:2e8068d8 -->
+### 2026-12-10 05:14:51 UTC tool `exec`
+
+`{"command": "grep -o 'data-agent-scope=\"[^\"]*\"' dist/index.html dist/library/index.html; grep -n \"Canonical JSON shape\\|Google Takeout\" dist/library/index.html dist/agent-instructions.md | sed -n '1,30p'; grep -n \"priceObservation\" dist/data/steam.json | head -1", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 30000}`
+
+```
+Output from command in shell 1bf5c6:
+dist/index.html:data-agent-scope="dashboard-controls"
+dist/library/index.html:data-agent-scope="library-import"
+dist/library/index.html:data-agent-scope="ownership-acquisition"
+dist/library/index.html:83:      <summary>Canonical JSON shape</summary>
+dist/library/index.html:101:Storefront evidence acquisition summary; full instructions are in ../agent-instructions.md. Steam exact IDs come from steamapps/appmanifest_&lt;appid&gt;.acf plus libraryfolders.vdf. Google Play uses Google Takeout with only Google Play Store selected and only Takeout/Google Play Store/Purchase History.json processed; those rows usually lack package IDs, so preserve title evidence and resolve exact package IDs only as needed. Xbox evidence may come from the user's Xbox/Microsoft library or order history; package family names are not product IDs. PlayStation and Nintendo often only provide reliable title evidence unless the user inspects storefront URLs manually. Do not treat in-app purchases, subscriptions, installs, physical copies or family-sharing access as proof of durable ownership.
+dist/agent-instructions.md:63:The intended export path is Google Takeout, limited to the Play Store purchases data:
+grep: dist/data/steam.json: No such file or directory
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:c687fae5 h:b1fe3c1a -->
+### 2026-12-10 05:15:31 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-library-page.js", "old_string": "Storefront evidence acquisition summary; full instructions are in ../agent-instructions.md. Steam exact IDs come from steamapps/appmanifest_&lt;appid&gt;.acf plus libraryfolders.vdf. Google Play uses Google Takeout with only Google Play Store selected and only Takeout/Google Play Stor`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-library-page.js' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 57.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:66e33968 h:1e596d0f -->
+### 2026-12-10 05:15:43 UTC tool `exec`
+
+`{"command": "npm run build && node - <<'NODE'\nconst fs=require('fs');\nconst manifest=JSON.parse(fs.readFileSync('dist/data/manifest.json'));\nconsole.log(manifest.markets.map(m=>[m.source,m.count,m.coverage?.mode,m.coverage?.complete]));\nif(fs.existsSync('dist/data/steam.json')){\n const steam=JSON.parse(fs.readFileSync('dist/data/steam.json'));\n console.log('steam first',steam.items[0].title,`
+
+```
+Output from command in shell c73300:
+
+> bobdavies-deals@0.1.0 build
+> node scripts/build.js
+
+Built dist: 23 files, 20.49 MiB, 5 market shard(s).
+[
+  [ 'google-play', 8, 'collection', true ],
+  [ 'nintendo', 3004, 'full', true ],
+  [ 'playstation', 341, 'full', true ],
+  [ 'steam', 2993, 'partial-sweep', false ],
+  [ 'xbox', 783, 'emerald', true ]
+]
+steam first ! Wild Russia ! {
+  lowestObservedMinor: 92,
+  lowestFirstSeenAt: '2026-12-10T05:10:13.758Z',
+  lowestLastSeenAt: '2026-12-10T05:10:13.758Z',
+  signal: 'first-observed'
+}
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:695fd77c h:696b20c2 -->
+### 2026-12-10 05:15:54 UTC tool `exec`
+
+`{"command": "grep -n \"Steam\" -m2 dist/index.html | sed -n '1,10p'"}`
+
+```
+Output from command in shell 611ba3:
+77:        <label><input type="checkbox" value="steam" checked> Steam</label>
+100:    <li><strong>Steam</strong>: 2,993 deals, degraded/partial, updated 10 Dec 2026, 05:10</li>
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:ebb87778 h:92feec45 -->
+### 2026-12-10 05:16:12 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js", "old_string": "    ignored: 'Ignored',\n", "new_string": "    ignored: 'Rejected',\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/src/assets/view.js' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 177.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:aeeeee95 h:5e753846 -->
+### 2026-12-10 05:16:28 UTC tool `exec`
+
+`{"command": "ls README* 2>/dev/null || true", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 7fc954:
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:write:cb0112f4 h:f4a4cb7e -->
+### 2026-12-10 05:17:20 UTC tool `write`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/README.md", "content": "# Deals\n\nA static UK games-deals dashboard built from first-party storefront data. The public site is generic for every visitor; ownership, rejection, wishlist/watch state and display preferences stay inside the reader's browser.\n\nThe main question is not \"what exists in a store?\" but:\n\n> What is on sale n`
+
+```
+Successfully wrote 6316 bytes (100 lines) to /home/bobbigmac/projects/bobdavies/game-deals/README.md
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:95c5bcf8 h:cdb3b0e5 -->
+### 2026-12-10 05:17:28 UTC tool `exec`
+
+`{"command": "ls TODO.md DONE.md 2>/dev/null || true", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 96bd98:
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:48165aaf h:790e912e -->
+### 2026-12-10 05:17:45 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-index.js", "old_string": "${sourceStatusHtml(manifest)}\n\n  <div id=\"deal-results\">\n${sectionHtml('Largest discounts', 'Highest percentage markdown across all currently loaded markets.', featured.sections.largestDiscount, 'largest-discounts')}\n${sectionHtml('Ending soon', 'Deals with a known expiry time, earlies`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-index.js' - made 1 replacement(s). 9 line(s) removed, 9 line(s) added at line 133.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:973f3a0c h:3fcc6d99 -->
+### 2026-12-10 05:17:57 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/toys/my-user-scripts/AGENTS.md"}`
+
+```
+<file-view path="/home/bobbigmac/projects/toys/my-user-scripts/AGENTS.md" start_line="1" end_line="66">
+  1|# AGENTS.md
+  2|
+  3|## Project
+  4|
+  5|Backup + live-control toolkit for the user's Tampermonkey userscripts and Brave browser session. `backups/` is the canonical script copy, organized by category with `manifest.json` (name, namespace, Tampermonkey UUID/path, category, lastModified).
+  6|
+  7|## Browser access layers (prefer these in order)
+  8|
+  9|### 1. CDP — live pages (tools/brave-cdp.mjs)
+ 10|
+ 11|Brave launches with `--remote-debugging-port=9222` (set in `~/.local/share/applications/brave-browser.desktop`, which overrides `/usr/share/applications`). If `curl http://127.0.0.1:9222/json/version` fails, Brave was started without the flag (e.g. launched from terminal manually) — relaunch with it.
+ 12|
+ 13|```sh
+ 14|node tools/brave-cdp.mjs tabs | open <url> | eval <tab-id-prefix> <js> | screenshot <tab> <file>
+ 15|```
+ 16|
+ 17|Use for: reading DOM, filling forms, clicking, navigating, screenshots, anything in the user's real session. `eval` runs in the page context and returns JSON-serializable values; `find()` matches on tab id prefix, url substring, or title substring.
+ 18|
+ 19|### 2. Tampermonkey bridge — scripts (tools/tm-bridge.mjs)
+ 20|
+ 21|HTTP API on `127.0.0.1:47832` (`/health`, `POST /call` with `{action: list|get|patch|put|delete, ...}`). WS server on `127.0.0.1:47831` is what the patched extension connects to — fixed auth `'tm'`, no codes. If `/health` reports `connected:false`, either the bridge or Brave's extension isn't up; the extension retries forever so ordering doesn't matter.
+ 22|
+ 23|### 3. Script injection via Tampermonkey
+ 24|
+ 25|`put`/`patch` through the bridge = code that runs on matching pages at next load. Useful for persistent automation on specific sites (the user's existing 71 scripts are exactly this pattern).
+ 26|
+ 27|## tampermonkey-editors fork
+ 28|
+ 29|- `src/background/index.ts`: auto-connects to the bridge on startu
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:88400557 h:aabe5fe9 -->
+### 2026-12-10 05:18:13 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js", "old_string": "Bob's local Brave helper, when present on his machine, is documented in \\`/home/bobbigmac/projects/toys/my-user-scripts/AGENTS.md\\`:\n\n\\`\\`\\`sh\nnode tools/brave-cdp.mjs tabs\nnode tools/brave-cdp.mjs eval <tab-id-or-url-substring> '<javascript-expression>'\n\\`\\`\\`\n\nThat helper is `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js' - made 1 replacement(s). 8 line(s) removed, 13 line(s) added at line 231.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:83fc42de h:91dfca33 -->
+### 2026-12-10 05:18:40 UTC tool `exec`
+
+`{"command": "grep -n \"deal-card\" -m1 -A28 dist/index.html | sed -n '1,60p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 5c2dc0:
+112:    <article class="deal-card" data-key="google-play:gb:com.Gcenter.Defenselegend4.HD.TowerDefense.TD" data-source="google-play">
+113-      <a class="deal-image" href="https://play.google.com/store/apps/details?id=com.Gcenter.Defenselegend4.HD.TowerDefense.TD" rel="noopener noreferrer"><img src="https://play-lh.googleusercontent.com/[REDACTED:TOKEN]=s64" alt="" loading="lazy" decoding="async"><span class="discount-badge">100% off</span></a>
+114-      <div class="deal-body">
+115-        <p class="deal-store">Google Play</p>
+116-        <h3><a href="https://play.google.com/store/apps/details?id=com.Gcenter.Defenselegend4.HD.TowerDefense.TD" rel="noopener noreferrer">Defense legend 4 HD: Sci-fi TD</a></h3>
+117-        <p class="deal-price"><strong>£0.00</strong> <s>£1.79</s> <span>100% off</span><span class="deal-saving">save £1.79</span></p>
+118-        <p class="deal-meta"><span>Android</span></p>
+119-        <div class="library-actions" role="group" aria-label="Library state for Defense legend 4 HD: Sci-fi TD">
+120-          <button type="button" data-library-action="owned" data-key="google-play:gb:com.Gcenter.Defenselegend4.HD.TowerDefense.TD">Own</button>
+121-          <button type="button" data-library-action="ignored" data-key="google-play:gb:com.Gcenter.Defenselegend4.HD.TowerDefense.TD">Reject</button>
+122-          <button type="button" data-library-action="watch" data-key="google-play:gb:com.Gcenter.Defenselegend4.HD.TowerDefense.TD">Watch</button>
+123-        </div>
+124-      </div>
+125-    </article>
+126-    <article class="deal-card" data-key="google-play:gb:com.IQPuzzlesGames.CrosswordQuestPremiumGames" data-source="google-play">
+127-      <a class="deal-image" href="https://play.google.com/store/apps/details?id=com.IQPuzzlesGames.CrosswordQuestPremiumGames" rel="noopener noreferrer"><img src="https://play-lh.googleusercontent.com/[REDACTED:TOKEN]=s64" alt="" loading="lazy" decoding="async"><span class="discount-b
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:c74a3dc9 h:4dacea03 -->
+### 2026-12-10 05:18:52 UTC tool `exec`
+
+`{"command": "gh repo view bobbigmac/deals --json name,visibility,url,defaultBranchRef 2>&1; git remote -v; git status --short --branch | sed -n '1,80p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 30000}`
+
+```
+Output from command in shell c8d284:
+{"defaultBranchRef":{"name":"main"},"name":"deals","url":"https://github.com/bobbigmac/deals","visibility":"PUBLIC"}
+origin	git@github.com:bobbigmac/deals.git (fetch)
+origin	git@github.com:bobbigmac/deals.git (push)
+## main...origin/main
+ M config/sources.json
+ M docs/architecture/dashboard-library-workflow.md
+ M docs/architecture/data-cache.md
+ M docs/provenance/storefront-endpoints.md
+ M docs/sessions/transcripts/01-wonderful-ditto.md
+ M docs/sessions/user-input/INDEX.md
+ M scripts/build/layout.js
+ M scripts/build/render-data.js
+ M scripts/build/render-index.js
+ M scripts/build/render-library-page.js
+ M scripts/build/render-misc.js
+ M scripts/pipeline.js
+ M scripts/sources/steam.js
+ M src/assets/app.js
+ M src/assets/library.js
+ M src/assets/state.js
+ M src/assets/style.css
+ M src/assets/view.js
+ M test/merge.test.js
+ M test/planner.test.js
+?? README.md
+?? src/assets/agent-api.js
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:82a0915c h:73ad5a2e -->
+### 2026-12-10 05:19:07 UTC tool `exec`
+
+`{"command": "gh api repos/bobbigmac/deals/pages 2>&1 | sed -n '1,80p'; gh workflow list --repo bobbigmac/deals 2>&1 | sed -n '1,80p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 30000}`
+
+```
+Output from command in shell 16043b:
+{"message":"Not Found","documentation_url":"https://docs.github.com/rest/pages/pages#get-a-apiname-pages-site","status":"404"}gh: Not Found (HTTP 404)
+Build & Deploy	active	447931805
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:7edbd6b8 h:b1484c92 -->
+### 2026-12-10 05:19:14 UTC tool `exec`
+
+`{"command": "gh api repos/bobbigmac/deals/pages -X POST -f build_type=workflow 2>&1 | sed -n '1,100p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 30000}`
+
+```
+Output from command in shell 8cef11:
+{"url":"https://api.github.com/repos/bobbigmac/deals/pages","status":null,"cname":null,"custom_404":false,"html_url":"http://bobdavies.co.uk/deals/","build_type":"workflow","source":{"branch":"main","path":"/"},"public":true,"protected_domain_state":null,"pending_domain_unverified_at":null,"https_certificate":{"state":"approved","description":"The certificate has been approved.","domains":["bobdavies.co.uk"],"expires_at":"2027-01-17"},"https_enforced":false}
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:89139194 h:ee11d470 -->
+### 2026-12-10 05:19:24 UTC tool `exec`
+
+`{"command": "grep -R \"bobbigmac.github.io/deals\" -n scripts src docs README.md package.json .github 2>/dev/null | sed -n '1,100p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 3d57f7:
+scripts/build/render-misc.js:7:  $id: 'https://bobbigmac.github.io/deals/ownership.schema.json',
+scripts/build/render-misc.js:258:  fs.writeFileSync(path.join(distRoot, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://bobbigmac.github.io/deals/</loc></url>\n  <url><loc>https://bobbigmac.github.io/deals/library/</loc></url>\n</urlset>\n`);
+docs/sessions/transcripts/01-wonderful-ditto.md:4222:`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js", "content": "import path from 'node:path';\nimport { writeJsonAtomic } from '../cache/io.js';\nimport fs from 'node:fs';\n\nexport const ownershipSchema = {\n  $schema: 'https://json-schema.org/draft/2020-12/schema',\n  $id: 'https://bobbigmac.github.io/deals/ownership.schema.json',\n  title: 'Deals reader l`
+docs/sessions/transcripts/01-wonderful-ditto.md:8582:  7|  $id: 'https://bobbigmac.github.io/deals/ownership.schema.json',
+docs/sessions/transcripts/01-wonderful-ditto.md:12850:  7|  $id: 'https://bobbigmac.github.io/deals/ownership.schema.json',
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:b94de416 h:b89efef5 -->
+### 2026-12-10 05:19:29 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js", "old_string": "  $id: 'https://bobbigmac.github.io/deals/ownership.schema.json',\n", "new_string": "  $id: 'https://bobdavies.co.uk/deals/ownership.schema.json',\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 7.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:e7be08d0 h:16ad845c -->
+### 2026-12-10 05:19:34 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js", "old_string": "  fs.writeFileSync(path.join(distRoot, 'sitemap.xml'), `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\\n  <url><loc>https://bobbigmac.github.io/deals/</loc></url>\\n  <url><loc>https://bobbigmac.github.io/deals/library/</loc></url>`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 258.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:55505476 h:019f9dd1 -->
+### 2026-12-10 05:19:51 UTC tool `exec`
+
+`{"command": "node --input-type=module - <<'NODE'\nimport { planBlocks } from './scripts/cache/planner.js';\nimport { readJson } from './scripts/cache/io.js';\nconst plan=planBlocks({runState:readJson('cache/run-state.json'),now:new Date().toISOString(),source:'steam:gb'});\nconsole.log(plan.blocks.map(b=>({reason:b.reason,cursor:b.cursor})),plan.skipped);\nNODE", "workdir": "/home/bobbigmac/projec`
+
+```
+Output from command in shell f19042:
+[
+  {
+    reason: 'resume-partial-sweep',
+    cursor: {
+      nextStart: 3000,
+      total: 11005,
+      sortBy: 'Name_ASC',
+      sweepStartedAt: '2026-12-10T05:09:32.462Z'
+    }
+  }
+] []
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:64e22de1 h:54ff77b6 -->
+### 2026-12-10 05:20:28 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/provenance/storefront-endpoints.md", "old_string": "- Current policy is deliberately conservative: 24 pages maximum per scheduled run with about 2 seconds between requests. Progress checkpoints live under `cache/sweeps/`; a later run resumes at the same alphabetic `start` until the sweep completes. Partial sweeps merge rows but neve`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/docs/provenance/storefront-endpoints.md' - made 1 replacement(s). 1 line(s) removed, 2 line(s) added at line 688.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:c44ccbe7 h:90a42406 -->
+### 2026-12-10 05:20:34 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/validate.js"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/validate.js" start_line="1" end_line="45">
+  1|import fs from 'node:fs';
+  2|import path from 'node:path';
+  3|import { directorySize } from './files.js';
+  4|
+  5|function walk(root, prefix = '') {
+  6|  if (!fs.existsSync(root)) return [];
+  7|  return fs.readdirSync(root, { withFileTypes: true }).flatMap((entry) => {
+  8|    const rel = path.join(prefix, entry.name);
+  9|    const full = path.join(root, entry.name);
+ 10|    return entry.isDirectory() ? walk(full, rel) : [rel.replace(/\\/g, '/')];
+ 11|  });
+ 12|}
+ 13|
+ 14|export function validateDist(distRoot, manifest) {
+ 15|  const errors = [];
+ 16|  const warnings = [];
+ 17|  const files = walk(distRoot);
+ 18|  const indexPath = path.join(distRoot, 'index.html');
+ 19|  if (!fs.existsSync(indexPath)) errors.push('dist/index.html missing');
+ 20|  else {
+ 21|    const html = fs.readFileSync(indexPath, 'utf8');
+ 22|    if (!html.includes('deal-card')) errors.push('root HTML does not contain pre-rendered deal cards');
+ 23|    if (!html.includes('What is on sale right now?')) errors.push('root HTML missing generic heading');
+ 24|    if (/deals-library\/v1["']\s*[:=]/i.test(html)) warnings.push('root HTML appears to embed reader library state key');
+ 25|  }
+ 26|
+ 27|  for (const market of manifest.markets || []) {
+ 28|    if (!files.includes(market.file)) errors.push(`manifest target missing: ${market.file}`);
+ 29|  }
+ 30|  for (const required of ['data/manifest.json', 'data/featured.json', 'ownership.schema.json', 'agent-instructions.md', 'assets/app.js', 'assets/style.css']) {
+ 31|    if (!files.includes(required)) errors.push(`required output missing: ${required}`);
+ 32|  }
+ 33|  for (const file of files.filter((name) => name.endsWith('.json'))) {
+ 34|    try {
+ 35|      JSON.parse(fs.readFileSync(path.join(distRoot, file), 'utf8'));
+ 36|    } catch (error) {
+ 37|      errors.push(`invalid JSON ${file}: ${error.message}`);
+ 38|    }
+ 39|  
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:fa503bc6 h:653212ab -->
+### 2026-12-10 05:20:48 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/validate.js", "old_string": "    if (!html.includes('deal-card')) errors.push('root HTML does not contain pre-rendered deal cards');\n    if (!html.includes('What is on sale right now?')) errors.push('root HTML missing generic heading');\n    if (/deals-library\\/v1[\"']\\s*[:=]/i.test(html)) warnings.push('root HTML appear`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/validate.js' - made 1 replacement(s). 3 line(s) removed, 7 line(s) added at line 22.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:584351a8 h:7f9e9736 -->
+### 2026-12-10 05:20:57 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/validate.js", "old_string": "  for (const required of ['data/manifest.json', 'data/featured.json', 'ownership.schema.json', 'agent-instructions.md', 'assets/app.js', 'assets/style.css']) {\n    if (!files.includes(required)) errors.push(`required output missing: ${required}`);\n  }\n", "new_string": "  for (const required o`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/validate.js' - made 1 replacement(s). 3 line(s) removed, 13 line(s) added at line 34.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:0a6471f0 h:2b12ad89 -->
+### 2026-12-10 05:21:15 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/README.md", "old_string": "# Deals\n\nA static UK games-deals dashboard built from first-party storefront data. The public site is generic for every visitor; ownership, rejection, wishlist/watch state and display preferences stay inside the reader's browser.\n", "new_string": "# Deals\n\nA static UK games-deals dashboard built from first`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/README.md' - made 1 replacement(s). 3 line(s) removed, 3 line(s) added at line 1.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:35f1ddba h:bb8c3bd4 -->
+### 2026-12-10 05:21:22 UTC tool `exec`
+
+`{"command": "npm run check", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 120000}`
+
+```
+Output from command in shell a2619f:
+
+> bobdavies-deals@0.1.0 check
+> npm test && npm run build
+
+
+> bobdavies-deals@0.1.0 test
+> node --test test/*.test.js
+
+✔ merge preserves firstSeen for unchanged items and retires only after full absences (26.976587ms)
+✔ merge tracks lowest observed price without making routine observation a content change (15.282787ms)
+✔ partial coverage does not retire absent items (21.241953ms)
+✔ Google Play collection parser extracts sale card fields (10.843771ms)
+✔ Steam parser extracts sale rows from results_html (5.068392ms)
+✔ library input accepts canonical JSON arrays, CSV and newline text (2.198962ms)
+✔ title keys remove compatibility trademark characters consistently (0.838156ms)
+✔ Ephellon catalog normalization keeps compact ID/title lookup data only (1.085128ms)
+✔ planner respects freshness TTL (2.779649ms)
+✔ planner schedules stale sources and manual source selection (0.573769ms)
+✔ planner resumes incomplete cursor sweeps before TTL expiry (0.583066ms)
+✔ planner honours failure backoff unless full refresh is requested (0.65163ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 292.646549
+
+> bobdavies-deals@0.1.0 build
+> node scripts/build.js
+
+Built dist: 23 files, 20.49 MiB, 5 market shard(s).
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:2aaddce5 h:2f3644f8 -->
+### 2026-12-10 05:21:30 UTC tool `exec`
+
+`{"command": "node - <<'NODE'\nconst fs=require('fs');\nconst checks={\n indexBootstrap:fs.readFileSync('dist/index.html','utf8').includes('Deals agent bootstrap'),\n dashboardScope:(fs.readFileSync('dist/index.html','utf8').match(/data-agent-scope=/g)||[]).length,\n libraryScopes:(fs.readFileSync('dist/library/index.html','utf8').match(/data-agent-scope=/g)||[]).length,\n agentApi:fs.readFileSync(`
+
+```
+Output from command in shell b22084:
+{
+  indexBootstrap: true,
+  dashboardScope: 1,
+  libraryScopes: 2,
+  agentApi: true,
+  takeout: true,
+  cdpPort: true,
+  steamShard: true,
+  customDomain: true
+}
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:41174c56 h:c2e10bc4 -->
+### 2026-12-10 05:22:15 UTC tool `exec`
+
+`{"command": "cat .gitignore", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell f47f40:
+node_modules/
+dist/
+cache/
+.working/
+*.log
+.DS_Store
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:42731814 h:39a17526 -->
+### 2026-12-10 05:22:27 UTC tool `exec`
+
+`{"command": "grep -n \"srcset\\|image\" -C2 scripts/sources/google-play.js | sed -n '1,100p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 5feb96:
+20-  const originalText = firstMatch(html, /<span class="sT93pb JUF8md ePXqnb"[^>]*>([^<]+)<\/span>/);
+21-  const currentText = firstMatch(html, /<span class="sT93pb w2kbF Q64Ric">([^<]+)<\/span>/);
+22:  const image = firstMatch(html, /<img[^>]+src="([^"]+)"[^>]+class="[^"]*T75of stzEZd/)
+23-    || firstMatch(html, /<img[^>]+class="[^"]*T75of stzEZd[^"]*"[^>]+src="([^"]+)"/);
+24-  const ratingLabel = firstMatch(html, /aria-label="(Rated [^"]+ stars out of five stars)"/);
+--
+44-    title,
+45-    url: new URL(href, 'https://play.google.com').toString(),
+46:    image,
+47-    platforms: ['Android'],
+48-    genres: category && !/^\d+(\.\d+)?$/.test(category) ? [category] : [],
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:todo_write:ae02fb26 h:67509188 -->
+### 2026-12-10 05:22:42 UTC tool `todo_write`
+
+`{"todos": [{"content": "Inspect extraction notes, workspace, and neighbouring bobdavies build patterns", "status": "completed"}, {"content": "Document endpoint provenance, response formats, content types, blocks, and market queryability", "status": "completed"}, {"content": "Implement catalogue/reference lookup and document Xbox review/detail lookup guidance", "status": "completed"}, {"content": "`
+
+```
+Todos have been modified successfully. Ensure that you continue to use the todo list to track your progress. Please proceed with the current tasks if applicable
+Current todo list:
+1. [x] Inspect extraction notes, workspace, and neighbouring bobdavies build patterns [completed]
+2. [x] Document endpoint provenance, response formats, content types, blocks, and market queryability [completed]
+3. [x] Implement catalogue/reference lookup and document Xbox review/detail lookup guidance [completed]
+4. [x] Design and implement distributed agent machine-layer instructions in HTML/JS [completed]
+5. [x] Implement deal-focused dashboard controls, ownership/reject actions, and lowest-price signals [completed]
+6. [~] Finish and validate incremental cache/data pipeline across storefront adapters [in_progress]
+7. [x] Validate static dashboard build and generated output without a dev server [completed]
+8. [x] Write README and check GitHub Actions/package consistency [completed]
+9. [x] Create the public GitHub repository named deals using the GitHub CLI [completed]
+
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:478f2856 h:aa4e7f83 -->
+### 2026-12-10 05:22:48 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/xbox.js", "offset": 1, "limit": 260}`
+
+```
+Output truncated at line 260; continue reading from line 261.
+
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/xbox.js" start_line="1" end_line="260">
+  1|import { fetchJson, fetchText } from './http.js';
+  2|import { isDiscountedOffer, makeItem, makeOffer, makePrice } from './normalize.js';
+  3|
+  4|const RECO_URL = 'https://reco-public.rec.mp.microsoft.com/channels/Reco/V8.0/Lists/Computed/Deal?market=GB&language=en-GB&itemTypes=Game&deviceFamily=Windows.Xbox&count=2000&skipItems=0';
+  5|const SALES_PAGE = 'https://www.xbox.com/en-GB/promotions/sales/sales-and-specials';
+  6|const CATALOG_URL = 'https://displaycatalog.mp.microsoft.com/v7.0/products';
+  7|const EMERALD_URL = 'https://emerald.xboxservices.com/xboxcomfd/browse?locale=en-GB';
+  8|const GAME_DEALS_CHANNEL_KEY = 'BROWSE_CHANNELID=DYNAMICCHANNEL.GAMEDEALS_FILTERS=';
+  9|const GAME_DEALS_CHANNEL_ID = 'DYNAMICCHANNEL.GAMEDEALS';
+ 10|
+ 11|function extractBalancedJson(text, marker) {
+ 12|  const markerIndex = text.indexOf(marker);
+ 13|  if (markerIndex < 0) return null;
+ 14|  const start = text.indexOf('{', markerIndex);
+ 15|  if (start < 0) return null;
+ 16|  let depth = 0;
+ 17|  let inString = false;
+ 18|  let escaped = false;
+ 19|  for (let index = start; index < text.length; index += 1) {
+ 20|    const char = text[index];
+ 21|    if (inString) {
+ 22|      if (escaped) escaped = false;
+ 23|      else if (char === '\\') escaped = true;
+ 24|      else if (char === '"') inString = false;
+ 25|      continue;
+ 26|    }
+ 27|    if (char === '"') inString = true;
+ 28|    else if (char === '{') depth += 1;
+ 29|    else if (char === '}') {
+ 30|      depth -= 1;
+ 31|      if (depth === 0) return text.slice(start, index + 1);
+ 32|    }
+ 33|  }
+ 34|  return null;
+ 35|}
+ 36|
+ 37|function idsFromReco(json) {
+ 38|  const candidates = json?.Items || json?.items || json?.Results || json?.results || [];
+ 39|  if (!Array.isArray(candidates)) return [];
+ 40|  return candidates.map((entry) => en
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:cc0eaacb h:435025cc -->
+### 2026-12-10 05:22:51 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/xbox.js", "offset": 260, "limit": 220}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/xbox.js" start_line="260" end_line="378">
+260|  return { products, exhaustedBudget: remaining.length > 0, missingIds: remaining };
+261|}
+262|
+263|export async function collectXbox(block, context = {}) {
+264|  const started = Date.now();
+265|  const metrics = { requests: 0, bytes: 0 };
+266|  let discovery;
+267|  const warnings = [];
+268|  try {
+269|    discovery = await discoverWithEmerald(metrics, Math.min(50, Math.max(1, block.budget.maxRequests - 2)));
+270|  } catch (emeraldError) {
+271|    warnings.push(`Xbox Emerald discovery failed: ${emeraldError.message}`);
+272|    try {
+273|      discovery = await discoverWithReco(metrics);
+274|    } catch (recoError) {
+275|      warnings.push(`Microsoft Reco discovery failed: ${recoError.message}`);
+276|      discovery = await discoverWithSalesPage(metrics);
+277|    }
+278|  }
+279|  warnings.push(...discovery.warnings);
+280|  if (discovery.totalExpected && discovery.ids.length !== discovery.totalExpected) {
+281|    warnings.push(`Xbox discovery reported totalItems=${discovery.totalExpected} but pagination exhausted after ${discovery.ids.length} unique visible IDs.`);
+282|  }
+283|
+284|  const existingItems = context.existingItems || new Map();
+285|  const existingById = new Map([...existingItems.values()].map((item) => [item.sourceId, item]));
+286|  const priceTtlMs = (block.config.priceTtlHours || 24) * 3600000;
+287|  const expiryRefreshWindowMs = (block.config.expiryRefreshWindowHours || 36) * 3600000;
+288|  const runTime = Date.now();
+289|
+290|  const needsMetadataDetail = (id) => {
+291|    const existing = existingById.get(id);
+292|    if (!existing) return true;
+293|    return existing.sourceMeta?.metadataRefreshNeeded === true;
+294|  };
+295|  const nearestEnd = (item) => {
+296|    const ends = (item?.offers || []).map((offer) => offer.price?.endsAt).filter(Boolean).sort();
+297|    return ends[0] || null;
+298|  };
+299|  const needsPriceRefresh
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:e02b834e h:a00e6dfc -->
+### 2026-12-10 05:23:04 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/playstation.js", "offset": 1, "limit": 250}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/playstation.js" start_line="1" end_line="156">
+  1|import { fetchJson } from './http.js';
+  2|import { isDiscountedOffer, makeItem, makeOffer, makePrice } from './normalize.js';
+  3|
+  4|const ENDPOINT = 'https://web.np.playstation.com/api/graphql/v1/op';
+  5|const CATEGORY_ID = '803cee19-e5a1-4d59-a463-0b6b2701bf7c';
+  6|const PERSISTED_HASH = '4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35';
+  7|const PAGE_SIZE = 1000;
+  8|
+  9|function numericPrice(display) {
+ 10|  if (!display) return null;
+ 11|  if (/free/i.test(display)) return 0;
+ 12|  return display;
+ 13|}
+ 14|
+ 15|function imageFor(product) {
+ 16|  const media = Array.isArray(product.media) ? product.media : [];
+ 17|  const preferred = media.find((entry) => entry.role === 'GAMEHUB_COVER_ART' && entry.type === 'IMAGE')
+ 18|    || media.find((entry) => entry.type === 'IMAGE');
+ 19|  return preferred?.url || null;
+ 20|}
+ 21|
+ 22|function normalizeProduct(product, rank) {
+ 23|  if (!product?.id || !product?.name || !product?.price) return null;
+ 24|  const priceInfo = product.price;
+ 25|  const rawBase = priceInfo.basePrice;
+ 26|  const rawDiscounted = priceInfo.discountedPrice;
+ 27|  const included = /included/i.test(String(rawDiscounted || '')) || priceInfo.isTiedToSubscription === true;
+ 28|  const offer = makeOffer({
+ 29|    offerKind: included ? 'subscription-included' : (priceInfo.isFree ? 'free' : 'sale'),
+ 30|    platforms: product.platforms || [],
+ 31|    price: makePrice({
+ 32|      currency: 'GBP',
+ 33|      current: numericPrice(rawDiscounted),
+ 34|      original: numericPrice(rawBase),
+ 35|      discountPercent: priceInfo.discountText,
+ 36|      rawCurrent: rawDiscounted,
+ 37|      rawOriginal: rawBase
+ 38|    }),
+ 39|    conditions: priceInfo.upsellText ? [priceInfo.upsellText] : []
+ 40|  });
+ 41|  const discounted = isDiscountedOffer(offer);
+ 42|  if (!discounted) return null;
+ 43|  return makeItem({
+
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:3484d6ba h:b891d688 -->
+### 2026-12-10 05:23:23 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js", "offset": 252, "limit": 22}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js" start_line="252" end_line="259">
+252|
+253|export function renderMiscFiles(distRoot) {
+254|  writeJsonAtomic(path.join(distRoot, 'ownership.schema.json'), ownershipSchema, { pretty: true });
+255|  fs.writeFileSync(path.join(distRoot, 'agent-instructions.md'), agentInstructions);
+256|  fs.writeFileSync(path.join(distRoot, 'llms.txt'), `# Deals\n\n> Static games-deals dashboard. Deal data is public/generated; reader libraries and preferences remain client-side. User-controlled agents must not collect credentials, cookies, tokens or unrelated personal data.\n\n## Agent resources\n\n- [Agent instructions](./agent-instructions.md): evidence acquisition, storefront IDs, privacy boundaries, CDP and file-import workflow.\n- [Ownership schema](./ownership.schema.json): canonical bobdavies.deals/library/v1 import/export format.\n- [Data manifest](./data/manifest.json): generated market data files and lazy offline catalogue lookup files. Catalogue prices are stale reference data, never current sale prices.\n\n## Browser API\n\nAfter the page boots, prefer \`window.dealsAgent\` in the user's existing page. Use \`summary\`, \`importState\`, \`exportState\`, \`matchLibrary\`, \`items\`, and deterministic \`setDealState\`. The page also embeds scoped machine instructions in \`script[type="text/llms.txt"][data-agent-scope]\` blocks beside the user-visible controls they describe.\n`);
+257|  fs.writeFileSync(path.join(distRoot, 'robots.txt'), `User-agent: *\nAllow: /\n`);
+258|  fs.writeFileSync(path.join(distRoot, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://bobdavies.co.uk/deals/</loc></url>\n  <url><loc>https://bobdavies.co.uk/deals/library/</loc></url>\n</urlset>\n`);
+259|}
+</file-view>
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:7f85f77f h:dc62217f -->
+### 2026-12-10 05:23:42 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js", "old_string": "Catalogue prices are stale reference data, never current sale prices.", "new_string": "Catalogue prices are stale reference data, never current sale prices.\\n- [Library import](./library/): human-operated file/paste fallback when the user does not want CDP."}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 256.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:59fec0e6 h:22100adc -->
+### 2026-12-10 05:23:47 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js", "offset": 253, "limit": 8}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js" start_line="253" end_line="259">
+253|export function renderMiscFiles(distRoot) {
+254|  writeJsonAtomic(path.join(distRoot, 'ownership.schema.json'), ownershipSchema, { pretty: true });
+255|  fs.writeFileSync(path.join(distRoot, 'agent-instructions.md'), agentInstructions);
+256|  fs.writeFileSync(path.join(distRoot, 'llms.txt'), `# Deals\n\n> Static games-deals dashboard. Deal data is public/generated; reader libraries and preferences remain client-side. User-controlled agents must not collect credentials, cookies, tokens or unrelated personal data.\n\n## Agent resources\n\n- [Agent instructions](./agent-instructions.md): evidence acquisition, storefront IDs, privacy boundaries, CDP and file-import workflow.\n- [Ownership schema](./ownership.schema.json): canonical bobdavies.deals/library/v1 import/export format.\n- [Data manifest](./data/manifest.json): generated market data files and lazy offline catalogue lookup files. Catalogue prices are stale reference data, never current sale prices.\n- [Library import](./library/): human-operated file/paste fallback when the user does not want CDP.\n\n## Browser API\n\nAfter the page boots, prefer \`window.dealsAgent\` in the user's existing page. Use \`summary\`, \`importState\`, \`exportState\`, \`matchLibrary\`, \`items\`, and deterministic \`setDealState\`. The page also embeds scoped machine instructions in \`script[type="text/llms.txt"][data-agent-scope]\` blocks beside the user-visible controls they describe.\n`);
+257|  fs.writeFileSync(path.join(distRoot, 'robots.txt'), `User-agent: *\nAllow: /\n`);
+258|  fs.writeFileSync(path.join(distRoot, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://bobdavies.co.uk/deals/</loc></url>\n  <url><loc>https://bobdavies.co.uk/deals/library/</loc></url>\n</urlset>\n`);
+259|}
+</file-view>
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:d12026f9 h:cac4288a -->
+### 2026-12-10 05:24:04 UTC tool `exec`
+
+`{"command": "node --input-type=module - <<'NODE'\nconst payload={Filters:'',ReturnFilters:true,ChannelKeyToBeUsedInResponse:'BROWSE_CHANNELID=DYNAMICCHANNEL.GAMEDEALS_FILTERS=',ChannelId:'DYNAMICCHANNEL.GAMEDEALS'};\nconst res=await fetch('https://emerald.xboxservices.com/xboxcomfd/browse?locale=en-GB',{method:'POST',headers:{'content-type':'application/json','x-ms-api-version':'1.1','ms-cv':'deal`
+
+```
+Output from command in shell bfae7b:
+status 200 top [
+  'channels',
+  'filters',
+  'productSummaries',
+  'skuSummaries',
+  'availabilitySummaries'
+] channel keys [
+  'channelKey',
+  'products',
+  'totalItems',
+  'encodedCT',
+  'title',
+  'vanityName',
+  'isFilterable'
+]
+{
+  totalItems: 902,
+  products: 25,
+  encodedCT: '[REDACTED:TOKEN]',
+  encodedCTLen: 600,
+  filters: undefined,
+  availableFilters: undefined
+}
+first product keys [ 'productId' ]
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:cf30a535 h:3947914d -->
+### 2026-12-10 05:24:14 UTC tool `exec`
+
+`{"command": "node - <<'NODE'\nconst fs=require('fs');\nconst x=JSON.parse(fs.readFileSync('cache/runs/xbox-gb-games-deals.json','utf8'));\nconsole.log({status:x.status,coverage:x.coverage,warnings:x.warnings,adapter:x.adapter,metrics:x.metrics});\nNODE", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 7228ca:
+node:fs:441
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'cache/runs/xbox-gb-games-deals.json'
+    at Object.readFileSync (node:fs:441:20)
+    at [stdin]:2:23
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [stdin]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_stdin:51:5
+    at Socket.<anonymous> (node:internal/process/execution:205:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'cache/runs/xbox-gb-games-deals.json'
+}
+
+Node.js v24.16.0
+
+
+Exit code: 1
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:f09593f1 h:634b6ade -->
+### 2026-12-10 05:24:18 UTC tool `exec`
+
+`{"command": "ls cache/runs cache/blocks 2>/dev/null | sed -n '1,120p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell eaf583:
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:glob:4aa65e7a h:2bd67259 -->
+### 2026-12-10 05:24:22 UTC tool `glob`
+
+`{"pattern": "cache/**/*", "path": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+No files found
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:17551676 h:21dd9318 -->
+### 2026-12-10 05:24:26 UTC tool `exec`
+
+`{"command": "ls -la | sed -n '1,120p'; ls -la .working 2>/dev/null | sed -n '1,80p'; ls -la dist/data 2>/dev/null | sed -n '1,80p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 98ea79:
+total 68
+drwxrwxr-x 12 bobbigmac bobbigmac 4096 Dec 10 05:21 .
+drwxrwxr-x  9 bobbigmac bobbigmac 4096 Dec 10 03:26 ..
+drwxrwxr-x  5 bobbigmac bobbigmac 4096 Dec 10 05:10 cache
+drwxrwxr-x  2 bobbigmac bobbigmac 4096 Dec 10 04:33 config
+drwxrwxr-x  3 bobbigmac bobbigmac 4096 Dec 10 03:26 .devin
+drwxrwxr-x  5 bobbigmac bobbigmac 4096 Dec 10 05:21 dist
+drwxrwxr-x  6 bobbigmac bobbigmac 4096 Dec 10 03:56 docs
+drwxrwxr-x  8 bobbigmac bobbigmac 4096 Dec 10 05:18 .git
+drwxrwxr-x  3 bobbigmac bobbigmac 4096 Dec 10 03:56 .github
+-rw-rw-r--  1 bobbigmac bobbigmac   53 Dec 10 03:56 .gitignore
+-rw-rw-r--  1 bobbigmac bobbigmac  531 Dec 10 04:33 package.json
+-rw-rw-r--  1 bobbigmac bobbigmac  278 Dec 10 04:43 package-lock.json
+-rw-rw-r--  1 bobbigmac bobbigmac 6418 Dec 10 05:21 README.md
+drwxrwxr-x  6 bobbigmac bobbigmac 4096 Dec 10 04:33 scripts
+drwxrwxr-x  3 bobbigmac bobbigmac 4096 Dec 10 03:56 src
+drwxrwxr-x  3 bobbigmac bobbigmac 4096 Dec 10 04:14 test
+total 8248
+drwxrwxr-x 3 bobbigmac bobbigmac    4096 Dec 10 05:21 .
+drwxrwxr-x 5 bobbigmac bobbigmac    4096 Dec 10 05:21 ..
+drwxrwxr-x 2 bobbigmac bobbigmac    4096 Dec 10 05:21 catalog
+-rw-rw-r-- 1 bobbigmac bobbigmac  122756 Dec 10 05:21 featured.json
+-rw-rw-r-- 1 bobbigmac bobbigmac    9155 Dec 10 05:21 google-play.json
+-rw-rw-r-- 1 bobbigmac bobbigmac    4332 Dec 10 05:21 manifest.json
+-rw-rw-r-- 1 bobbigmac bobbigmac 3438352 Dec 10 05:21 nintendo.json
+-rw-rw-r-- 1 bobbigmac bobbigmac  371009 Dec 10 05:21 playstation.json
+-rw-rw-r-- 1 bobbigmac bobbigmac 3521910 Dec 10 05:21 steam.json
+-rw-rw-r-- 1 bobbigmac bobbigmac  950549 Dec 10 05:21 xbox.json
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:ad0e859c h:02e26817 -->
+### 2026-12-10 05:24:31 UTC tool `exec`
+
+`{"command": "ls -la cache; ls -la cache/* 2>/dev/null | sed -n '1,160p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 942b3f:
+total 48
+drwxrwxr-x  5 bobbigmac bobbigmac  4096 Dec 10 05:10 .
+drwxrwxr-x 12 bobbigmac bobbigmac  4096 Dec 10 05:21 ..
+drwxrwxr-x  5 bobbigmac bobbigmac  4096 Dec 10 04:34 catalogs
+-rw-rw-r--  1 bobbigmac bobbigmac  2649 Dec 10 05:10 manifest.json
+drwxrwxr-x  7 bobbigmac bobbigmac  4096 Dec 10 05:10 markets
+-rw-rw-r--  1 bobbigmac bobbigmac 11086 Dec 10 05:10 run-log.json
+-rw-rw-r--  1 bobbigmac bobbigmac  2312 Dec 10 05:10 run-state.json
+-rw-rw-r--  1 bobbigmac bobbigmac  2674 Dec 10 05:10 source-status.json
+drwxrwxr-x  2 bobbigmac bobbigmac  4096 Dec 10 05:10 sweeps
+-rw-rw-r--  1 bobbigmac bobbigmac   556 Dec 10 05:10 validation.json
+-rw-rw-r-- 1 bobbigmac bobbigmac  2649 Dec 10 05:10 cache/manifest.json
+-rw-rw-r-- 1 bobbigmac bobbigmac 11086 Dec 10 05:10 cache/run-log.json
+-rw-rw-r-- 1 bobbigmac bobbigmac  2312 Dec 10 05:10 cache/run-state.json
+-rw-rw-r-- 1 bobbigmac bobbigmac  2674 Dec 10 05:10 cache/source-status.json
+-rw-rw-r-- 1 bobbigmac bobbigmac   556 Dec 10 05:10 cache/validation.json
+
+cache/catalogs:
+total 20
+drwxrwxr-x 5 bobbigmac bobbigmac 4096 Dec 10 04:34 .
+drwxrwxr-x 5 bobbigmac bobbigmac 4096 Dec 10 05:10 ..
+drwxrwxr-x 2 bobbigmac bobbigmac 4096 Dec 10 04:34 nintendo
+drwxrwxr-x 2 bobbigmac bobbigmac 4096 Dec 10 04:34 playstation
+drwxrwxr-x 2 bobbigmac bobbigmac 4096 Dec 10 04:34 xbox
+
+cache/markets:
+total 28
+drwxrwxr-x 7 bobbigmac bobbigmac 4096 Dec 10 05:10 .
+drwxrwxr-x 5 bobbigmac bobbigmac 4096 Dec 10 05:10 ..
+drwxrwxr-x 2 bobbigmac bobbigmac 4096 Dec 10 04:11 google-play-gb
+drwxrwxr-x 2 bobbigmac bobbigmac 4096 Dec 10 04:10 nintendo-gb
+drwxrwxr-x 2 bobbigmac bobbigmac 4096 Dec 10 04:10 playstation-gb
+drwxrwxr-x 2 bobbigmac bobbigmac 4096 Dec 10 05:10 steam-gb
+drwxrwxr-x 2 bobbigmac bobbigmac 4096 Dec 10 04:27 xbox-gb
+
+cache/sweeps:
+total 3040
+drwxrwxr-x 2 bobbigmac bobbigmac    4096 Dec 10 05:10 .
+drwxrwxr-x 5 bobbigmac bobbigmac    4096 Dec 10 05:10 ..
+-rw-rw-r-- 1 bobbigmac bobbigmac 3104111 Dec 10 05:10 
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:d95e8341 h:be3bee4e -->
+### 2026-12-10 05:24:34 UTC tool `exec`
+
+`{"command": "node - <<'NODE'\nconst fs=require('fs');\nconst logs=JSON.parse(fs.readFileSync('cache/run-log.json','utf8'));\nfor(const x of logs) if(/xbox|google-play|playstation|steam/.test(x.blockId||'')) console.log('\\n',x.blockId,{status:x.status,coverage:x.coverage,warnings:x.warnings,adapter:x.adapter,metrics:x.metrics});\nNODE", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 2648a8:
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:568f351b h:ab787698 -->
+### 2026-12-10 05:24:37 UTC tool `exec`
+
+`{"command": "node - <<'NODE'\nconst fs=require('fs');\nconst logs=JSON.parse(fs.readFileSync('cache/run-log.json','utf8'));\nconsole.log(Array.isArray(logs), Object.keys(logs));\nconsole.log(JSON.stringify(logs,null,2).slice(0,2000));\nNODE", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell c6a7ba:
+true [
+  '0',  '1', '2',  '3',
+  '4',  '5', '6',  '7',
+  '8',  '9', '10', '11',
+  '12'
+]
+[
+  {
+    "timestamp": "2026-12-10T05:10:14.667Z",
+    "startedAt": "2026-12-10T05:09:32.457Z",
+    "block": "steam:gb:snapshot",
+    "market": "steam:gb",
+    "status": "partial",
+    "error": null,
+    "coverage": {
+      "mode": "partial-sweep",
+      "complete": false,
+      "expectedRows": 11005,
+      "fetchedRows": 2993,
+      "pagesFetched": 30,
+      "resumeStart": 0,
+      "nextStart": 3000,
+      "stoppedEarly": true
+    },
+    "rowsRead": 11005,
+    "itemsAccepted": 2993,
+    "inserted": 2993,
+    "changed": 0,
+    "unchanged": 0,
+    "retired": 0,
+    "rejected": 0,
+    "warnings": [
+      "Steam sweep stopped at 3000: HTTP 429; 2993 unique row(s) preserved for resumable partial coverage.",
+      "Steam coverage is partial: 2993 unique rows preserved from 11005 reported game specials; next run resumes at 3000."
+    ],
+    "metrics": {
+      "requests": 32,
+      "bytes": 7210911,
+      "durationMs": 41298
+    },
+    "durationMs": 42211
+  },
+  {
+    "timestamp": "2026-12-10T04:43:30.456Z",
+    "startedAt": "2026-12-10T04:43:16.844Z",
+    "block": "steam:gb:snapshot",
+    "market": "steam:gb",
+    "status": "failed",
+    "error": "HTTP 429 for https://store.steampowered.com/search/results/?query=&start=3000&count=100&dynamic_data=&sort_by=Name_ASC&category1=998&specials=1&snr=1_7_7_7000_7&filter=specials&infinite=1&cc=gb&l=en",
+    "coverage": {
+      "mode": "failed",
+      "complete": false,
+      "fetchedRows": 0
+    },
+    "rowsRead": null,
+    "itemsAccepted": 0,
+    "inserted": 0,
+    "changed": 0,
+    "unchanged": 0,
+    "retired": 0,
+    "rejected": 0,
+    "warnings": [],
+    "metrics": {
+      "requests": 0,
+      "bytes": 0,
+      "durationMs": 0
+    },
+    "durationMs": 13614
+  },
+  {
+    "timestamp": "2026-12-10T04:27:51.382Z",
+    "startedAt": "2026-12-10T04:27:41.371Z",
+    "block": "xbox:gb:discover-detail",
+    "mar
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:391bbf79 h:cf59b9dc -->
+### 2026-12-10 05:24:41 UTC tool `exec`
+
+`{"command": "node - <<'NODE'\nconst fs=require('fs');\nconst logs=JSON.parse(fs.readFileSync('cache/run-log.json','utf8'));\nfor(const x of logs) {\n if(!/xbox|google-play|playstation/.test(x.block)) continue;\n console.log('\\n'+x.block, JSON.stringify({timestamp:x.timestamp,status:x.status,coverage:x.coverage,rowsRead:x.rowsRead,accepted:x.itemsAccepted,inserted:x.inserted,changed:x.changed,unch`
+
+```
+Output from command in shell c39e98:
+
+xbox:gb:discover-detail {
+  "timestamp": "2026-12-10T04:27:51.382Z",
+  "status": "success",
+  "coverage": {
+    "mode": "emerald",
+    "complete": true,
+    "expectedRows": 902,
+    "discoveredIds": 783,
+    "catalogRows": 38,
+    "detailRows": 0,
+    "priceRows": 38,
+    "carriedRows": 745,
+    "fetchedRows": 783,
+    "missingIds": 0
+  },
+  "rowsRead": 902,
+  "accepted": 783,
+  "inserted": 0,
+  "changed": 38,
+  "unchanged": 745,
+  "warnings": [
+    "Xbox discovery reported totalItems=902 but pagination exhausted after 783 unique visible IDs."
+  ],
+  "metrics": {
+    "requests": 33,
+    "bytes": 7141729,
+    "durationMs": 9267
+  }
+}
+
+xbox:gb:discover-detail {
+  "timestamp": "2026-12-10T04:27:33.333Z",
+  "status": "success",
+  "coverage": {
+    "mode": "emerald",
+    "complete": true,
+    "expectedRows": 902,
+    "discoveredIds": 783,
+    "catalogRows": 783,
+    "detailRows": 0,
+    "priceRows": 783,
+    "carriedRows": 0,
+    "fetchedRows": 783,
+    "missingIds": 0
+  },
+  "rowsRead": 902,
+  "accepted": 783,
+  "inserted": 0,
+  "changed": 783,
+  "unchanged": 0,
+  "warnings": [
+    "Xbox discovery reported totalItems=902 but pagination exhausted after 783 unique visible IDs."
+  ],
+  "metrics": {
+    "requests": 48,
+    "bytes": 32807681,
+    "durationMs": 17127
+  }
+}
+
+xbox:gb:discover-detail {
+  "timestamp": "2026-12-10T04:26:43.718Z",
+  "status": "success",
+  "coverage": {
+    "mode": "emerald",
+    "complete": true,
+    "expectedRows": 902,
+    "discoveredIds": 783,
+    "catalogRows": 783,
+    "detailRows": 0,
+    "browseRows": 783,
+    "carriedRows": 0,
+    "fetchedRows": 783,
+    "missingIds": 0
+  },
+  "rowsRead": 902,
+  "accepted": 783,
+  "inserted": 0,
+  "changed": 783,
+  "unchanged": 0,
+  "warnings": [
+    "Xbox discovery reported totalItems=902 but pagination exhausted after 783 unique visible IDs."
+  ],
+  "metrics": {
+    "requests": 48,
+    "bytes": 13930927,
+    "durationMs": 13057
+  }
+}
+
+xbox:gb:discover-detail {
+  "time
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:3757c896 h:55c4909a -->
+### 2026-12-10 05:24:56 UTC tool `exec`
+
+`{"command": "node --input-type=module - <<'NODE'\nconst ENDPOINT='https://web.np.playstation.com/api/graphql/v1/op';\nconst CATEGORY_ID='803cee19-e5a1-4d59-a463-0b6b2701bf7c';\nconst HASH='4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35';\nconst variables={id:CATEGORY_ID,pageArgs:{size:200,offset:0},sortBy:null,filterBy:[],facetOptions:[]};\nconst extensions={persistedQuery:{versi`
+
+```
+Output from command in shell 789158:
+status 200 rows 200 total 1705
+top price shapes
+23 £15.99|£15.99||false|false|NONE
+23 £24.99|£24.99||false|false|NONE
+16 £34.99|£34.99||false|false|NONE
+11 £7.99|£7.99||false|false|NONE
+10 £4.99|£4.99||false|false|NONE
+9 £19.99|£19.99||false|false|NONE
+9 £3.99|£3.99||false|false|NONE
+7 £8.99|£6.29|-30%|false|false|NONE
+7 £29.99|£29.99||false|false|NONE
+6 £32.99|£32.99||false|false|NONE
+6 £11.99|£11.99||false|false|NONE
+4 £44.99|£44.99||false|false|NONE
+4 £17.99|£17.99||false|false|NONE
+3 £16.99|£16.99||false|false|NONE
+3 £17.99|£12.59|-30%|false|false|NONE
+3 £11.49|£11.49||false|false|NONE
+3 £2.99|£2.99||false|false|NONE
+2 £24.99|£4.99|-80%|false|false|NONE
+2 £44.99|£35.99|-20%|false|false|NONE
+2 £39.99|£39.99||false|false|NONE
+samples non-discount
+{
+  name: 'UFC® 4',
+  id: 'EP0006-CUSA14209_00-EASPORTSUFC4GAME',
+  classification: 'Full Game',
+  price: {
+    __typename: 'SkuPrice',
+    basePrice: '£54.99',
+    discountText: null,
+    discountedPrice: '£54.99',
+    isExclusive: false,
+    isFree: false,
+    isTiedToSubscription: false,
+    serviceBranding: [ 'NONE' ],
+    upsellServiceBranding: [ 'EA_ACCESS' ],
+    upsellText: 'Included'
+  },
+  platforms: [ 'PS4' ]
+}
+{
+  name: 'Gang Beasts',
+  id: 'EP2154-CUSA04865_00-GANGBEASTSPS04EU',
+  classification: 'Full Game',
+  price: {
+    __typename: 'SkuPrice',
+    basePrice: '£15.99',
+    discountText: null,
+    discountedPrice: '£15.99',
+    isExclusive: false,
+    isFree: false,
+    isTiedToSubscription: false,
+    serviceBranding: [ 'NONE' ],
+    upsellServiceBranding: [ 'NONE' ],
+    upsellText: null
+  },
+  platforms: [ 'PS4' ]
+}
+{
+  name: 'Destiny 2: Lightfall',
+  id: 'EP0002-PPSA02410_00-D2LFBUNDLE000001',
+  classification: 'Add-On Pack',
+  price: {
+    __typename: 'SkuPrice',
+    basePrice: '£16.99',
+    discountText: null,
+    discountedPrice: '£16.99',
+    isExclusive: false,
+    isFree: false,
+    isTiedToSubscription: false,
+    serviceBranding: [ 'NONE' ],
+    upsellService
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:a124f9e2 h:d9488693 -->
+### 2026-12-10 05:25:01 UTC tool `exec`
+
+`{"command": "sed -n '/PlayStation/,/Nintendo/p' docs/provenance/storefront-endpoints.md | sed -n '1,220p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell daa90c:
+| PlayStation | `categoryGridRetrieve` persisted GraphQL category `803cee19-e5a1-4d59-a463-0b6b2701bf7c` | Same response | 1,705 rows in All Deals category | Requires anti-CSRF header; category includes non-discounted rows | Strong first-party source |
+| Nintendo Switch/Switch 2 | Nintendo Europe Solr `searching.nintendo-europe.com/en/select` | Same response | 3,022 discounted game rows across systems | Legacy eShop API is dead; Solr fields are internal | Strong first-party source |
+- `Ephellon/game-store-catalog` exposes simple per-store JSON files with name, store URL, UUID/product ID, platform and age/content rating. Xbox has about 17,983 rows; PlayStation Network about 18,748; Nintendo about 13,152. The complete Steam snapshot is about 201,420 rows and too large to mirror casually.
+- `jamesruddick/xbox-live-marketplace-archive` is an Xbox 360 marketplace preservation archive. It is valuable historically, but its legacy Xbox 360 identifiers do not solve modern `9...` product-ID metadata lookup for the current Xbox store.
+
+This project mirrors the small Ephellon Xbox/PlayStation/Nintendo catalogues into `cache/catalogs/` as compact ID/title/platform lookup shards. Upstream prices and images are deliberately dropped: prices are stale US storefront snapshots, and images are not needed for ID matching. The catalogues are reference/search data, not deal evidence. They give reader agents enough information to resolve title-only ownership rows or investigate a product as needed without reindexing storefronts.
+## PlayStation
+
+### Deals page probe
+
+```http
+GET https://store.playstation.com/en-gb/pages/deals
+```
+
+Observed response:
+
+- HTTP 200 HTML with `__NEXT_DATA__`.
+- No category links were present in static HTML.
+- `pageProps.page` was `null` on this date; the page shell/navigation existed but no usable campaign content was server-rendered.
+- No static category UUIDs were available for extraction.
+
+Conclusion: scraping the deals pa
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:89049a2a h:07bb5bdf -->
+### 2026-12-10 05:25:14 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-data.js", "offset": 1, "limit": 180}`
+
+```
+Output truncated at line 180; continue reading from line 181.
+
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-data.js" start_line="1" end_line="180">
+  1|import fs from 'node:fs';
+  2|import path from 'node:path';
+  3|import { contentHash, readJson, sha256, writeJsonAtomic } from '../cache/io.js';
+  4|import { listMarketKeys, readMarket } from '../cache/shards.js';
+  5|import { readCatalog } from '../catalog/ephellon.js';
+  6|
+  7|function primaryOffer(item) {
+  8|  const offers = Array.isArray(item.offers) ? item.offers : [];
+  9|  return offers.find((offer) => offer.offerKey === item.primaryOfferKey) || offers[0] || null;
+ 10|}
+ 11|
+ 12|function publishOffer(offer) {
+ 13|  return {
+ 14|    key: offer.offerKey,
+ 15|    label: offer.label,
+ 16|    kind: offer.offerKind,
+ 17|    platforms: offer.platforms || [],
+ 18|    price: {
+ 19|      currency: offer.price?.currency || 'GBP',
+ 20|      current: offer.price?.currentMinor ?? null,
+ 21|      original: offer.price?.originalMinor ?? null,
+ 22|      discount: offer.price?.discountPercent ?? null,
+ 23|      startsAt: offer.price?.startsAt || null,
+ 24|      endsAt: offer.price?.endsAt || null
+ 25|    },
+ 26|    availability: offer.availability || null,
+ 27|    conditions: offer.conditions || []
+ 28|  };
+ 29|}
+ 30|
+ 31|export function publishItem(item) {
+ 32|  const primary = primaryOffer(item);
+ 33|  return {
+ 34|    key: item.key,
+ 35|    source: item.source,
+ 36|    region: item.region,
+ 37|    id: item.sourceId,
+ 38|    title: item.title,
+ 39|    titleKey: item.titleKey,
+ 40|    subtitle: item.subtitle || null,
+ 41|    publisher: item.publisher || item.developer || null,
+ 42|    url: item.url,
+ 43|    image: item.image || null,
+ 44|    platforms: item.platforms || [],
+ 45|    genres: item.genres || [],
+ 46|    kind: item.contentKind || 'game',
+ 47|    rank: Number.isFinite(item.sourceRank) ? item.sourceRank : 999999,
+ 48|    price: primary ? publishOffer(primary).price : null,
+ 49
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:13d6b0f0 h:64282b6b -->
+### 2026-12-10 05:25:20 UTC tool `exec`
+
+`{"command": "sed -n '1,220p' src/assets/view.js", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell f8e9c3:
+// Agent note: this module renders the user-visible deal surface. Manual card
+// actions are deterministic state transitions in library.js; agents should
+// normally call window.dealsAgent rather than clicking these buttons. The
+// default browsing intent is unowned + not-rejected deals, with lowest-seen
+// price signals treated as cache-window evidence rather than universal price
+// history truth.
+import { matchLibrary, titleKey, toggleDealState } from './library.js';
+import { loadSettings, saveSettings } from './state.js';
+
+const DATA_BASE = new URL('../data/', import.meta.url);
+const PAGE_SIZE = 200;
+let dataPromise = null;
+let allItems = [];
+let itemByKey = new Map();
+let sourceOrder = new Map();
+let visibleLimit = PAGE_SIZE;
+let dataManifest = null;
+let catalogEntries = new Map();
+let catalogLoadPromise = null;
+let catalogRequestKey = '';
+let catalogRequestInFlight = false;
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatMoney(minor, currency = 'GBP') {
+  if (!Number.isFinite(minor)) return '';
+  return new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(minor / 100);
+}
+
+function savingsMinor(item) {
+  if (!Number.isFinite(item.price?.original) || !Number.isFinite(item.price?.current)) return 0;
+  return Math.max(0, item.price.original - item.price.current);
+}
+
+function isLowestSeen(item) {
+  return ['new-low', 'matches-low'].includes(item.priceObservation?.signal);
+}
+
+function priceSignalHtml(observation) {
+  if (!observation) return '';
+  if (observation.signal === 'new-low') return '<span class="best-price-badge is-new">new lowest seen</span>';
+  if (observation.signal === 'matches-low') return '<span class="best-price-badge">lowest seen</span>';
+  return '';
+}
+
+function formatDateTime(value) {
+  if (!value) return '';
+  return new Intl.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:9ba4d1de h:9cbd0952 -->
+### 2026-12-10 05:25:24 UTC tool `exec`
+
+`{"command": "sed -n '220,520p' src/assets/view.js", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell c2d505:
+function readControls() {
+  const settings = loadSettings();
+  const checkedStores = [...document.querySelectorAll('#store-filters input[type="checkbox"]:checked')].map((input) => input.value);
+  return {
+    search: document.querySelector('#filter-search')?.value.trim().toLowerCase() || '',
+    sort: document.querySelector('#filter-sort')?.value || settings.sort || 'rank',
+    minDiscount: Number(document.querySelector('#filter-discount')?.value || 0),
+    priceMin: priceInputMinor('#filter-price-min'),
+    priceMax: priceInputMinor('#filter-price-max'),
+    stores: checkedStores,
+    lowestOnly: document.querySelector('#filter-lowest-only')?.checked === true,
+    hideOwned: document.querySelector('#filter-hide-owned')?.checked === true,
+    showIgnored: document.querySelector('#filter-show-ignored')?.checked === true
+  };
+}
+
+function applyFilters(items, controls, matches) {
+  const query = controls.search;
+  return items.filter((item) => {
+    if (!controls.stores.includes(item.source)) return false;
+    if ((item.price?.discount || 0) < controls.minDiscount) return false;
+    if (Number.isFinite(controls.priceMin) && item.price.current < controls.priceMin) return false;
+    if (Number.isFinite(controls.priceMax) && item.price.current > controls.priceMax) return false;
+    if (controls.lowestOnly && !isLowestSeen(item)) return false;
+    const match = matches.get(item.key);
+    if (match?.state === 'ignored' && !controls.showIgnored) return false;
+    if (controls.hideOwned && ['owned', 'subscription'].includes(match?.state)) return false;
+    if (query) {
+      const haystack = `${item.title} ${item.publisher || ''} ${(item.platforms || []).join(' ')} ${sourceLabel(item.source)}`.toLowerCase();
+      if (!haystack.includes(query)) return false;
+    }
+    return true;
+  });
+}
+
+function sortItems(items, sort) {
+  const sorted = [...items];
+  if (sort === 'discount') sorted.sort((a, b) => (b.price.discount || 0) - (a.price.discou
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:054dcebe h:8a6c7a47 -->
+### 2026-12-10 05:25:28 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-index.js", "offset": 1, "limit": 250}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-index.js" start_line="1" end_line="153">
+  1|import { escapeHtml, formatMoney } from '../cache/io.js';
+  2|import { pageLayout } from './layout.js';
+  3|
+  4|export const SOURCE_LABELS = {
+  5|  nintendo: 'Nintendo',
+  6|  playstation: 'PlayStation',
+  7|  xbox: 'Xbox',
+  8|  'google-play': 'Google Play',
+  9|  steam: 'Steam'
+ 10|};
+ 11|
+ 12|export function sourceLabel(source) {
+ 13|  return SOURCE_LABELS[source] || source.replace(/-/g, ' ');
+ 14|}
+ 15|
+ 16|function formatDateTime(value) {
+ 17|  if (!value) return '';
+ 18|  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/London' }).format(new Date(value));
+ 19|}
+ 20|
+ 21|function priceSignalHtml(observation) {
+ 22|  if (!observation) return '';
+ 23|  if (observation.signal === 'new-low') return '<span class="best-price-badge is-new">new lowest seen</span>';
+ 24|  if (observation.signal === 'matches-low') return '<span class="best-price-badge">lowest seen</span>';
+ 25|  return '';
+ 26|}
+ 27|
+ 28|export function dealCardHtml(item) {
+ 29|  const price = item.price || {};
+ 30|  const discount = Number.isFinite(price.discount) ? `${Math.round(price.discount)}% off` : 'Sale';
+ 31|  const savings = Number.isFinite(price.original) && Number.isFinite(price.current) && price.original > price.current
+ 32|    ? `<span class="deal-saving">save ${escapeHtml(formatMoney(price.original - price.current, price.currency))}</span>`
+ 33|    : '';
+ 34|  const priceSignal = priceSignalHtml(item.priceObservation);
+ 35|  const ends = price.endsAt ? `<span class="deal-ending">ends ${escapeHtml(formatDateTime(price.endsAt))}</span>` : '';
+ 36|  const image = item.image
+ 37|    ? `<img src="${escapeHtml(item.image)}" alt="" loading="lazy" decoding="async">`
+ 38|    : '<span class="image-placeholder" aria-hidden="true">No image</span>';
+ 39|  const platforms = (item.platforms || []).slice(0, 4).map((platform) 
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:7ce4a32f h:b6dada00 -->
+### 2026-12-10 05:25:34 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/pipeline.js", "offset": 1, "limit": 300}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/pipeline.js" start_line="1" end_line="159">
+  1|#!/usr/bin/env node
+  2|import { mergeMarketBlock } from './cache/merge.js';
+  3|import { appendRunLog, writeSourceStatus } from './cache/status.js';
+  4|import { nowIso, readJson, writeJsonAtomic } from './cache/io.js';
+  5|import { planBlocks } from './cache/planner.js';
+  6|import { validateCache } from './cache/validate.js';
+  7|import { readMarket } from './cache/shards.js';
+  8|import { adapterFor } from './sources/registry.js';
+  9|import { refreshCatalogs } from './catalog/ephellon.js';
+ 10|
+ 11|const CACHE_ROOT = process.env.DEALS_CACHE_ROOT || 'cache';
+ 12|
+ 13|function argValue(name) {
+ 14|  const prefix = `--${name}=`;
+ 15|  const found = process.argv.slice(2).find((arg) => arg.startsWith(prefix));
+ 16|  return found ? found.slice(prefix.length) : null;
+ 17|}
+ 18|
+ 19|function truthy(value) {
+ 20|  return ['1', 'true', 'yes', 'on'].includes(String(value || '').toLowerCase());
+ 21|}
+ 22|
+ 23|async function main() {
+ 24|  const started = Date.now();
+ 25|  const timestamp = nowIso();
+ 26|  const source = argValue('source') || process.env.INPUT_SOURCE || null;
+ 27|  const fullRefresh = truthy(argValue('full') || process.env.INPUT_FULL_REFRESH);
+ 28|  const runState = readJson(`${CACHE_ROOT}/run-state.json`, { schemaVersion: 1, sources: {} });
+ 29|  try {
+ 30|    const catalogResult = await refreshCatalogs({ cacheRoot: CACHE_ROOT });
+ 31|    for (const catalog of catalogResult.results) {
+ 32|      if (catalog.status === 'refreshed') console.log(`catalog ${catalog.catalog}: refreshed ${catalog.itemCount} entries`);
+ 33|      else if (catalog.status === 'stale-kept') console.warn(`catalog ${catalog.catalog}: refresh failed; keeping ${catalog.itemCount} cached entries (${catalog.error})`);
+ 34|    }
+ 35|  } catch (error) {
+ 36|    console.warn(`catalog refresh skipped: ${error.message}`);
+ 37|  }
+ 38|  const plan = planBlocks({
+ 39|    runState,
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:a62481d9 h:42148100 -->
+### 2026-12-10 05:25:39 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js", "offset": 1, "limit": 330}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js" start_line="1" end_line="188">
+  1|import path from 'node:path';
+  2|import { decodeEntities, nowIso, readJson, writeJsonAtomic } from '../cache/io.js';
+  3|import { fetchJson, sleep } from './http.js';
+  4|import { isDiscountedOffer, makeItem, makeOffer, makePrice } from './normalize.js';
+  5|
+  6|function firstMatch(text, regex) {
+  7|  const match = text.match(regex);
+  8|  return match ? decodeEntities(match[1]).trim() : null;
+  9|}
+ 10|
+ 11|function cleanUrl(url) {
+ 12|  return url ? decodeEntities(url).replace(/\\/g, '') : null;
+ 13|}
+ 14|
+ 15|export function parseSteamResults(html, offset = 0) {
+ 16|  const rows = html.split(/<a href="https:\\?\/\\?\/store\.steampowered\.com\\?\/app\\?\//).slice(1);
+ 17|  const items = [];
+ 18|  for (const [index, row] of rows.entries()) {
+ 19|    const fullRow = `<a href="https://store.steampowered.com/app/${row}`;
+ 20|    const appId = firstMatch(fullRow, /data-ds-appid="(\d+)"/);
+ 21|    const title = firstMatch(fullRow, /<span class="title">([^<]+)<\/span>/);
+ 22|    if (!appId || !title) continue;
+ 23|    const image = firstMatch(fullRow, /<div class="search_capsule"><img src="([^"]+)"/);
+ 24|    const originalText = firstMatch(fullRow, /<div class="discount_original_price">([^<]+)<\/div>/);
+ 25|    const currentText = firstMatch(fullRow, /<div class="discount_final_price">([^<]+)<\/div>/);
+ 26|    const discountText = firstMatch(fullRow, /<div class="discount_pct"[^>]*>([^<]+)<\/div>/);
+ 27|    const href = cleanUrl(firstMatch(fullRow, /^<a href="([^"]+)"/));
+ 28|    const platforms = [];
+ 29|    if (/platform_img win/.test(fullRow)) platforms.push('Windows');
+ 30|    if (/platform_img mac/.test(fullRow)) platforms.push('macOS');
+ 31|    if (/platform_img linux/.test(fullRow)) platforms.push('Linux');
+ 32|    const offer = makeOffer({
+ 33|      platforms,
+ 34|      price: makePrice({
+ 35|        currency: 'GBP',
+ 36|        current:
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:60f06bea h:fa9d41db -->
+### 2026-12-10 05:25:49 UTC tool `exec`
+
+`{"command": "cat config/sources.json", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell cb38b5:
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "nintendo:gb",
+      "source": "nintendo",
+      "region": "GB",
+      "adapter": "nintendo-solr",
+      "enabled": true,
+      "ttlMinutes": 360,
+      "priority": 100,
+      "operation": "snapshot",
+      "maxRequestsPerRun": 10,
+      "fullSweepEveryRuns": 1
+    },
+    {
+      "id": "playstation:gb",
+      "source": "playstation",
+      "region": "GB",
+      "adapter": "playstation-graphql",
+      "enabled": true,
+      "ttlMinutes": 360,
+      "priority": 90,
+      "operation": "snapshot",
+      "maxRequestsPerRun": 4,
+      "fullSweepEveryRuns": 1
+    },
+    {
+      "id": "xbox:gb",
+      "source": "xbox",
+      "region": "GB",
+      "adapter": "xbox-catalog",
+      "enabled": true,
+      "ttlMinutes": 360,
+      "priority": 80,
+      "operation": "discover-detail",
+      "maxRequestsPerRun": 70,
+      "metadataDetailMax": 150,
+      "priceTtlHours": 24,
+      "expiryRefreshWindowHours": 36,
+      "fullSweepEveryRuns": 1
+    },
+    {
+      "id": "google-play:gb",
+      "source": "google-play",
+      "region": "GB",
+      "adapter": "google-play-collection",
+      "enabled": true,
+      "ttlMinutes": 360,
+      "priority": 70,
+      "operation": "sample",
+      "maxRequestsPerRun": 3,
+      "fullSweepEveryRuns": 1
+    },
+    {
+      "id": "steam:gb",
+      "source": "steam",
+      "region": "GB",
+      "adapter": "steam-specials",
+      "enabled": true,
+      "ttlMinutes": 1440,
+      "priority": 30,
+      "operation": "snapshot",
+      "maxRequestsPerRun": 24,
+      "maxItems": 13000,
+      "maxDurationMs": 240000,
+      "requestDelayMs": 2000,
+      "sortBy": "Name_ASC",
+      "fullSweepEveryRuns": 1
+    }
+  ]
+}
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:107fa8f8 h:ca4603c6 -->
+### 2026-12-10 05:25:58 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js", "old_string": "  const count = 100;\n  const delayMs = block.config.requestDelayMs ?? 1000;\n  const sortBy = block.config.sortBy || 'Name_ASC';\n", "new_string": "  const count = 100;\n  const delayMs = block.config.requestDelayMs ?? 1000;\n  const maxDurationMs = block.config.maxDurationMs || Number.POSITIVE_`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js' - made 1 replacement(s). 3 line(s) removed, 5 line(s) added at line 88.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:10780d75 h:2185bd11 -->
+### 2026-12-10 05:26:03 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js", "old_string": "    if (metrics.requests >= block.budget.maxRequests) {\n      warnings.push(`Stopped Steam collection at request budget ${block.budget.maxRequests}; sweep resumes at ${start}.`);\n      stoppedEarly = true;\n      break;\n    }\n", "new_string": "    if (metrics.requests >= block.budget.maxReque`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js' - made 1 replacement(s). 5 line(s) removed, 15 line(s) added at line 113.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:e4d1028a h:4fbd2ecb -->
+### 2026-12-10 05:26:07 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js", "old_string": "      ({ json } = await fetchJson(url, { metrics, timeoutMs: 25000, retries: 1 }));", "new_string": "      ({ json } = await fetchJson(url, { metrics, timeoutMs: 25000, retries: 0 }));"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/steam.js' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 145.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:5d9d023b h:ce8d1d35 -->
+### 2026-12-10 05:26:22 UTC tool `exec`
+
+`{"command": "npm run check", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 120000}`
+
+```
+Output from command in shell 3389fe:
+
+> bobdavies-deals@0.1.0 check
+> npm test && npm run build
+
+
+> bobdavies-deals@0.1.0 test
+> node --test test/*.test.js
+
+✔ merge preserves firstSeen for unchanged items and retires only after full absences (35.876031ms)
+✔ merge tracks lowest observed price without making routine observation a content change (23.122459ms)
+✔ partial coverage does not retire absent items (17.778023ms)
+✔ Google Play collection parser extracts sale card fields (13.17341ms)
+✔ Steam parser extracts sale rows from results_html (5.523235ms)
+✔ library input accepts canonical JSON arrays, CSV and newline text (2.845137ms)
+✔ title keys remove compatibility trademark characters consistently (1.004562ms)
+✔ Ephellon catalog normalization keeps compact ID/title lookup data only (1.19051ms)
+✔ planner respects freshness TTL (4.831315ms)
+✔ planner schedules stale sources and manual source selection (1.285792ms)
+✔ planner resumes incomplete cursor sweeps before TTL expiry (0.830341ms)
+✔ planner honours failure backoff unless full refresh is requested (1.307344ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 258.665849
+
+> bobdavies-deals@0.1.0 build
+> node scripts/build.js
+
+Built dist: 23 files, 20.49 MiB, 5 market shard(s).
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:d0cdb9d2 h:eed61bc0 -->
+### 2026-12-10 05:26:32 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/agent-api.js", "offset": 1, "limit": 330}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/src/assets/agent-api.js" start_line="1" end_line="128">
+  1|// Agent-facing API for this static page.
+  2|//
+  3|// This object is intentionally public to user-controlled local agents. It is
+  4|// not a server API and performs no network writes. The expected operator is a
+  5|// local IDE/browser agent using CDP in the user's existing tab. Keep actions
+  6|// deterministic and inspect returned summaries; do not scrape screenshots or
+  7|// synthesise bulk human clicks when these methods can do the operation.
+  8|//
+  9|// Discovery contract:
+ 10|//   window.dealsAgent.apiVersion === 'bobdavies.deals/agent-api/v1'
+ 11|//   await window.dealsAgent.instructions() -> agent-instructions.md text
+ 12|//   await window.dealsAgent.schema() -> ownership JSON schema
+ 13|//   await window.dealsAgent.importState(objectOrJsonText, { source, merge })
+ 14|//   await window.dealsAgent.setDealState(dealKey, stateOrNull)
+ 15|// States: owned, subscription, wishlist, ignored, watch. Null clears manual
+ 16|// state for that deal key.
+ 17|
+ 18|import { importState as importLibraryState, matchLibrary, setDealState as setLibraryDealState, summary as librarySummary, exportState, clearState, titleKey } from './library.js';
+ 19|import { loadDealData } from './view.js';
+ 20|
+ 21|const catalogCache = new Map();
+ 22|
+ 23|function clone(value) {
+ 24|  return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+ 25|}
+ 26|
+ 27|async function fetchJson(url) {
+ 28|  const response = await fetch(url);
+ 29|  if (!response.ok) throw new Error(`Unable to load ${url}: HTTP ${response.status}`);
+ 30|  return response.json();
+ 31|}
+ 32|
+ 33|async function catalogPayload(source) {
+ 34|  if (!catalogCache.has(source)) {
+ 35|    catalogCache.set(source, fetchJson(new URL(`../data/catalog/${encodeURIComponent(source)}.json`, import.meta.url)).catch((error) => {
+ 36|      catalogCache.delete(source);
+ 37|      throw error;
+ 38|    })
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:fa69eb34 h:4f18e32e -->
+### 2026-12-10 05:26:36 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/library.js", "offset": 1, "limit": 360}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/src/assets/library.js" start_line="1" end_line="269">
+  1|// Agent note: this module is part of the site's intentional machine layer.
+  2|// window.dealsLibrary is a narrow compatibility API; window.dealsAgent in
+  3|// agent-api.js is the primary interface. Keep import parsing forgiving, but
+  4|// keep exported state canonical and free of credentials, cookies, payment data
+  5|// or unrelated personally identifying export rows.
+  6|import { clearLibrary, emptyLibrary, loadLibrary, saveLibrary } from './state.js';
+  7|
+  8|const VALID_STATES = new Set(['owned', 'subscription', 'wishlist', 'ignored', 'watch']);
+  9|const CONFIDENCE_RANK = {
+ 10|  manual: 5,
+ 11|  'exact-id': 4,
+ 12|  'store-title': 3,
+ 13|  'cross-title': 2,
+ 14|  uncertain: 1
+ 15|};
+ 16|
+ 17|export function titleKey(title) {
+ 18|  return String(title || '')
+ 19|    .replace(/[™®©]/g, '')
+ 20|    .normalize('NFKD')
+ 21|    .replace(/[\u0300-\u036f]/g, '')
+ 22|    .toLowerCase()
+ 23|    .replace(/&/g, ' and ')
+ 24|    .replace(/[^a-z0-9]+/g, ' ')
+ 25|    .trim()
+ 26|    .replace(/\s+/g, ' ');
+ 27|}
+ 28|
+ 29|function normalizeEntry(raw, index, source = 'import') {
+ 30|  if (!raw || typeof raw !== 'object') return { error: `row ${index + 1}: not an object` };
+ 31|  const entry = { ...raw };
+ 32|  entry.store = String(entry.store || entry.source || '').trim().toLowerCase();
+ 33|  entry.state = String(entry.state || entry.status || 'owned').trim().toLowerCase();
+ 34|  entry.id = entry.id === undefined || entry.id === null ? '' : String(entry.id).trim();
+ 35|  entry.title = String(entry.title || entry.name || '').trim();
+ 36|  if (!entry.store) return { error: `row ${index + 1}: missing store` };
+ 37|  if (!VALID_STATES.has(entry.state)) return { error: `row ${index + 1}: unsupported state ${entry.state}` };
+ 38|  if (!entry.id && !entry.title && !entry.dealKey) return { error: `row ${index + 1}: needs id, title or dealKey` };
+ 39|  entry.conf
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:4adac74b h:53b116ab -->
+### 2026-12-10 05:26:42 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/validate.js", "offset": 1, "limit": 300}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/validate.js" start_line="1" end_line="59">
+  1|import fs from 'node:fs';
+  2|import path from 'node:path';
+  3|import { directorySize } from './files.js';
+  4|
+  5|function walk(root, prefix = '') {
+  6|  if (!fs.existsSync(root)) return [];
+  7|  return fs.readdirSync(root, { withFileTypes: true }).flatMap((entry) => {
+  8|    const rel = path.join(prefix, entry.name);
+  9|    const full = path.join(root, entry.name);
+ 10|    return entry.isDirectory() ? walk(full, rel) : [rel.replace(/\\/g, '/')];
+ 11|  });
+ 12|}
+ 13|
+ 14|export function validateDist(distRoot, manifest) {
+ 15|  const errors = [];
+ 16|  const warnings = [];
+ 17|  const files = walk(distRoot);
+ 18|  const indexPath = path.join(distRoot, 'index.html');
+ 19|  if (!fs.existsSync(indexPath)) errors.push('dist/index.html missing');
+ 20|  else {
+ 21|    const html = fs.readFileSync(indexPath, 'utf8');
+ 22|    if (!html.includes('deal-card')) errors.push('root HTML does not contain pre-rendered deal cards');
+ 23|    if (!html.includes('What is on sale right now?')) errors.push('root HTML missing generic heading');
+ 24|    if (!html.includes('name="llms:instructions"')) errors.push('root HTML missing llms instructions meta discovery');
+ 25|    if (!html.includes('type="text/llms.txt"')) errors.push('root HTML missing inline agent bootstrap');
+ 26|    if (!html.includes('data-agent-scope="dashboard-controls"')) errors.push('root HTML missing scoped dashboard agent instructions');
+ 27|    if (!html.includes('data-library-action="owned"') || !html.includes('data-library-action="ignored"')) errors.push('pre-rendered cards missing Own/Reject state controls');
+ 28|    if (/deals-library\/v1["']\s*[:=]/i.test(html)) warnings.push('root HTML appears to embed reader library state key');
+ 29|  }
+ 30|
+ 31|  for (const market of manifest.markets || []) {
+ 32|    if (!files.includes(market.file)) errors.push(`manifest target missing: ${market.f
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:b2a55f14 h:43cf32ea -->
+### 2026-12-10 05:26:46 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/layout.js", "offset": 1, "limit": 240}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/layout.js" start_line="1" end_line="60">
+  1|import { escapeHtml } from '../cache/io.js';
+  2|
+  3|export function pageLayout({ title, description, body, depth = 0, pageClass = '' }) {
+  4|  const prefix = depth ? '../'.repeat(depth) : './';
+  5|  return `<!doctype html>
+  6|<html lang="en-GB">
+  7|<head>
+  8|  <meta charset="utf-8">
+  9|  <meta name="viewport" content="width=device-width, initial-scale=1">
+ 10|  <title>${escapeHtml(title)}</title>
+ 11|  <meta name="description" content="${escapeHtml(description)}">
+ 12|  <meta name="color-scheme" content="dark light">
+ 13|  <meta name="llms:description" content="Static games-deals dashboard with reader-owned library state; no accounts, credentials, or server-side personal data.">
+ 14|  <meta name="llms:instructions" content="Read agent-instructions.md and ownership.schema.json before generating or injecting user library state. Prefer the formal window.dealsAgent browser API over scraping or synthesising clicks.">
+ 15|  <link rel="describedby" href="${prefix}llms.txt">
+ 16|  <script type="text/llms.txt">
+ 17|Deals agent bootstrap. This page intentionally carries a small distributed machine layer for user-controlled local agents.
+ 18|
+ 19|Required reading order:
+ 20|1. ${prefix}agent-instructions.md — safety, evidence acquisition, file format, storefront ID guidance, and CDP/file fallback workflow.
+ 21|2. ${prefix}ownership.schema.json — canonical import/export document schema.
+ 22|3. Scoped script[type="text/llms.txt"][data-agent-scope] blocks near the dashboard and library controls — task-specific instructions for the visible user feature behind them.
+ 23|4. assets/library.js, assets/view.js and assets/agent-api.js — implementation comments and the formal client-side API.
+ 24|
+ 25|Do not collect or transmit credentials, cookies, tokens, payment data or unrelated personal data. If operating in a browser through CDP, use the user's existing 
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:d28c3140 h:9f4597a8 -->
+### 2026-12-10 05:26:56 UTC tool `exec`
+
+`{"command": "git status --short && git diff --stat | tail -30", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 30000}`
+
+```
+Output from command in shell d2709a:
+ M config/sources.json
+ M docs/architecture/dashboard-library-workflow.md
+ M docs/architecture/data-cache.md
+ M docs/provenance/storefront-endpoints.md
+ M docs/sessions/transcripts/01-wonderful-ditto.md
+ M docs/sessions/user-input/INDEX.md
+ M scripts/build/layout.js
+ M scripts/build/render-data.js
+ M scripts/build/render-index.js
+ M scripts/build/render-library-page.js
+ M scripts/build/render-misc.js
+ M scripts/build/validate.js
+ M scripts/pipeline.js
+ M scripts/sources/steam.js
+ M src/assets/app.js
+ M src/assets/library.js
+ M src/assets/state.js
+ M src/assets/style.css
+ M src/assets/view.js
+ M test/merge.test.js
+ M test/planner.test.js
+?? README.md
+?? src/assets/agent-api.js
+ config/sources.json                             |    4 +-
+ docs/architecture/dashboard-library-workflow.md |   83 +-
+ docs/architecture/data-cache.md                 |   13 +
+ docs/provenance/storefront-endpoints.md         |   17 +-
+ docs/sessions/transcripts/01-wonderful-ditto.md | 5217 ++++++++++++++++++++++-
+ docs/sessions/user-input/INDEX.md               |    2 +-
+ scripts/build/layout.js                         |   17 +
+ scripts/build/render-data.js                    |    1 +
+ scripts/build/render-index.js                   |   49 +-
+ scripts/build/render-library-page.js            |   24 +
+ scripts/build/render-misc.js                    |  119 +-
+ scripts/build/validate.js                       |   16 +-
+ scripts/pipeline.js                             |    5 +-
+ scripts/sources/steam.js                        |  103 +-
+ src/assets/app.js                               |    5 +
+ src/assets/library.js                           |   50 +-
+ src/assets/state.js                             |    7 +-
+ src/assets/style.css                            |  385 +-
+ src/assets/view.js                              |  147 +-
+ test/merge.test.js                              |   16 +
+ test/planner.test.js                            |   15 +
+ 21 files changed, 6163 i
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:dc62721c h:e57ca5b4 -->
+### 2026-12-10 05:27:02 UTC tool `exec`
+
+`{"command": "node - <<'NODE'\nconst fs=require('fs');\nconst m=JSON.parse(fs.readFileSync('dist/data/manifest.json','utf8'));\nfor(const x of m.markets) console.log(x.source,{count:x.count,degraded:x.degraded,coverage:x.coverage,lastError:x.lastError});\nNODE", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell dbdfd5:
+google-play {
+  count: 8,
+  degraded: false,
+  coverage: {
+    mode: 'collection',
+    scope: 'promotion_3002a18_gamesonsale',
+    complete: true,
+    expectedRows: 8,
+    fetchedRows: 8,
+    pagesFetched: 1
+  },
+  lastError: null
+}
+nintendo {
+  count: 3004,
+  degraded: false,
+  coverage: {
+    mode: 'full',
+    complete: true,
+    expectedRows: 3022,
+    fetchedRows: 3004,
+    pagesFetched: 7
+  },
+  lastError: null
+}
+playstation {
+  count: 341,
+  degraded: false,
+  coverage: {
+    mode: 'full',
+    complete: true,
+    expectedRows: 1705,
+    fetchedRows: 341,
+    categoryRows: 1705,
+    pagesFetched: 2
+  },
+  lastError: null
+}
+steam {
+  count: 2993,
+  degraded: true,
+  coverage: {
+    mode: 'partial-sweep',
+    complete: false,
+    expectedRows: 11005,
+    fetchedRows: 2993,
+    pagesFetched: 30,
+    resumeStart: 0,
+    nextStart: 3000,
+    stoppedEarly: true
+  },
+  lastError: null
+}
+xbox {
+  count: 783,
+  degraded: false,
+  coverage: {
+    mode: 'emerald',
+    complete: true,
+    expectedRows: 902,
+    discoveredIds: 783,
+    catalogRows: 38,
+    detailRows: 0,
+    priceRows: 38,
+    carriedRows: 745,
+    fetchedRows: 783,
+    missingIds: 0
+  },
+  lastError: null
+}
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:fb1a3557 h:e9bf5a6c -->
+### 2026-12-10 05:27:08 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/README.md", "offset": 1, "limit": 180}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/README.md" start_line="1" end_line="100">
+  1|# Deals
+  2|
+  3|A static UK games-deals dashboard built from first-party storefront data. Published through GitHub Pages at `https://bobdavies.co.uk/deals/` once the current source is pushed. The public site is generic for every visitor; ownership, rejection, wishlist/watch state and display preferences stay inside the reader's browser.
+  4|
+  5|The main question is not "what exists in a store?" but:
+  6|
+  7|> What is on sale now that I do not already own and have not rejected — especially when the price is the lowest this dashboard has observed?
+  8|
+  9|## Current source coverage
+ 10|
+ 11|| Source | Current ingestion posture |
+ 12|| --- | --- |
+ 13|| Nintendo GB | Full sale-category snapshot through the first-party Solr endpoint. |
+ 14|| PlayStation GB | Full category-feed snapshot through the persisted GraphQL endpoint; rows that are not true markdowns are rejected during normalisation. |
+ 15|| Xbox GB | Emerald discovery with HTML/Reco fallback, incremental detail/price refresh, and carry-forward of unchanged SKUs. Discovery currently exposes fewer IDs than the advertised total; this is reported as a coverage warning rather than hidden. |
+ 16|| Google Play GB | Small first-party sale collection slice. Coverage is intentionally labelled collection-scoped, not whole-store coverage. |
+ 17|| Steam GB | Games-only specials sweep using stable alphabetic paging. Steam rate-limits rapid paging, so the adapter fetches a small serial slice per run, checkpoints `cache/sweeps/steam-gb.json`, and completes the sweep over multiple scheduled runs. Partial sweeps never retire absent items. |
+ 18|
+ 19|Endpoint evidence, blockers, content types and response formats are documented in `docs/provenance/storefront-endpoints.md` rather than treated as oral tradition.
+ 20|
+ 21|## Architecture
+ 22|
+ 23|- **Static output:** `npm run build` renders meaningful HTML before JavaScri
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:439b3b4a h:4ad81026 -->
+### 2026-12-10 05:27:15 UTC tool `exec`
+
+`{"command": "gh repo view bobbigmac/deals --json url,isPrivate,defaultBranchRef,homepageUrl 2>/dev/null; gh api repos/bobbigmac/deals/pages --jq '{html_url,build_type,branch:.source.branch,path:.source.path,cname,https_enforced}' 2>/dev/null || true", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 30000}`
+
+```
+Output from command in shell 362824:
+{"defaultBranchRef":{"name":"main"},"homepageUrl":"","isPrivate":false,"url":"https://github.com/bobbigmac/deals"}
+{"branch":"main","build_type":"workflow","cname":null,"html_url":"http://bobdavies.co.uk/deals/","https_enforced":false,"path":"/"}
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:8579c639 h:4d8ef665 -->
+### 2026-12-10 05:27:29 UTC tool `exec`
+
+`{"command": "gh run list --repo bobbigmac/deals --limit 5 --json databaseId,workflowName,status,conclusion,event,createdAt,headSha --jq '.[] | {databaseId,workflowName,status,conclusion,event,createdAt,headSha}' 2>/dev/null || true", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 30000}`
+
+```
+Output from command in shell 8168ea:
+{"conclusion":"failure","createdAt":"2026-12-10T04:52:24Z","databaseId":48475226005,"event":"push","headSha":"e1ff99df074fbe685f2472a2fd089dbcbe49ea68","status":"completed","workflowName":"Build \u0026 Deploy"}
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:4ca0fd3b h:eac98ccc -->
+### 2026-12-10 05:27:35 UTC tool `exec`
+
+`{"command": "gh run view 48475226005 --repo bobbigmac/deals --log 2>/dev/null | tail -120", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 30000}`
+
+```
+Output from command in shell da01e7:
+… (75 lines truncated)
+build	Run actions/checkout@v4	2026-12-10T04:52:30.5887435Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+build	Run actions/checkout@v4	2026-12-10T04:52:30.5890967Z hint: 'development'. The just-created branch can be renamed via this command:
+build	Run actions/checkout@v4	2026-12-10T04:52:30.5894797Z hint:
+build	Run actions/checkout@v4	2026-12-10T04:52:30.5896676Z hint: 	git branch -m <name>
+build	Run actions/checkout@v4	2026-12-10T04:52:30.5898643Z hint:
+build	Run actions/checkout@v4	2026-12-10T04:52:30.5901099Z hint: Disable this message with "git config set advice.defaultBranchName false"
+build	Run actions/checkout@v4	2026-12-10T04:52:30.5904416Z Initialized empty Git repository in /home/runner/work/deals/deals/.git/
+build	Run actions/checkout@v4	2026-12-10T04:52:30.5910597Z [command]/usr/bin/git remote add origin https://github.com/bobbigmac/deals
+build	Run actions/checkout@v4	2026-12-10T04:52:30.5977507Z ##[endgroup]
+build	Run actions/checkout@v4	2026-12-10T04:52:30.5980361Z ##[group]Disabling automatic garbage collection
+build	Run actions/checkout@v4	2026-12-10T04:52:30.5983134Z [command]/usr/bin/git config --local gc.auto 0
+build	Run actions/checkout@v4	2026-12-10T04:52:30.6015686Z ##[endgroup]
+build	Run actions/checkout@v4	2026-12-10T04:52:30.6018608Z ##[group]Setting up auth
+build	Run actions/checkout@v4	2026-12-10T04:52:30.6021934Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build	Run actions/checkout@v4	2026-12-10T04:52:30.6062497Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build	Run actions/checkout@v4	2026-12-10T04:52:30.6610982Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build	Run actions/checkout@v4	2026-12-10T04:52:30.6648806Z [command]
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:320779d6 h:8142dba2 -->
+### 2026-12-10 05:27:43 UTC tool `exec`
+
+`{"command": "git check-ignore -v scripts/cache/io.js scripts/build.js src/assets/app.js cache/manifest.json dist/index.html 2>/dev/null || true", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 00052f:
+.gitignore:3:cache/	scripts/cache/io.js
+.gitignore:3:cache/	cache/manifest.json
+.gitignore:2:dist/	dist/index.html
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:748072c4 h:fc8254bf -->
+### 2026-12-10 05:27:50 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/.gitignore", "old_string": "node_modules/\ndist/\ncache/\n.working/\n*.log\n.DS_Store\n", "new_string": "node_modules/\n/dist/\n/cache/\n/.working/\n*.log\n.DS_Store\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/.gitignore' - made 1 replacement(s). 6 line(s) removed, 6 line(s) added at line 1.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:3a92cc93 h:ca3056ce -->
+### 2026-12-10 05:27:53 UTC tool `exec`
+
+`{"command": "git status --short | sed -n '1,160p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 62514e:
+ M .gitignore
+ M config/sources.json
+ M docs/architecture/dashboard-library-workflow.md
+ M docs/architecture/data-cache.md
+ M docs/provenance/storefront-endpoints.md
+ M docs/sessions/transcripts/01-wonderful-ditto.md
+ M docs/sessions/user-input/INDEX.md
+ M scripts/build/layout.js
+ M scripts/build/render-data.js
+ M scripts/build/render-index.js
+ M scripts/build/render-library-page.js
+ M scripts/build/render-misc.js
+ M scripts/build/validate.js
+ M scripts/pipeline.js
+ M scripts/sources/steam.js
+ M src/assets/app.js
+ M src/assets/library.js
+ M src/assets/state.js
+ M src/assets/style.css
+ M src/assets/view.js
+ M test/merge.test.js
+ M test/planner.test.js
+?? README.md
+?? scripts/cache/
+?? src/assets/agent-api.js
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:6d385879 h:35202fc9 -->
+### 2026-12-10 05:27:57 UTC tool `exec`
+
+`{"command": "git ls-files scripts src config test .github | sed -n '1,220p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 1f3f2d:
+.github/workflows/deploy.yml
+config/catalogs.json
+config/sources.json
+scripts/build.js
+scripts/build/files.js
+scripts/build/layout.js
+scripts/build/render-data.js
+scripts/build/render-index.js
+scripts/build/render-library-page.js
+scripts/build/render-misc.js
+scripts/build/validate.js
+scripts/catalog/ephellon.js
+scripts/import-catalogs.js
+scripts/pipeline.js
+scripts/sources/google-play.js
+scripts/sources/http.js
+scripts/sources/nintendo.js
+scripts/sources/normalize.js
+scripts/sources/playstation.js
+scripts/sources/registry.js
+scripts/sources/steam.js
+scripts/sources/xbox.js
+src/assets/app.js
+src/assets/library.js
+src/assets/state.js
+src/assets/style.css
+src/assets/view.js
+test/fixtures/sources.json
+test/merge.test.js
+test/parsers.test.js
+test/planner.test.js
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:a5950347 h:5b443f97 -->
+### 2026-12-10 05:28:26 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/.github/workflows/deploy.yml", "old_string": "      - name: Restore cache branch\n        run: |\n          if git fetch origin cache-data --depth=1; then\n            if git checkout origin/cache-data -- cache/; then\n              echo \"Restored cache/ from origin/cache-data\"\n            else\n              echo \"cache-data exists `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/.github/workflows/deploy.yml' - made 1 replacement(s). 18 line(s) removed, 23 line(s) added at line 62.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:f5de58e3 h:05ac8722 -->
+### 2026-12-10 05:28:32 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/.github/workflows/deploy.yml", "old_string": "      - name: Save cache to cache-data branch\n        if: always() && github.event_name != 'push'\n", "new_string": "      - name: Save cache to cache-data branch\n        if: always() && (github.event_name != 'push' || steps.restore-cache.outputs.cache_present != 'true')\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/.github/workflows/deploy.yml' - made 1 replacement(s). 2 line(s) removed, 2 line(s) added at line 105.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:75734e48 h:deab2493 -->
+### 2026-12-10 05:28:41 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/README.md", "old_string": "`.github/workflows/deploy.yml` builds and deploys Pages. Scheduled/manual runs ingest due source blocks; push-triggered runs only rebuild and publish against the restored cache, so changing templates does not cause unexpected storefront traffic.\n", "new_string": "`.github/workflows/deploy.yml` builds and deplo`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/README.md' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 52.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:09d11cce h:44e41464 -->
+### 2026-12-10 05:28:46 UTC tool `exec`
+
+`{"command": "git ls-files --others --exclude-standard | sed -n '1,220p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell ef528d:
+README.md
+scripts/cache/io.js
+scripts/cache/merge.js
+scripts/cache/planner.js
+scripts/cache/shards.js
+scripts/cache/status.js
+scripts/cache/validate.js
+src/assets/agent-api.js
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:adca5f54 h:d9bba324 -->
+### 2026-12-10 05:29:01 UTC tool `exec`
+
+`{"command": "ls cache/markets/steam-gb cache/manifest.json 2>&1 | sed -n '1,60p'; node -e \"console.log(Object.keys(require('fs').readdirSync('cache/markets/steam-gb')))\" 2>/dev/null || true", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell ce6dd5:
+cache/manifest.json
+
+cache/markets/steam-gb:
+items.00.json
+items.01.json
+items.02.json
+items.03.json
+items.04.json
+items.05.json
+items.06.json
+items.07.json
+items.08.json
+items.09.json
+items.10.json
+items.11.json
+items.12.json
+items.13.json
+items.14.json
+items.15.json
+manifest.json
+[
+  '0',  '1',  '2',  '3',
+  '4',  '5',  '6',  '7',
+  '8',  '9',  '10', '11',
+  '12', '13', '14', '15',
+  '16'
+]
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:1a0fc583 h:9a63d0ec -->
+### 2026-12-10 05:29:04 UTC tool `exec`
+
+`{"command": "sed -n '1,180p' scripts/cache/shards.js", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell afc4ba:
+import path from 'node:path';
+import fs from 'node:fs';
+import { contentHash, ensureDir, readJson, sha256, writeJsonAtomic } from './io.js';
+
+export const DEFAULT_SHARD_COUNT = 16;
+
+export function marketDirectoryName(market) {
+  return market.replace(/:/g, '-').toLowerCase();
+}
+
+export function shardIndexForKey(key, shardCount = DEFAULT_SHARD_COUNT) {
+  const digest = sha256(String(key));
+  return Number.parseInt(digest.slice(0, 8), 16) % shardCount;
+}
+
+export function shardFileName(index) {
+  return `items.${String(index).padStart(2, '0')}.json`;
+}
+
+function sortObjectByKey(object) {
+  return Object.fromEntries(Object.entries(object).sort(([a], [b]) => a.localeCompare(b)));
+}
+
+export function marketDir(cacheRoot, market) {
+  return path.join(cacheRoot, 'markets', marketDirectoryName(market));
+}
+
+export function readMarket(cacheRoot, market) {
+  const dir = marketDir(cacheRoot, market);
+  const manifestPath = path.join(dir, 'manifest.json');
+  const oldManifest = readJson(manifestPath, null);
+  const shardCount = oldManifest?.shardCount || oldManifest?.shards?.length || DEFAULT_SHARD_COUNT;
+  const items = new Map();
+  const shardPayloads = new Map();
+
+  for (let index = 0; index < shardCount; index += 1) {
+    const file = shardFileName(index);
+    const payload = readJson(path.join(dir, file), null);
+    if (!payload?.items) continue;
+    const sorted = sortObjectByKey(payload.items);
+    shardPayloads.set(index, sorted);
+    for (const [key, item] of Object.entries(sorted)) items.set(key, item);
+  }
+
+  return {
+    dir,
+    market,
+    shardCount,
+    manifest: oldManifest,
+    items,
+    shardPayloads
+  };
+}
+
+export function writeMarket(cacheRoot, market, items, metadata = {}) {
+  const previous = readMarket(cacheRoot, market);
+  const shardCount = metadata.shardCount || previous.shardCount || DEFAULT_SHARD_COUNT;
+  const dir = marketDir(cacheRoot, market);
+  ensureDir(dir);
+
+  const buckets = Array.from({ length: shardCount
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:4969ba71 h:fa1d80f0 -->
+### 2026-12-10 05:29:07 UTC tool `exec`
+
+`{"command": "tail -100 scripts/cache/merge.js", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 8af5df:
+  const offers = Array.isArray(item.offers) ? item.offers : [];
+  const endTimes = offers.map((offer) => isoDate(offer?.price?.endsAt)).filter(Boolean).sort();
+  if (!endTimes.length) return item.lifecycle?.state || 'active';
+  const latestEnd = endTimes[endTimes.length - 1];
+  return latestEnd < timestamp ? 'expired' : (item.lifecycle?.state || 'active');
+}
+
+export function mergeMarketBlock(cacheRoot, result, options = {}) {
+  const timestamp = options.now || nowIso();
+  const market = result.market;
+  const marketState = readMarket(cacheRoot, market);
+  const items = new Map(marketState.items);
+  const incomingKeys = new Set();
+  const warnings = [];
+  let inserted = 0;
+  let changed = 0;
+  let unchanged = 0;
+  let rejected = 0;
+
+  for (const raw of result.items || []) {
+    if (!raw?.key || !raw?.title || !Array.isArray(raw.offers) || raw.offers.length === 0) {
+      rejected += 1;
+      continue;
+    }
+    incomingKeys.add(raw.key);
+    const item = structuredClone(raw);
+    item.schemaVersion = item.schemaVersion || 1;
+    const existing = items.get(item.key);
+    applyPriceObservation(item, existing, timestamp);
+    item.checksum = checksumItem(item);
+    item.lifecycle = normalizeLifecycle(existing, item, timestamp);
+    if (!existing) inserted += 1;
+    else if (existing.checksum !== item.checksum) changed += 1;
+    else unchanged += 1;
+    items.set(item.key, item);
+  }
+
+  const priorActive = [...marketState.items.values()].filter((item) => item.lifecycle?.state === 'active').length;
+  let coverage = structuredClone(result.coverage || { mode: 'unknown', complete: false });
+  if (coverage.complete && incomingKeys.size === 0 && priorActive > 20) {
+    coverage = {
+      ...coverage,
+      complete: false,
+      suspectEmptySnapshot: true
+    };
+    warnings.push(`Ignored empty full-snapshot retirement for ${market}: source returned zero rows while ${priorActive} active records existed.`);
+  }
+
+  let retired = 0;
+  let miss
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:0d1c082d h:5099ee36 -->
+### 2026-12-10 05:29:11 UTC tool `exec`
+
+`{"command": "cat cache/manifest.json | sed -n '1,80p'; grep -R \"cache/manifest\" -n scripts | sed -n '1,80p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell a734aa:
+{
+  "schemaVersion": 1,
+  "cacheFormat": "deals-cache/1",
+  "generatedAt": "2026-12-10T05:10:14.672Z",
+  "markets": {
+    "google-play:gb": {
+      "path": "markets/google-play-gb",
+      "itemCount": 8,
+      "activeCount": 8,
+      "shardCount": 16,
+      "lastCoverage": {
+        "mode": "collection",
+        "scope": "promotion_3002a18_gamesonsale",
+        "complete": true,
+        "expectedRows": 8,
+        "fetchedRows": 8,
+        "pagesFetched": 1
+      },
+      "contentHash": "7a73ff1f810d89fd6c883cccf76d16709724caa765436c076c104970d2c33f9b",
+      "generatedAt": "2026-12-10T04:11:14.671Z"
+    },
+    "nintendo:gb": {
+      "path": "markets/nintendo-gb",
+      "itemCount": 3004,
+      "activeCount": 3004,
+      "shardCount": 16,
+      "lastCoverage": {
+        "mode": "full",
+        "complete": true,
+        "expectedRows": 3022,
+        "fetchedRows": 3004,
+        "pagesFetched": 7
+      },
+      "contentHash": "16770490545d11f688b19d400db41ec39b616e3e2cb496f52b1ca3f7436d49fd",
+      "generatedAt": "2026-12-10T04:10:07.691Z"
+    },
+    "playstation:gb": {
+      "path": "markets/playstation-gb",
+      "itemCount": 341,
+      "activeCount": 341,
+      "shardCount": 16,
+      "lastCoverage": {
+        "mode": "full",
+        "complete": true,
+        "expectedRows": 1705,
+        "fetchedRows": 341,
+        "categoryRows": 1705,
+        "pagesFetched": 2
+      },
+      "contentHash": "ea8bd34f4f88dea94d72827716a6d5763b91772d5d8308dae28f3861d71c8007",
+      "generatedAt": "2026-12-10T04:10:22.200Z"
+    },
+    "steam:gb": {
+      "path": "markets/steam-gb",
+      "itemCount": 2993,
+      "activeCount": 2993,
+      "shardCount": 16,
+      "lastCoverage": {
+        "mode": "partial-sweep",
+        "complete": false,
+        "expectedRows": 11005,
+        "fetchedRows": 2993,
+        "pagesFetched": 30,
+        "resumeStart": 0,
+        "nextStart": 3000,
+        "stoppedEarly": true
+      },
+      "contentHash": "4fd43f217a4
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:grep:176f5dc7 h:429a9099 -->
+### 2026-12-10 05:29:15 UTC tool `grep`
+
+`{"pattern": "cacheFormat|manifest.json", "path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache", "glob_pattern": "*.js", "output_mode": "content", "context_lines": 3, "max_results": 80}`
+
+```
+Found 6 match(es) for pattern 'cacheFormat|manifest.json' in /home/bobbigmac/projects/bobdavies/game-deals/scripts/cache:
+-- 3 matches in /home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/status.js
+  5|export function rebuildCacheIndexes(cacheRoot) {
+  6|  const markets = {};
+  7|  for (const market of listMarketKeys(cacheRoot)) {
+> 8|    const manifest = readJson(path.join(cacheRoot, 'markets', marketDirectoryName(market), 'manifest.json'), null);
+  9|    if (!manifest) continue;
+ 10|    markets[market] = {
+ 11|      path: `markets/${marketDirectoryName(market)}`,
+...
+ 19|  }
+ 20|  const manifest = {
+ 21|    schemaVersion: 1,
+>22|    cacheFormat: 'deals-cache/1',
+ 23|    generatedAt: nowIso(),
+ 24|    markets
+ 25|  };
+>26|  writeJsonAtomic(path.join(cacheRoot, 'manifest.json'), manifest, { pretty: true });
+ 27|  return manifest;
+ 28|}
+ 29|
+-- 3 matches in /home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/shards.js
+  27|
+  28|export function readMarket(cacheRoot, market) {
+  29|  const dir = marketDir(cacheRoot, market);
+> 30|  const manifestPath = path.join(dir, 'manifest.json');
+  31|  const oldManifest = readJson(manifestPath, null);
+  32|  const shardCount = oldManifest?.shardCount || oldManifest?.shards?.length || DEFAULT_SHARD_COUNT;
+  33|  const items = new Map();
+...
+ 110|    adapter: metadata.adapter || null,
+ 111|    contentHash: contentHash(itemArray.map((item) => item.checksum).sort())
+ 112|  };
+>113|  writeJsonAtomic(path.join(dir, 'manifest.json'), manifest, { pretty: true });
+ 114|
+ 115|  return {
+ 116|    manifest,
+...
+ 124|  if (!fs.existsSync(root)) return [];
+ 125|  return fs.readdirSync(root, { withFileTypes: true })
+ 126|    .filter((entry) => entry.isDirectory())
+>127|    .map((entry) => readJson(path.join(root, entry.name, 'manifest.json'), null)?.market)
+ 128|    .filter(Boolean);
+ 129|}
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:61cf97bf h:d6c7bd47 -->
+### 2026-12-10 05:29:20 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/.github/workflows/deploy.yml", "old_string": "            if git checkout origin/cache-data -- cache/; then\n              echo \"Restored cache/ from origin/cache-data\"\n              echo \"cache_present=true\" >> \"$GITHUB_OUTPUT\"\n            else\n", "new_string": "            if git checkout origin/cache-data -- cache/; then\n   `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/.github/workflows/deploy.yml' - made 1 replacement(s). 4 line(s) removed, 8 line(s) added at line 67.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:a880ef8c h:e95b71f2 -->
+### 2026-12-10 05:29:26 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/.github/workflows/deploy.yml", "old_string": "          if [ ! -d cache ]; then\n            echo \"No cache directory to save\"\n            exit 0\n          fi\n", "new_string": "          if [ ! -f cache/manifest.json ]; then\n            echo \"No material cache manifest to save; leaving cache-data bootstrap for a later run\"\n     `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/.github/workflows/deploy.yml' - made 1 replacement(s). 4 line(s) removed, 4 line(s) added at line 112.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:8b0f41e7 h:e9fd0838 -->
+### 2026-12-10 05:29:39 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/.github/workflows/deploy.yml", "old_string": "            else\n              echo \"cache-data exists but cache/ could not be checked out\"\n              exit 1\n            fi\n", "new_string": "            else\n              echo \"cache-data exists but has no usable cache/ tree; treating it as cold bootstrap\"\n            fi\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/.github/workflows/deploy.yml' - made 1 replacement(s). 4 line(s) removed, 3 line(s) added at line 74.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:46d86559 h:ab3bf770 -->
+### 2026-12-10 05:30:04 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/.github/workflows/deploy.yml", "old_string": "          git config user.name \"github-actions[bot]\"\n          git config user.email \"github-actions[bot]@users.noreply.github.com\"\n          git checkout --orphan cache-data 2>/dev/null || git checkout cache-data\n          # --cached removes files from the index only, leaving cache/ o`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/.github/workflows/deploy.yml' - made 1 replacement(s). 9 line(s) removed, 12 line(s) added at line 115.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:9ca43cea h:be6584b7 -->
+### 2026-12-10 05:30:09 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/.github/workflows/deploy.yml", "offset": 55, "limit": 110}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/.github/workflows/deploy.yml" start_line="55" end_line="131">
+ 55|      - name: Setup Node
+ 56|        uses: actions/setup-node@v4
+ 57|        with:
+ 58|          node-version: 22
+ 59|
+ 60|      - run: npm ci
+ 61|
+ 62|      - name: Restore cache branch
+ 63|        id: restore-cache
+ 64|        run: |
+ 65|          echo "cache_present=false" >> "$GITHUB_OUTPUT"
+ 66|          if git fetch origin cache-data --depth=1; then
+ 67|            if git checkout origin/cache-data -- cache/; then
+ 68|              echo "Restored cache/ from origin/cache-data"
+ 69|              if [ -f cache/manifest.json ]; then
+ 70|                echo "cache_present=true" >> "$GITHUB_OUTPUT"
+ 71|              else
+ 72|                echo "cache-data branch exists but has no cache/manifest.json; treating it as cold bootstrap"
+ 73|              fi
+ 74|            else
+ 75|              echo "cache-data exists but has no usable cache/ tree; treating it as cold bootstrap"
+ 76|            fi
+ 77|          else
+ 78|            echo "No cache-data branch yet; first ingest run will create it"
+ 79|          fi
+ 80|          mkdir -p cache
+ 81|
+ 82|      # Push-triggered runs normally publish code/template changes against existing
+ 83|      # data and never ingest. The one exception is cold bootstrap: with no
+ 84|      # cache-data branch there is no meaningful site to publish, so the first push
+ 85|      # must collect initial source blocks once.
+ 86|      - name: Collect due deal blocks
+ 87|        if: github.event_name != 'push' || steps.restore-cache.outputs.cache_present != 'true'
+ 88|        env:
+ 89|          INPUT_SOURCE: ${{ inputs.source }}
+ 90|          INPUT_FULL_REFRESH: ${{ inputs.full_refresh }}
+ 91|        run: npm run pipeline
+ 92|
+ 93|      - name: Build static site
+ 94|        run: npm run build
+ 95|
+ 96|      - name: Setup Pages
+ 97|        uses: actions/configure-pages@v5
+ 98|
+ 99|      - name: Upload artifact
+100|    
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:ac059987 h:be9a69a6 -->
+### 2026-12-10 05:30:18 UTC tool `exec`
+
+`{"command": "npm run check", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 120000}`
+
+```
+Output from command in shell b2a5bd:
+
+> bobdavies-deals@0.1.0 check
+> npm test && npm run build
+
+
+> bobdavies-deals@0.1.0 test
+> node --test test/*.test.js
+
+✔ merge preserves firstSeen for unchanged items and retires only after full absences (49.397626ms)
+✔ merge tracks lowest observed price without making routine observation a content change (22.812474ms)
+✔ partial coverage does not retire absent items (14.610106ms)
+✔ Google Play collection parser extracts sale card fields (9.945027ms)
+✔ Steam parser extracts sale rows from results_html (5.230588ms)
+✔ library input accepts canonical JSON arrays, CSV and newline text (1.926928ms)
+✔ title keys remove compatibility trademark characters consistently (0.798642ms)
+✔ Ephellon catalog normalization keeps compact ID/title lookup data only (1.129334ms)
+✔ planner respects freshness TTL (5.651747ms)
+✔ planner schedules stale sources and manual source selection (0.994017ms)
+✔ planner resumes incomplete cursor sweeps before TTL expiry (0.969557ms)
+✔ planner honours failure backoff unless full refresh is requested (1.189465ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 319.147105
+
+> bobdavies-deals@0.1.0 build
+> node scripts/build.js
+
+Built dist: 23 files, 20.49 MiB, 5 market shard(s).
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:08b87685 h:013a156b -->
+### 2026-12-10 05:30:30 UTC tool `exec`
+
+`{"command": "cat package.json", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 69e5aa:
+{
+  "name": "bobdavies-deals",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A static, cache-backed dashboard of current game deals with client-owned library matching.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "pipeline": "node scripts/pipeline.js",
+    "catalogs": "node scripts/import-catalogs.js",
+    "test": "node --test test/*.test.js",
+    "check": "npm test && npm run build"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:6a152a1c h:88d3f447 -->
+### 2026-12-10 05:30:45 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/layout.js", "old_string": "      <a href=\"${prefix}library/\">Library import</a>\n      <a href=\"${prefix}agent-instructions.md\">Agent instructions</a>\n", "new_string": "      <a href=\"${prefix}library/\">Library import</a>\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/layout.js' - made 1 replacement(s). 2 line(s) removed, 1 line(s) added at line 47.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:77b77cff h:26a19cfa -->
+### 2026-12-10 05:30:50 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/app.js", "offset": 1, "limit": 120}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/src/assets/app.js" start_line="1" end_line="69">
+  1|// Boot note for agents: the formal interface is window.dealsAgent, installed
+  2|// before dashboard initialisation. The visible page remains usable without an
+  3|// agent; API state never leaves localStorage or the user's browser.
+  4|import { importState, installLibraryApi, summary, exportState, clearState } from './library.js';
+  5|import { initDashboard } from './view.js';
+  6|import { installAgentApi } from './agent-api.js';
+  7|
+  8|installLibraryApi();
+  9|installAgentApi();
+ 10|initDashboard();
+ 11|
+ 12|function writeSummary(note = null) {
+ 13|  const target = document.querySelector('#library-summary');
+ 14|  if (!target) return;
+ 15|  target.textContent = JSON.stringify({ note, summary: summary() }, null, 2);
+ 16|}
+ 17|
+ 18|function importText(text, source) {
+ 19|  try {
+ 20|    const result = importState(text, { source, merge: true });
+ 21|    writeSummary({ importResult: result });
+ 22|  } catch (error) {
+ 23|    writeSummary({ error: error.message });
+ 24|  }
+ 25|}
+ 26|
+ 27|function initLibraryPage() {
+ 28|  const fileInput = document.querySelector('#library-file');
+ 29|  if (!fileInput) return;
+ 30|  writeSummary();
+ 31|
+ 32|  fileInput.addEventListener('change', async () => {
+ 33|    const file = fileInput.files?.[0];
+ 34|    if (!file) return;
+ 35|    importText(await file.text(), `file:${file.name}`);
+ 36|    fileInput.value = '';
+ 37|  });
+ 38|
+ 39|  document.querySelector('#library-import-paste')?.addEventListener('click', () => {
+ 40|    const textarea = document.querySelector('#library-paste');
+ 41|    importText(textarea?.value || '', 'paste');
+ 42|    if (textarea) textarea.value = '';
+ 43|  });
+ 44|
+ 45|  document.querySelector('#library-export')?.addEventListener('click', () => {
+ 46|    const target = document.querySelector('#library-summary');
+ 47|    if (target) target.textContent = JSON.stringify(exportState(), null, 2);
+ 
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:5c55d8dc h:3ef58ed7 -->
+### 2026-12-10 05:30:58 UTC tool `exec`
+
+`{"command": "for f in src/assets/*.js scripts/build/*.js scripts/cache/*.js scripts/sources/*.js scripts/*.js; do node --check \"$f\" >/dev/null || exit 1; done; echo \"syntax ok\"", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 30000}`
+
+```
+Output from command in shell 7f313a:
+syntax ok
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:2b708791 h:cf07f92d -->
+### 2026-12-10 05:31:04 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/src/assets/state.js", "offset": 1, "limit": 190}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/src/assets/state.js" start_line="1" end_line="63">
+  1|const SETTINGS_KEY = 'deals-settings/v1';
+  2|const LIBRARY_KEY = 'deals-library/v1';
+  3|
+  4|export function loadSettings() {
+  5|  try {
+  6|    return {
+  7|      sort: 'rank',
+  8|      minDiscount: 0,
+  9|      priceMin: null,
+ 10|      priceMax: null,
+ 11|      stores: null,
+ 12|      lowestOnly: false,
+ 13|      hideOwned: true,
+ 14|      showIgnored: false,
+ 15|      search: '',
+ 16|      ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')
+ 17|    };
+ 18|  } catch (_) {
+ 19|    return { sort: 'rank', minDiscount: 0, priceMin: null, priceMax: null, stores: null, lowestOnly: false, hideOwned: true, showIgnored: false, search: '' };
+ 20|  }
+ 21|}
+ 22|
+ 23|export function saveSettings(settings) {
+ 24|  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+ 25|}
+ 26|
+ 27|export function emptyLibrary() {
+ 28|  return {
+ 29|    schema: 'bobdavies.deals/library/v1',
+ 30|    generatedAt: new Date().toISOString(),
+ 31|    items: [],
+ 32|    preferences: []
+ 33|  };
+ 34|}
+ 35|
+ 36|export function loadLibrary() {
+ 37|  try {
+ 38|    const parsed = JSON.parse(localStorage.getItem(LIBRARY_KEY) || 'null');
+ 39|    if (!parsed || parsed.schema !== 'bobdavies.deals/library/v1') return emptyLibrary();
+ 40|    return {
+ 41|      ...emptyLibrary(),
+ 42|      ...parsed,
+ 43|      items: Array.isArray(parsed.items) ? parsed.items : [],
+ 44|      preferences: Array.isArray(parsed.preferences) ? parsed.preferences : []
+ 45|    };
+ 46|  } catch (_) {
+ 47|    return emptyLibrary();
+ 48|  }
+ 49|}
+ 50|
+ 51|export function saveLibrary(library) {
+ 52|  const next = {
+ 53|    ...library,
+ 54|    schema: 'bobdavies.deals/library/v1',
+ 55|    generatedAt: new Date().toISOString()
+ 56|  };
+ 57|  localStorage.setItem(LIBRARY_KEY, JSON.stringify(next));
+ 58|  return next;
+ 59|}
+ 60|
+ 61|export function clearLibrary() {
+ 62|  localStorage.removeItem(LIBRARY_KEY);
+
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:7a05e7f8 h:90b52b7d -->
+### 2026-12-10 05:31:07 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js", "offset": 1, "limit": 170}`
+
+```
+Output truncated at line 170; continue reading from line 171.
+
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js" start_line="1" end_line="170">
+  1|import path from 'node:path';
+  2|import { writeJsonAtomic } from '../cache/io.js';
+  3|import fs from 'node:fs';
+  4|
+  5|export const ownershipSchema = {
+  6|  $schema: 'https://json-schema.org/draft/2020-12/schema',
+  7|  $id: 'https://bobdavies.co.uk/deals/ownership.schema.json',
+  8|  title: 'Deals reader library state',
+  9|  type: 'object',
+ 10|  required: ['schema', 'items'],
+ 11|  properties: {
+ 12|    schema: { const: 'bobdavies.deals/library/v1' },
+ 13|    generatedAt: { type: 'string', format: 'date-time' },
+ 14|    agent: {
+ 15|      type: 'object',
+ 16|      properties: {
+ 17|        name: { type: 'string' },
+ 18|        version: { type: 'string' }
+ 19|      },
+ 20|      additionalProperties: true
+ 21|    },
+ 22|    items: {
+ 23|      type: 'array',
+ 24|      items: { $ref: '#/$defs/item' }
+ 25|    },
+ 26|    preferences: {
+ 27|      type: 'array',
+ 28|      items: { $ref: '#/$defs/item' }
+ 29|    }
+ 30|  },
+ 31|  additionalProperties: true,
+ 32|  $defs: {
+ 33|    item: {
+ 34|      type: 'object',
+ 35|      required: ['store', 'state'],
+ 36|      anyOf: [{ required: ['id'] }, { required: ['title'] }, { required: ['dealKey'] }],
+ 37|      properties: {
+ 38|        store: { type: 'string', examples: ['xbox', 'steam', 'playstation', 'nintendo', 'google-play'] },
+ 39|        id: { type: 'string', description: 'Storefront-native product/app/package/nsuid ID when known.' },
+ 40|        title: { type: 'string' },
+ 41|        dealKey: { type: 'string', description: 'Exact deal key generated by this site, strongest for manual per-deal state.' },
+ 42|        state: { enum: ['owned', 'subscription', 'wishlist', 'ignored', 'watch'] },
+ 43|        confidence: { enum: ['exact-id', 'store-title', 'cross-title', 'manual', 'uncertain'] },
+ 44|        aliases: { type: 'array', items
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:read:5c55bc6a h:81b74b5e -->
+### 2026-12-10 05:31:12 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js", "offset": 170, "limit": 90}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js" start_line="170" end_line="259">
+170|
+171|Useful live detail lookup for one modern Xbox product ID:
+172|
+173|\`\`\`text
+174|https://displaycatalog.mp.microsoft.com/v7.0/products?actionFilter=Browse&bigIds={PRODUCT_ID}&market=GB&languages=en-GB&fieldsTemplate=details
+175|\`\`\`
+176|
+177|Fetch one or a small batch as needed. Do not bulk refresh the whole catalogue from a client-side agent.
+178|
+179|## Xbox review lookup as needed
+180|
+181|When the user asks for review context around one Xbox product, the public Xbox web-store endpoint documented by the companion review investigation is:
+182|
+183|\`\`\`text
+184|GET https://emerald.xboxservices.com/xboxcomfd/ratingsandreviews/summaryandreviews/{PRODUCT_ID}?locale=en-GB&orderBy=MostRecent&itemCount=25&starFilter=NoFilter
+185|ms-cv: AAAAAAAAAAAAAAAAAAAAAA.1
+186|x-ms-api-version: 1.0
+187|\`\`\`
+188|
+189|Pagination uses response header \`x-ms-ct\`; send that value back as the \`x-ms-ct\` request header. \`ratingsSummary.totalRatingsCount\` includes ratings without written review text, while \`totalReviews\` is the written-review count exposed by the endpoint. Do not bulk crawl reviews for the deals site. Fetch one game only when the user explicitly wants that context, pace requests, and do not copy cookies or authorization headers.
+190|
+191|## Import methods
+192|
+193|### File import
+194|
+195|Tell the user where you wrote the canonical JSON file. They can import it at the site's Library import page.
+196|
+197|### CDP injection through the formal page API
+198|
+199|If the user has opened the Deals site in a browser controlled through the Chrome DevTools Protocol, use \`Runtime.evaluate\` in that existing page. Do not open additional tabs, refresh pages unnecessarily, scrape screenshots, or simulate a human clicking dozens of cards.
+200|
+201|The primary API is \`window.dealsAgent\`:
+202|
+203|\`\`\`js
+204|await window.dealsAgent.summary()
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:edit:4c44576f h:3e68aef2 -->
+### 2026-12-10 05:31:19 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js", "old_string": "await window.dealsAgent.items()\n", "new_string": "await window.dealsAgent.items()\nawait window.dealsAgent.lookupCatalog('cyberpunk', { source: 'xbox', limit: 5 })\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/render-misc.js' - made 1 replacement(s). 1 line(s) removed, 2 line(s) added at line 210.
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:a5d148a6 h:7bcde4f1 -->
+### 2026-12-10 05:31:33 UTC tool `exec`
+
+`{"command": "sed -n '1,160p' scripts/cache/merge.js", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 8f5514:
+import { contentHash, isoDate, nowIso } from './io.js';
+import { readMarket, writeMarket } from './shards.js';
+
+function checksumItem(item) {
+  const copy = structuredClone(item);
+  delete copy.lifecycle;
+  delete copy.checksum;
+  delete copy.sourceRank;
+  if (copy.sourceFlags) delete copy.sourceFlags.partialCoverage;
+  if (copy.sourceMeta) {
+    delete copy.sourceMeta.priceObservation;
+    if (Object.keys(copy.sourceMeta).length === 0) delete copy.sourceMeta;
+  }
+  return contentHash(copy);
+}
+
+function primaryPrice(item) {
+  const offers = Array.isArray(item?.offers) ? item.offers : [];
+  const primary = offers.find((offer) => offer.offerKey === item.primaryOfferKey) || offers[0];
+  return primary?.price || null;
+}
+
+function applyPriceObservation(item, existing, timestamp) {
+  const price = primaryPrice(item);
+  if (!Number.isFinite(price?.currentMinor)) return;
+  const previous = existing?.sourceMeta?.priceObservation || null;
+  const current = price.currentMinor;
+  const next = {
+    lowestObservedMinor: current,
+    lowestFirstSeenAt: timestamp,
+    lowestLastSeenAt: timestamp,
+    signal: 'first-observed'
+  };
+  if (previous && Number.isFinite(previous.lowestObservedMinor)) {
+    if (current < previous.lowestObservedMinor) {
+      next.lowestObservedMinor = current;
+      next.lowestFirstSeenAt = timestamp;
+      next.lowestLastSeenAt = timestamp;
+      next.previousLowestObservedMinor = previous.lowestObservedMinor;
+      next.signal = 'new-low';
+    } else {
+      next.lowestObservedMinor = previous.lowestObservedMinor;
+      next.lowestFirstSeenAt = previous.lowestFirstSeenAt || timestamp;
+      next.lowestLastSeenAt = current === previous.lowestObservedMinor ? timestamp : previous.lowestLastSeenAt;
+      if (Number.isFinite(previous.previousLowestObservedMinor)) next.previousLowestObservedMinor = previous.previousLowestObservedMinor;
+      next.signal = current === previous.lowestObservedMinor ? 'matches-low' : 'above-lo
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:todo_write:7652c8ba h:077174a0 -->
+### 2026-12-10 05:31:46 UTC tool `todo_write`
+
+`{"todos": [{"content": "Inspect extraction notes, workspace, and neighbouring bobdavies build patterns", "status": "completed"}, {"content": "Document endpoint provenance, response formats, content types, blocks, and market queryability", "status": "completed"}, {"content": "Implement catalogue/reference lookup and document Xbox review/detail lookup guidance", "status": "completed"}, {"content": "`
+
+```
+Todos have been modified successfully. Ensure that you continue to use the todo list to track your progress. Please proceed with the current tasks if applicable
+Current todo list:
+1. [x] Inspect extraction notes, workspace, and neighbouring bobdavies build patterns [completed]
+2. [x] Document endpoint provenance, response formats, content types, blocks, and market queryability [completed]
+3. [x] Implement catalogue/reference lookup and document Xbox review/detail lookup guidance [completed]
+4. [x] Design and implement distributed agent machine-layer instructions in HTML/JS [completed]
+5. [x] Implement deal-focused dashboard controls, ownership/reject actions, and lowest-price signals [completed]
+6. [x] Finish and validate incremental cache/data pipeline across storefront adapters [completed]
+7. [x] Validate static dashboard build and generated output without a dev server [completed]
+8. [x] Write README and check GitHub Actions/package consistency [completed]
+9. [x] Create the public GitHub repository named deals using the GitHub CLI [completed]
+
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:2b447728 h:27d26488 -->
+### 2026-12-10 05:31:56 UTC tool `exec`
+
+`{"command": "npm run check && node - <<'NODE'\nconst fs=require('fs');\nconst index=fs.readFileSync('dist/index.html','utf8');\nconst library=fs.readFileSync('dist/library/index.html','utf8');\nconst instructions=fs.readFileSync('dist/agent-instructions.md','utf8');\nconsole.log({\n  bootstrap:index.includes('Deals agent bootstrap'),\n  dashboardScope:index.includes('data-agent-scope=\"dashboard-c`
+
+```
+Output from command in shell 3df33f:
+
+> bobdavies-deals@0.1.0 check
+> npm test && npm run build
+
+
+> bobdavies-deals@0.1.0 test
+> node --test test/*.test.js
+
+✔ merge preserves firstSeen for unchanged items and retires only after full absences (31.473727ms)
+✔ merge tracks lowest observed price without making routine observation a content change (15.942356ms)
+✔ partial coverage does not retire absent items (13.62008ms)
+✔ Google Play collection parser extracts sale card fields (9.483254ms)
+✔ Steam parser extracts sale rows from results_html (3.6906ms)
+✔ library input accepts canonical JSON arrays, CSV and newline text (1.765327ms)
+✔ title keys remove compatibility trademark characters consistently (1.0008ms)
+✔ Ephellon catalog normalization keeps compact ID/title lookup data only (0.978402ms)
+✔ planner respects freshness TTL (3.968216ms)
+✔ planner schedules stale sources and manual source selection (0.813171ms)
+✔ planner resumes incomplete cursor sweeps before TTL expiry (0.666521ms)
+✔ planner honours failure backoff unless full refresh is requested (0.965487ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 249.002959
+
+> bobdavies-deals@0.1.0 build
+> node scripts/build.js
+
+Built dist: 23 files, 20.49 MiB, 5 market shard(s).
+{
+  bootstrap: true,
+  dashboardScope: true,
+  libraryScopes: 2,
+  visibleAgentNav: false,
+  ownReject: true,
+  lookupCatalog: true,
+  customDomainSchema: true
+}
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:294795d9-4136-4757-99f5-63335bedb32a:exec:793e6485 h:e9e99cac -->
+### 2026-12-10 05:32:02 UTC tool `exec`
+
+`{"command": "git status --short | sed -n '1,120p'; echo '---'; git diff --stat | tail -35", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 30000}`
+
+```
+Output from command in shell 347078:
+ M .github/workflows/deploy.yml
+ M .gitignore
+ M config/sources.json
+ M docs/architecture/dashboard-library-workflow.md
+ M docs/architecture/data-cache.md
+ M docs/provenance/storefront-endpoints.md
+ M docs/sessions/transcripts/01-wonderful-ditto.md
+ M docs/sessions/user-input/INDEX.md
+ M scripts/build/layout.js
+ M scripts/build/render-data.js
+ M scripts/build/render-index.js
+ M scripts/build/render-library-page.js
+ M scripts/build/render-misc.js
+ M scripts/build/validate.js
+ M scripts/pipeline.js
+ M scripts/sources/steam.js
+ M src/assets/app.js
+ M src/assets/library.js
+ M src/assets/state.js
+ M src/assets/style.css
+ M src/assets/view.js
+ M test/merge.test.js
+ M test/planner.test.js
+?? README.md
+?? scripts/cache/
+?? src/assets/agent-api.js
+---
+ .github/workflows/deploy.yml                    |   39 +-
+ .gitignore                                      |    6 +-
+ config/sources.json                             |    4 +-
+ docs/architecture/dashboard-library-workflow.md |   83 +-
+ docs/architecture/data-cache.md                 |   13 +
+ docs/provenance/storefront-endpoints.md         |   17 +-
+ docs/sessions/transcripts/01-wonderful-ditto.md | 6514 ++++++++++++++++++++++-
+ docs/sessions/user-input/INDEX.md               |    2 +-
+ scripts/build/layout.js                         |   18 +-
+ scripts/build/render-data.js                    |    1 +
+ scripts/build/render-index.js                   |   49 +-
+ scripts/build/render-library-page.js            |   24 +
+ scripts/build/render-misc.js                    |  120 +-
+ scripts/build/validate.js                       |   16 +-
+ scripts/pipeline.js                             |    5 +-
+ scripts/sources/steam.js                        |  103 +-
+ src/assets/app.js                               |    5 +
+ src/assets/library.js                           |   50 +-
+ src/assets/state.js                             |    7 +-
+ src/assets/style.css                            |  385 +-
+ src/assets/v
+```
+
+---
+
+<!-- r:0 m:hook:stop:294795d9-4136-4757-99f5-63335bedb32a h:99f3d77d -->
+### 2026-12-10 05:32:38 UTC assistant
+
+Implemented and validated the next pass. No commits made; no dev server run.
+
+## What changed
+
+- Added the distributed machine layer:
+  - page-head `llms` discovery metadata and inline `<script type="text/llms.txt">` bootstrap;
+  - generated `llms.txt`, `agent-instructions.md`, and `ownership.schema.json`;
+  - scoped machine instructions beside dashboard/library controls;
+  - formal `window.dealsAgent` browser API in <ref_file file="/home/bobbigmac/projects/bobdavies/game-deals/src/assets/agent-api.js" />.
+- Expanded reader state and library import/export:
+  - `owned`, `subscription`, `wishlist`, `ignored`, `watch`;
+  - exact-ID, same-store-title, cross-title and manual confidence handling;
+  - manual card actions now outrank generated lower-confidence matches.
+- Added acquisition instructions for real user evidence:
+  - Steam `appmanifest_<appid>.acf` / `libraryfolders.vdf`;
+  - Google Takeout limited to **Google Play Store → Purchase History.json**;
+  - Xbox/PlayStation/Nintendo evidence boundaries and ID-resolution guidance;
+  - Xbox detail and review endpoint recipes for as-needed lookups.
+- Expanded dashboard controls:
+  - search, storefront order, discount %, absolute £ saving, price, ending soon, recently changed, title;
+  - min/max price;
+  - store selection;
+  - lowest-seen only;
+  - hide owned/subscription;
+  - show rejected;
+  - active-filter summary, URL state and clear filters.
+- Deal cards now include **Own**, **Reject**, **Watch**, absolute savings, and lowest-observed-price badges.
+- Strengthened the cache/build validation in <ref_file file="/home/bobbigmac/projects/bobdavies/game-deals/scripts/build/validate.js" />.
+- Finished the README at <ref_file file="/home/bobbigmac/projects/bobdavies/game-deals/README.md" />.
+
+## Important GitHub Actions fix
+
+The existing remote run failed because `.gitignore` contained `cache/`, which also ignored `scripts/cache/`. The remote checkout therefore missed `scripts/cache/io.js` and the build crashed.
+
+Fixed in <ref_file file="/home/bobbigmac/projects/bobdavies/game-deals/.gitignore" /> by root-anchoring machine-output ignores:
+
+```gitignore
+/dist/
+/cache/
+/.working/
+```
+
+`git status` now correctly shows `scripts/cache/` as untracked source. Those files must be included when you commit.
+
+I also fixed the workflow bootstrap problem in <ref_file file="/home/bobbigmac/projects/bobdavies/game-deals/.github/workflows/deploy.yml" />:
+
+- normal pushes rebuild against restored cache without endpoint traffic;
+- if there is no usable `cache-data` branch/manifest yet, the first run ingests once;
+- empty cache directories are not published as a fake successful cache branch;
+- cache publishing now uses a temporary git index plus `commit-tree`, avoiding fragile orphan-branch checkout behaviour.
+
+## Validation
+
+`npm run check` passes:
+
+- 12/12 tests passing;
+- static build passes;
+- `dist`: 23 files, 20.49 MiB, 5 market shards;
+- generated output contains:
+  - agent bootstrap and scoped dashboard/library instructions;
+  - `window.dealsAgent` implementation;
+  - Google Takeout purchase-history guidance;
+  - custom-domain schema URLs;
+  - pre-rendered Own/Reject controls;
+  - no visible “Agent instructions” navigation distraction.
+
+## Current data caveats
+
+- Steam: partial but resumable — 2,993 preserved rows from 11,005 reported specials; next cursor is `start=3000`. Rate-limit handling now uses serial pacing, request/duration/item budgets, no immediate retry hammering, and partial sweeps do not retire absent rows.
+- Xbox: Emerald reports 902 total rows but exposes 783 unique visible IDs before pagination ends; this remains an explicit coverage warning.
+- PlayStation: the All Deals category includes many equal-price/subscription-upsell rows; current ingestion keeps the 341 ordinary discounted purchase offers and rejects the rest.
+- Google Play: only 8 curated collection cards are currently exposed; this is complete for that collection endpoint, not store-wide coverage.
+- “Lowest seen” means lowest observed by this cache so far, not guaranteed all-time-low.
+
+Repo/Pages state: `https://github.com/bobbigmac/deals` is public, `main` is default, and Pages is configured for `http://bobdavies.co.uk/deals/`. The current machine-layer work is still uncommitted locally, so the live remote deployment does not yet include it.
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e h:d0d0581d -->
+### 2026-12-10 05:32:40 UTC user
+
+add an AGENTS.md with all the technical details so far. and a README.md that is just simple human-facing. They will not be expected to run this project, it's only about goals and a top level view of what's included in plain english, and a line at the end that says like For ALL technical info, see AGENTS.md. As far as the user cares, this is an information hub its local ide/agent can use to help maintain an uptodate dash of sales and deals they might be interested in, with known inventory tracking support and a nice UI/UX, we are not a game store, do not ship ads, it's a client-side only 'app' intended to be viewed/browsed by a human, but expected to managed and maintained, IN the client, by a local operater agent, and scripts it writes and runs on behalf of the local human. The 'server' (the github action) is only responsible for collecting deals from a few places, but the human can fork the project and have their agent do whatever they want with it. We are licensed under the CANP (Corporations Are Not People license, a sovereign license, we have a peer project here somewhere which includes it, found it here /home/bobbigmac/projects/sovereign-software-definition/conformant/CANP.md).
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:read:ab933b3c h:7043b276 -->
+### 2026-12-10 05:32:48 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/README.md"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/README.md" start_line="1" end_line="100">
+  1|# Deals
+  2|
+  3|A static UK games-deals dashboard built from first-party storefront data. Published through GitHub Pages at `https://bobdavies.co.uk/deals/` once the current source is pushed. The public site is generic for every visitor; ownership, rejection, wishlist/watch state and display preferences stay inside the reader's browser.
+  4|
+  5|The main question is not "what exists in a store?" but:
+  6|
+  7|> What is on sale now that I do not already own and have not rejected — especially when the price is the lowest this dashboard has observed?
+  8|
+  9|## Current source coverage
+ 10|
+ 11|| Source | Current ingestion posture |
+ 12|| --- | --- |
+ 13|| Nintendo GB | Full sale-category snapshot through the first-party Solr endpoint. |
+ 14|| PlayStation GB | Full category-feed snapshot through the persisted GraphQL endpoint; rows that are not true markdowns are rejected during normalisation. |
+ 15|| Xbox GB | Emerald discovery with HTML/Reco fallback, incremental detail/price refresh, and carry-forward of unchanged SKUs. Discovery currently exposes fewer IDs than the advertised total; this is reported as a coverage warning rather than hidden. |
+ 16|| Google Play GB | Small first-party sale collection slice. Coverage is intentionally labelled collection-scoped, not whole-store coverage. |
+ 17|| Steam GB | Games-only specials sweep using stable alphabetic paging. Steam rate-limits rapid paging, so the adapter fetches a small serial slice per run, checkpoints `cache/sweeps/steam-gb.json`, and completes the sweep over multiple scheduled runs. Partial sweeps never retire absent items. |
+ 18|
+ 19|Endpoint evidence, blockers, content types and response formats are documented in `docs/provenance/storefront-endpoints.md` rather than treated as oral tradition.
+ 20|
+ 21|## Architecture
+ 22|
+ 23|- **Static output:** `npm run build` renders meaningful HTML before JavaScri
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:read:4704d5ed h:76ad3270 -->
+### 2026-12-10 05:32:48 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/sovereign-software-definition/conformant/CANP.md"}`
+
+```
+<file-view path="/home/bobbigmac/projects/sovereign-software-definition/conformant/CANP.md" start_line="1" end_line="29">
+  1|# CORPORATIONS ARE NOT PEOPLE PUBLIC LICENSE (CANP)
+  2|
+  3|November 2026
+  4|
+  5|Copyright (C) 2026 Robert Davies
+  6|
+  7|Everyone is permitted to copy and distribute verbatim or modified copies of this license document.
+  8|
+  9|This licence recognises the Sovereign Software Definition (SSD) and is intended to satisfy its criteria.
+ 10|
+ 11|### TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
+ 12|
+ 13|**1.** Do whatever you like with the work, on the condition you are a Natural Person.
+ 14|
+ 15|A Natural Person means an individual human being. It does not include a corporation, company, body corporate or other entity having a legal personality separate from its members, regardless of whether that entity is otherwise recognised as a “person” under applicable law.
+ 16|
+ 17|1a. Permission is granted to Natural Persons to use, copy, modify, publish, distribute and commercially exploit the original work, for any purpose.
+ 18|
+ 19|1b. These permissions may be exercised in the course of employment, contracting, commercial activity, or work performed for or on behalf of a corporation or other legal entity. 
+ 20|
+ 21|1c. Permissions may not be assigned, transferred, sublicensed, relicensed or otherwise licensed to a corporation or legal entity other than a Natural Person.
+ 22|
+ 23|1d. A Natural Person may transfer the permissions granted under this licence to another Natural Person, including those acting on behalf of a legal entity but may not transfer the permissions to any artificial person.
+ 24|
+ 25|**2.** Natural Persons may distribute copies, modifications and derivative works, provided this licence and all applicable copyright notices are included with each distributed copy. This license applies only to the copied/modified/inherited parts of the work, and does not automatically extend CANP to additions/extensions made to the
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:exec:fd8f784c h:cc6c530a -->
+### 2026-12-10 05:32:48 UTC tool `exec`
+
+`{"command": "ls -la /home/bobbigmac/projects/sovereign-software-definition/conformant | sed -n '1,120p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 430e9f:
+total 344
+drwxrwxr-x 2 bobbigmac bobbigmac  4096 Nov 15 04:04 .
+drwxrwxr-x 6 bobbigmac bobbigmac  4096 Nov 15 04:57 ..
+-rw-rw-r-- 1 bobbigmac bobbigmac  1605 Nov 14 14:40 ACSL.md
+-rw-rw-r-- 1 bobbigmac bobbigmac 34523 Nov 15 03:52 AGPL-3.0.md
+-rw-rw-r-- 1 bobbigmac bobbigmac 10280 Nov 15 03:52 APACHE-2.0.md
+-rw-rw-r-- 1 bobbigmac bobbigmac  1460 Nov 15 03:52 BSD-3-CLAUSE.md
+-rw-rw-r-- 1 bobbigmac bobbigmac  3424 Nov 15 03:52 BUSL-1.1.md
+-rw-rw-r-- 1 bobbigmac bobbigmac  2175 Nov 15 05:00 CANP.md
+-rw-rw-r-- 1 bobbigmac bobbigmac  7048 Nov 15 03:52 CC0-1.0.md
+-rw-rw-r-- 1 bobbigmac bobbigmac 17023 Nov 15 03:54 CC-BY-4.0.md
+-rw-rw-r-- 1 bobbigmac bobbigmac 18375 Nov 15 03:54 CC-BY-SA-4.0.md
+-rw-rw-r-- 1 bobbigmac bobbigmac  1586 Nov 15 03:10 CLIMATE-STRIKE.md
+-rw-rw-r-- 1 bobbigmac bobbigmac   932 Nov 15 03:54 COMMONS-CLAUSE.md
+-rw-rw-r-- 1 bobbigmac bobbigmac  1557 Nov 14 14:58 DBAD.md
+-rw-rw-r-- 1 bobbigmac bobbigmac  3802 Nov 15 03:52 ELASTIC-2.0.md
+-rw-rw-r-- 1 bobbigmac bobbigmac 14020 Nov 15 03:52 EPL-2.0.md
+-rw-rw-r-- 1 bobbigmac bobbigmac  4219 Nov 15 03:52 FSL-1.1-MIT.md
+-rw-rw-r-- 1 bobbigmac bobbigmac 35149 Nov 15 03:52 GPL-3.0.md
+-rw-rw-r-- 1 bobbigmac bobbigmac 15147 Nov 15 03:10 HIPPOCRATIC.md
+-rw-rw-r-- 1 bobbigmac bobbigmac   737 Nov 15 03:52 ISC.md
+-rw-rw-r-- 1 bobbigmac bobbigmac  1212 Nov 15 03:10 JSON.md
+-rw-rw-r-- 1 bobbigmac bobbigmac  7652 Nov 15 03:52 LGPL-3.0.md
+-rw-rw-r-- 1 bobbigmac bobbigmac  1078 Nov 15 03:52 MIT.md
+-rw-rw-r-- 1 bobbigmac bobbigmac 16727 Nov 15 03:52 MPL-2.0.md
+-rw-rw-r-- 1 bobbigmac bobbigmac  4563 Nov 15 03:52 POLYFORM-NONCOMMERCIAL.md
+-rw-rw-r-- 1 bobbigmac bobbigmac  4531 Nov 15 03:52 POLYFORM-PERIMETER.md
+-rw-rw-r-- 1 bobbigmac bobbigmac  5748 Nov 15 03:52 POLYFORM-SHIELD.md
+-rw-rw-r-- 1 bobbigmac bobbigmac  4389 Nov 15 03:52 POLYFORM-SMALL-BUSINESS.md
+-rw-rw-r-- 1 bobbigmac bobbigmac 18601 Nov 14 14:40 PPL.md
+-rw-rw-r-- 1 bobbigmac bobbigmac 30609 Nov 15 03:52 SSPL-1.0.md
+-rw-rw-r-
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:read:9a465b9c h:53538d47 -->
+### 2026-12-10 05:33:06 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/status.js"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/status.js" start_line="1" end_line="62">
+  1|import path from 'node:path';
+  2|import { nowIso, readJson, writeJsonAtomic } from './io.js';
+  3|import { listMarketKeys, marketDirectoryName } from './shards.js';
+  4|
+  5|export function rebuildCacheIndexes(cacheRoot) {
+  6|  const markets = {};
+  7|  for (const market of listMarketKeys(cacheRoot)) {
+  8|    const manifest = readJson(path.join(cacheRoot, 'markets', marketDirectoryName(market), 'manifest.json'), null);
+  9|    if (!manifest) continue;
+ 10|    markets[market] = {
+ 11|      path: `markets/${marketDirectoryName(market)}`,
+ 12|      itemCount: manifest.itemCount,
+ 13|      activeCount: manifest.activeCount,
+ 14|      shardCount: manifest.shardCount,
+ 15|      lastCoverage: manifest.coverage || null,
+ 16|      contentHash: manifest.contentHash,
+ 17|      generatedAt: manifest.generatedAt || null
+ 18|    };
+ 19|  }
+ 20|  const manifest = {
+ 21|    schemaVersion: 1,
+ 22|    cacheFormat: 'deals-cache/1',
+ 23|    generatedAt: nowIso(),
+ 24|    markets
+ 25|  };
+ 26|  writeJsonAtomic(path.join(cacheRoot, 'manifest.json'), manifest, { pretty: true });
+ 27|  return manifest;
+ 28|}
+ 29|
+ 30|export function writeSourceStatus(cacheRoot, runState) {
+ 31|  const cacheManifest = rebuildCacheIndexes(cacheRoot);
+ 32|  const sources = {};
+ 33|  for (const [market, state] of Object.entries(runState.sources || {})) {
+ 34|    const cache = cacheManifest.markets[market] || {};
+ 35|    const failures = state.consecutiveFailures || 0;
+ 36|    sources[market] = {
+ 37|      market,
+ 38|      lastAttemptAt: state.lastAttemptAt || null,
+ 39|      lastSuccessAt: state.lastSuccessAt || null,
+ 40|      consecutiveFailures: failures,
+ 41|      degraded: failures > 0 || cache.lastCoverage?.complete === false,
+ 42|      coverage: cache.lastCoverage || null,
+ 43|      activeCount: cache.activeCount || 0,
+ 44|      itemCount: cache.itemCount || 0,
+ 45|      lastErro
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:read:4e3db057 h:62f8a7f1 -->
+### 2026-12-10 05:33:06 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/data-cache.md"}`
+
+```
+Output truncated at line 551; continue reading from line 552.
+
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/data-cache.md" start_line="1" end_line="551">
+  1|# Data and cache architecture
+  2|
+  3|This project is a small data product, not a scrape-and-render script. The design separates source collection, normalized state, publishable artifacts, and reader-owned library state. The immediate catalogue is games, but the schema leaves room for hardware, accessories, retail offers and other deal types without pretending they are all the same thing.
+  4|
+  5|The neighbouring news project establishes the right broad pattern: scheduled GitHub Actions ingest into a cache branch, static Pages output built from that cache, and push-triggered builds that do not re-hit data sources. This document adapts that pattern to deals data, where records expire, coverage can be partial, and endpoint contracts drift.
+  6|
+  7|## Principles
+  8|
+  9|1. **Collection and rendering are separate.** Fetch scripts write normalized cache state. Build scripts read cache and never perform network collection.
+ 10|2. **The cache is incremental state, not a pile of raw responses.** Raw storefront HTML/JSON is large, unstable and mostly useless after normalization. It is not committed.
+ 11|3. **Every update is scoped to a source-market block.** A Nintendo failure must not discard Xbox state. A partial Xbox fallback must not retire 902 previously known products.
+ 12|4. **Partial success is durable.** State is written after each completed block, and the cache is saved even if a later block fails.
+ 13|5. **Coverage is explicit.** Every merge knows whether it saw a full market snapshot, a bounded sample, one page, or a degraded fallback. Absence retirement only happens after reliable full coverage.
+ 14|6. **The public site is generic.** User libraries, hidden items and preferences never enter GitHub, Actions, Pages output or server-side data. They stay in the reader's br
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:read:8611c1c7 h:c4dab8dd -->
+### 2026-12-10 05:33:06 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/planner.js"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/cache/planner.js" start_line="1" end_line="97">
+  1|import fs from 'node:fs';
+  2|import { readJson } from './io.js';
+  3|
+  4|function minutesBetween(later, earlier) {
+  5|  return (new Date(later).getTime() - new Date(earlier).getTime()) / 60000;
+  6|}
+  7|
+  8|function backoffMinutes(consecutiveFailures) {
+  9|  if (consecutiveFailures <= 0) return 0;
+ 10|  return Math.min(720, [15, 60, 240, 720][Math.min(consecutiveFailures - 1, 3)]);
+ 11|}
+ 12|
+ 13|export function loadSourceConfig(file = 'config/sources.json') {
+ 14|  const config = readJson(file, null);
+ 15|  if (!config?.sources) throw new Error(`Missing source registry: ${file}`);
+ 16|  return config.sources;
+ 17|}
+ 18|
+ 19|export function planBlocks({ configFile = 'config/sources.json', runState = {}, now = new Date().toISOString(), source = null, fullRefresh = false } = {}) {
+ 20|  const sources = loadSourceConfig(configFile)
+ 21|    .filter((entry) => entry.enabled)
+ 22|    .filter((entry) => !source || entry.id === source)
+ 23|    .sort((a, b) => (b.priority || 0) - (a.priority || 0));
+ 24|
+ 25|  const blocks = [];
+ 26|  const skipped = [];
+ 27|
+ 28|  for (const entry of sources) {
+ 29|    const state = runState.sources?.[entry.id] || {};
+ 30|    const failures = state.consecutiveFailures || 0;
+ 31|    const backoffUntil = state.backoffUntil || (failures ? new Date(new Date(state.lastAttemptAt || now).getTime() + backoffMinutes(failures) * 60000).toISOString() : null);
+ 32|    let reason = null;
+ 33|
+ 34|    if (fullRefresh) reason = 'manual-full-refresh';
+ 35|    else if (!state.lastSuccessAt) reason = 'no-successful-run';
+ 36|    else if (state.cursor && Number.isFinite(state.cursor.nextStart) && state.cursor.nextStart > 0) reason = 'resume-partial-sweep';
+ 37|    else if (minutesBetween(now, state.lastSuccessAt) >= (entry.ttlMinutes || 360)) reason = 'ttl-expired';
+ 38|
+ 39|    if (!reason) {
+ 40|      skipped.push({ id: entry.id, 
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:read:26ad3b99 h:312676d3 -->
+### 2026-12-10 05:33:06 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md" start_line="1" end_line="384">
+  1|# Dashboard, library import, and workflow architecture
+  2|
+  3|This document is the implementation contract for the first version. It combines the static-site behaviour borrowed from the blog/news projects with the data/cache design in `data-cache.md`.
+  4|
+  5|## Project shape
+  6|
+  7|The repository follows the blog pattern: thin orchestrators with real behaviour in focused modules.
+  8|
+  9|```text
+ 10|scripts/
+ 11|  build.js                     thin build orchestrator
+ 12|  pipeline.js                  thin ingest orchestrator
+ 13|  build/
+ 14|    config.js
+ 15|    files.js
+ 16|    layout.js
+ 17|    render-index.js
+ 18|    render-library-page.js
+ 19|    render-data.js
+ 20|    render-misc.js
+ 21|    validate.js
+ 22|  cache/
+ 23|    io.js                      atomic JSON read/write
+ 24|    shards.js                  stable shard routing/loading
+ 25|    merge.js                   lifecycle-aware item merge
+ 26|    planner.js                 block scheduling/backoff
+ 27|    status.js                  public source status derivation
+ 28|    validate.js
+ 29|  catalog/
+ 30|    ephellon.js                compact reference-catalogue import/sharding
+ 31|  sources/
+ 32|    registry.js                checked-in source-market definitions
+ 33|    http.js                    bounded fetch helpers, timeouts, retries
+ 34|    nintendo.js
+ 35|    playstation.js
+ 36|    xbox.js
+ 37|    google-play.js
+ 38|    steam.js                   optional/bounded
+ 39|  library/
+ 40|    schema.js                  shared ownership schema helpers
+ 41|src/
+ 42|  assets/
+ 43|    app.js                     browser boot/orchestration
+ 44|    agent-api.js               formal user-controlled-agent browser API
+ 45|    library.js                 import/export/matching/compatibility API
+ 46|    view.js                    rendering and filtering
+ 47|    state.j
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:exec:7c9fab74 h:2e97f853 -->
+### 2026-12-10 05:33:12 UTC tool `exec`
+
+`{"command": "ls -la AGENTS.md LICENSE* 2>&1 || true", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 2d8782:
+ls: cannot access 'AGENTS.md': No such file or directory
+ls: cannot access 'LICENSE*': No such file or directory
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:read:40d7b966 h:c807e23c -->
+### 2026-12-10 05:33:42 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/nintendo.js"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/nintendo.js" start_line="1" end_line="120">
+  1|import { fetchJson } from './http.js';
+  2|import { isDiscountedOffer, makeItem, makeOffer, makePrice } from './normalize.js';
+  3|
+  4|const ENDPOINT = 'https://searching.nintendo-europe.com/en/select';
+  5|const PAGE_SIZE = 500;
+  6|
+  7|function platformNames(doc) {
+  8|  const names = new Set();
+  9|  for (const value of doc.system_names_txt || []) names.add(value);
+ 10|  for (const code of doc.playable_on_txt || []) {
+ 11|    if (code === 'HAC') names.add('Nintendo Switch');
+ 12|    if (code === 'BEE') names.add('Nintendo Switch 2');
+ 13|  }
+ 14|  return [...names];
+ 15|}
+ 16|
+ 17|function normalizeDoc(doc, rank) {
+ 18|  if (!doc?.title || doc.price_has_discount_b !== true) return null;
+ 19|  const offer = makeOffer({
+ 20|    platforms: platformNames(doc),
+ 21|    price: makePrice({
+ 22|      currency: 'GBP',
+ 23|      current: doc.price_discounted_f ?? doc.price_lowest_f,
+ 24|      original: doc.price_regular_f,
+ 25|      discountPercent: doc.price_discount_percentage_f,
+ 26|      rawCurrent: doc.price_discounted_f,
+ 27|      rawOriginal: doc.price_regular_f
+ 28|    })
+ 29|  });
+ 30|  if (!isDiscountedOffer(offer)) return null;
+ 31|  const nsuid = doc.nsuid_txt?.[0] || doc.related_nsuids_txt?.[0] || doc.fs_id;
+ 32|  if (!nsuid) return null;
+ 33|  const url = doc.url ? new URL(doc.url, 'https://www.nintendo.com').toString() : null;
+ 34|  return makeItem({
+ 35|    source: 'nintendo',
+ 36|    region: 'GB',
+ 37|    sourceId: nsuid,
+ 38|    title: doc.title,
+ 39|    publisher: doc.publisher || null,
+ 40|    url,
+ 41|    image: doc.image_url_h16x9_s || doc.image_url_sq_s || null,
+ 42|    platforms: platformNames(doc),
+ 43|    genres: doc.pretty_game_categories_txt?.length ? doc.pretty_game_categories_txt : (doc.game_category || []),
+ 44|    contentKind: doc.type === 'GAME' ? 'game' : String(doc.type || 'unknown').toLowerCase(),
+ 45|    sourc
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:read:76a8c406 h:dda93e58 -->
+### 2026-12-10 05:33:42 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/google-play.js"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/sources/google-play.js" start_line="1" end_line="91">
+  1|import { decodeEntities, parseDiscountPercent, stripTags } from '../cache/io.js';
+  2|import { fetchText } from './http.js';
+  3|import { isDiscountedOffer, makeItem, makeOffer, makePrice } from './normalize.js';
+  4|
+  5|const COLLECTION_URL = 'https://play.google.com/store/apps/collection/promotion_3002a18_gamesonsale?hl=en_GB&gl=GB';
+  6|
+  7|function firstMatch(text, regex) {
+  8|  const match = text.match(regex);
+  9|  return match ? decodeEntities(match[1]).trim() : null;
+ 10|}
+ 11|
+ 12|function parseCard(html, rank) {
+ 13|  const href = firstMatch(html, /<a[^>]+href="(\/store\/apps\/details\?id=[^"]+)"/);
+ 14|  const packageId = href ? new URL(href, 'https://play.google.com').searchParams.get('id') : null;
+ 15|  const title = firstMatch(html, /<span class="sT93pb DdYX5 OnEJge\s*">([^<]+)<\/span>/);
+ 16|  if (!packageId || !title) return null;
+ 17|
+ 18|  const category = firstMatch(html, /<span class="sT93pb w2kbF\s*">([^<]+)<\/span>/);
+ 19|  const discountText = firstMatch(html, /<span class="W0agu">([^<]+)<\/span>/);
+ 20|  const originalText = firstMatch(html, /<span class="sT93pb JUF8md ePXqnb"[^>]*>([^<]+)<\/span>/);
+ 21|  const currentText = firstMatch(html, /<span class="sT93pb w2kbF Q64Ric">([^<]+)<\/span>/);
+ 22|  const image = firstMatch(html, /<img[^>]+src="([^"]+)"[^>]+class="[^"]*T75of stzEZd/)
+ 23|    || firstMatch(html, /<img[^>]+class="[^"]*T75of stzEZd[^"]*"[^>]+src="([^"]+)"/);
+ 24|  const ratingLabel = firstMatch(html, /aria-label="(Rated [^"]+ stars out of five stars)"/);
+ 25|
+ 26|  const offer = makeOffer({
+ 27|    platforms: ['Android'],
+ 28|    price: makePrice({
+ 29|      currency: 'GBP',
+ 30|      current: currentText,
+ 31|      original: originalText,
+ 32|      discountPercent: parseDiscountPercent(discountText),
+ 33|      rawCurrent: currentText,
+ 34|      rawOriginal: originalText
+ 35|    }),
+ 36|    condit
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:read:e92ce3c8 h:52a03c36 -->
+### 2026-12-10 05:33:42 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/config/catalogs.json"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/config/catalogs.json" start_line="1" end_line="37">
+  1|{
+  2|  "schemaVersion": 1,
+  3|  "catalogs": [
+  4|    {
+  5|      "id": "xbox",
+  6|      "enabled": true,
+  7|      "upstream": "ephellon-game-store-catalog",
+  8|      "upstreamPath": "xbox",
+  9|      "ttlHours": 720,
+ 10|      "notes": "Modern Xbox/PC store ID-title-platform lookup. Pricing in the upstream snapshot is stale and intentionally ignored."
+ 11|    },
+ 12|    {
+ 13|      "id": "playstation",
+ 14|      "enabled": true,
+ 15|      "upstream": "ephellon-game-store-catalog",
+ 16|      "upstreamPath": "psn",
+ 17|      "ttlHours": 720,
+ 18|      "notes": "PlayStation Network ID-title-platform lookup. Pricing in the upstream snapshot is stale and intentionally ignored."
+ 19|    },
+ 20|    {
+ 21|      "id": "nintendo",
+ 22|      "enabled": true,
+ 23|      "upstream": "ephellon-game-store-catalog",
+ 24|      "upstreamPath": "nintendo",
+ 25|      "ttlHours": 720,
+ 26|      "notes": "Nintendo ID-title-platform lookup. Pricing in the upstream snapshot is stale and intentionally ignored."
+ 27|    },
+ 28|    {
+ 29|      "id": "steam",
+ 30|      "enabled": false,
+ 31|      "upstream": "ephellon-game-store-catalog",
+ 32|      "upstreamPath": "steam",
+ 33|      "ttlHours": 720,
+ 34|      "notes": "The complete Steam snapshot is deliberately not mirrored because it is very large and local Steam evidence normally carries exact app IDs. Query Steam as needed instead."
+ 35|    }
+ 36|  ]
+ 37|}
+</file-view>
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:read:56e327dc h:a2a25d95 -->
+### 2026-12-10 05:33:43 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/scripts/catalog/ephellon.js", "offset": 1, "limit": 220}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/scripts/catalog/ephellon.js" start_line="1" end_line="167">
+  1|import path from 'node:path';
+  2|import { ensureDir, readJson, sha256, titleKey, writeJsonAtomic } from '../cache/io.js';
+  3|import { shardFileName, shardIndexForKey } from '../cache/shards.js';
+  4|
+  5|const UPSTREAM_BASE = 'https://raw.githubusercontent.com/Ephellon/game-store-catalog/main';
+  6|export const CATALOG_SHARD_COUNT = 16;
+  7|
+  8|function upstreamUrl(storePath, file) {
+  9|  return `${UPSTREAM_BASE}/${storePath}/${encodeURIComponent(file)}`;
+ 10|}
+ 11|
+ 12|function entryFromPair(row) {
+ 13|  if (Array.isArray(row)) return row[1] && typeof row[1] === 'object' ? row[1] : null;
+ 14|  return row && typeof row === 'object' ? row : null;
+ 15|}
+ 16|
+ 17|export function normalizeEphellonEntries(payload, source) {
+ 18|  if (!Array.isArray(payload)) throw new Error(`Ephellon ${source} catalog payload is not an array`);
+ 19|  const entries = new Map();
+ 20|  for (const row of payload) {
+ 21|    const raw = entryFromPair(row);
+ 22|    const id = raw?.uuid === undefined || raw?.uuid === null ? '' : String(raw.uuid).trim();
+ 23|    const title = String(raw?.name || '').trim();
+ 24|    if (!id || !title) continue;
+ 25|    entries.set(id, {
+ 26|      id,
+ 27|      title,
+ 28|      titleKey: titleKey(title),
+ 29|      type: raw.type || 'game',
+ 30|      url: raw.href || null,
+ 31|      platforms: Array.isArray(raw.platforms) ? [...new Set(raw.platforms.filter(Boolean).map(String))] : [],
+ 32|      rating: raw.rating || null
+ 33|    });
+ 34|  }
+ 35|  return [...entries.values()].sort((a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
+ 36|}
+ 37|
+ 38|export function catalogDir(cacheRoot, source) {
+ 39|  return path.join(cacheRoot, 'catalogs', source);
+ 40|}
+ 41|
+ 42|export function readCatalog(cacheRoot, source) {
+ 43|  const dir = catalogDir(cacheRoot, source);
+ 44|  const manifest = readJson(path.join(dir, 'manifest.json'
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:exec:f834da0a h:6826a0f8 -->
+### 2026-12-10 05:33:59 UTC tool `exec`
+
+`{"command": "ls TODO.md DONE.md 2>&1 || true", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 1c5124:
+ls: cannot access 'TODO.md': No such file or directory
+ls: cannot access 'DONE.md': No such file or directory
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:write:79836429 h:bc594de3 -->
+### 2026-12-10 05:36:33 UTC tool `write`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/AGENTS.md", "content": "# AGENTS.md \u2014 Deals technical operating manual\n\nThis is the canonical technical handoff for the `deals` project. It is written for coding agents and maintainers. The human-facing summary belongs in `README.md`; deeper evidence and design rationale live under `docs/`.\n\nProject repository: `https://github.c`
+
+```
+Successfully wrote 29956 bytes (636 lines) to /home/bobbigmac/projects/bobdavies/game-deals/AGENTS.md
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:write:7bf58d22 h:8c8ab480 -->
+### 2026-12-10 05:36:53 UTC tool `write`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/README.md", "content": "# Deals\n\nDeals is a personal, client-side deals hub for finding out what is on sale right now \u2014 especially things you do not already own, have not rejected, and may be seeing at their lowest observed price.\n\nIt is an information hub, not a game store. Nothing is sold here, there are no ads, and there is n`
+
+```
+Successfully wrote 2244 bytes (38 lines) to /home/bobbigmac/projects/bobdavies/game-deals/README.md
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:write:e78313d8 h:3a23d230 -->
+### 2026-12-10 05:37:01 UTC tool `write`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/LICENSE.md", "content": "# CORPORATIONS ARE NOT PEOPLE PUBLIC LICENSE (CANP)\n\nNovember 2026\n\nCopyright (C) 2026 Robert Davies\n\nEveryone is permitted to copy and distribute verbatim or modified copies of this license document.\n\nThis licence recognises the Sovereign Software Definition (SSD) and is intended to satisfy its criteria.`
+
+```
+Successfully wrote 2176 bytes (29 lines) to /home/bobbigmac/projects/bobdavies/game-deals/LICENSE.md
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:exec:8104ff7b h:b4f47bfd -->
+### 2026-12-10 05:37:20 UTC tool `exec`
+
+`{"command": "grep -RIn \"honest\" AGENTS.md README.md LICENSE.md || true; tail -5 README.md; wc -l AGENTS.md README.md LICENSE.md", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 0e5717:
+## License
+
+This project is licensed under the Corporations Are Not People Public License (CANP). See `LICENSE.md`.
+
+For ALL technical info, see AGENTS.md.
+  636 AGENTS.md
+   38 README.md
+   29 LICENSE.md
+  703 total
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:edit:635a005f h:14027d28 -->
+### 2026-12-10 05:37:33 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md", "old_string": "- README explains operation, schema, agent usage and limitations without treating the project as a prototype.\n", "new_string": "- README explains the human-facing goals and scope in plain English, while AGENTS.md carries the technical operating manual, schema, agent usage `
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 384.
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:edit:0fab6e8c h:d49d8223 -->
+### 2026-12-10 05:37:41 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/package.json", "old_string": "  \"private\": true,\n  \"description\": \"A static, cache-backed dashboard of current game deals with client-owned library matching.\",\n", "new_string": "  \"private\": true,\n  \"license\": \"CANP\",\n  \"description\": \"A static, cache-backed dashboard of current game deals with client-owned library mat`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/package.json' - made 1 replacement(s). 2 line(s) removed, 3 line(s) added at line 4.
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:read:923b9bc3 h:4ded074a -->
+### 2026-12-10 05:37:45 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/package-lock.json"}`
+
+```
+<file-view path="/home/bobbigmac/projects/bobdavies/game-deals/package-lock.json" start_line="1" end_line="16">
+  1|{
+  2|  "name": "bobdavies-deals",
+  3|  "version": "0.1.0",
+  4|  "lockfileVersion": 3,
+  5|  "requires": true,
+  6|  "packages": {
+  7|    "": {
+  8|      "name": "bobdavies-deals",
+  9|      "version": "0.1.0",
+ 10|      "devDependencies": {},
+ 11|      "engines": {
+ 12|        "node": ">=22.12.0"
+ 13|      }
+ 14|    }
+ 15|  }
+ 16|}
+</file-view>
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:edit:b90ef6a7 h:df30d18d -->
+### 2026-12-10 05:37:53 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/package-lock.json", "old_string": "      \"name\": \"bobdavies-deals\",\n      \"version\": \"0.1.0\",\n      \"devDependencies\": {},\n", "new_string": "      \"name\": \"bobdavies-deals\",\n      \"version\": \"0.1.0\",\n      \"license\": \"CANP\",\n      \"devDependencies\": {},\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/package-lock.json' - made 1 replacement(s). 3 line(s) removed, 4 line(s) added at line 8.
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:exec:c973167b h:ca9bf1a0 -->
+### 2026-12-10 05:38:01 UTC tool `exec`
+
+`{"command": "npm run check", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 120000}`
+
+```
+Output from command in shell ba5b30:
+
+> bobdavies-deals@0.1.0 check
+> npm test && npm run build
+
+
+> bobdavies-deals@0.1.0 test
+> node --test test/*.test.js
+
+✔ merge preserves firstSeen for unchanged items and retires only after full absences (46.322944ms)
+✔ merge tracks lowest observed price without making routine observation a content change (24.017497ms)
+✔ partial coverage does not retire absent items (21.188622ms)
+✔ Google Play collection parser extracts sale card fields (11.407936ms)
+✔ Steam parser extracts sale rows from results_html (6.542711ms)
+✔ library input accepts canonical JSON arrays, CSV and newline text (2.371074ms)
+✔ title keys remove compatibility trademark characters consistently (0.997265ms)
+✔ Ephellon catalog normalization keeps compact ID/title lookup data only (1.321809ms)
+✔ planner respects freshness TTL (4.551512ms)
+✔ planner schedules stale sources and manual source selection (1.054852ms)
+✔ planner resumes incomplete cursor sweeps before TTL expiry (1.09924ms)
+✔ planner honours failure backoff unless full refresh is requested (1.61442ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 275.207165
+
+> bobdavies-deals@0.1.0 build
+> node scripts/build.js
+
+Built dist: 23 files, 20.49 MiB, 5 market shard(s).
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e:exec:8111dd56 h:67c62ef0 -->
+### 2026-12-10 05:38:05 UTC tool `exec`
+
+`{"command": "git status --short | sed -n '1,140p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 30000}`
+
+```
+Output from command in shell fb369d:
+ M .github/workflows/deploy.yml
+ M .gitignore
+ M config/sources.json
+ M docs/architecture/dashboard-library-workflow.md
+ M docs/architecture/data-cache.md
+ M docs/provenance/storefront-endpoints.md
+ M docs/sessions/transcripts/01-wonderful-ditto.md
+ M docs/sessions/user-input/01-wonderful-ditto.md
+ M docs/sessions/user-input/INDEX.md
+ M package-lock.json
+ M package.json
+ M scripts/build/layout.js
+ M scripts/build/render-data.js
+ M scripts/build/render-index.js
+ M scripts/build/render-library-page.js
+ M scripts/build/render-misc.js
+ M scripts/build/validate.js
+ M scripts/pipeline.js
+ M scripts/sources/steam.js
+ M src/assets/app.js
+ M src/assets/library.js
+ M src/assets/state.js
+ M src/assets/style.css
+ M src/assets/view.js
+ M test/merge.test.js
+ M test/planner.test.js
+?? AGENTS.md
+?? LICENSE.md
+?? README.md
+?? scripts/cache/
+?? src/assets/agent-api.js
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:stop:a1530e09-65e2-41c5-b5a5-3cf3b91a8e8e h:8f1cbc29 -->
+### 2026-12-10 05:38:13 UTC assistant
+
+Done.
+
+- Added the full technical operating manual at <ref_file file="/home/bobbigmac/projects/bobdavies/game-deals/AGENTS.md" />. It covers architecture, source endpoints, cache/planner semantics, Steam/Xbox/PlayStation/Nintendo/Google Play caveats, machine-layer APIs, library schema, CDP usage, workflow/cache-branch behaviour, validation commands, invariants, and current point-in-time data state.
+- Rewrote <ref_file file="/home/bobbigmac/projects/bobdavies/game-deals/README.md" /> as a short plain-English human-facing overview. It explains the goal, what is included, what the project is not, how the local-agent/client-side model works, forkability, and licensing. It ends with: `For ALL technical info, see AGENTS.md.`
+- Added the CANP text as <ref_file file="/home/bobbigmac/projects/bobdavies/game-deals/LICENSE.md" />.
+- Marked the package as `"license": "CANP"` in `package.json` and `package-lock.json`.
+- Updated the architecture doc so it now points to the README/AGENTS split rather than expecting README to carry the technical contract.
+
+Validation still passes: `npm run check` — 12/12 tests, build succeeds with 23 files / 20.49 MiB / 5 market shards.
+
+No commit made.
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33 h:2b89fece -->
+### 2026-12-10 05:38:15 UTC user
+
+we can also plan to add some plugins later to also support sites like https://psprices.com/, the various store wishlists and dekudeals, and can even include some information that helps inform the agent how/where to search for additional deals (like amazon) acting AS the user, but running specific searches the user can register for things that aren't very specific. We will support fetching humblebundle and fanatical.com items for bundles too (maybe r/gamebundles will make a useful proxy for these with some light filtering), tho I think we can run both of those from our backend (I just don't want to build a plugin for everything, if we can tell the user's local agent where to find stuff and how to put it into the dataset, we can also encourage it to wire up a daily cron job or similar). This repo is public but the benefit is encouraging users to build their own systems for these things, we are basically just providing a client that is smart enough to help them do it, without putting every individual user's demands onto a single shared server, when we don't want their data, or anything, if they want to scan for deals on porn or guns I don't care because I don't, and I don't want to know if they do, I just want a nice ui for myself to track new deals that might be of interest to me, without being expsed to unrelated ads I don't care about either. To make the wishlist more useful, we'll also help support having the agent snag lowest-ever prices from say steamdb, isthereanydeal, and other places, by telling it where to find them on the web, not handling it on our server, we do NOT want user data, so it's not our job to remember all prices of every game, ever... we only care about when things are on sale, and keep only the bare minimum of information about seen-games, properly compressed by design, not a complex history of every time we ever smelled it. The client can support much more complex data, and SHOULD be using indexdb either directly or via a real good data manager (iirc, projects/gud-tools has a good example of complex long-term persistence and import/export for save, instead of depending on a server).
+
+I might even consider argos, currys, and other retail stores, target, cex/cashgenerator/cashconverter (and notes about say target/walmart in other markets), but probably best handled by just having YOU browse those sites via cdb to identify their patterns, and logging them as things a local agent might LIKE to add to ITs support tools or its local fork, rather than something we want to disgest.
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33:exec:eb75c4f0 h:7fd59d2c -->
+### 2026-12-10 05:38:31 UTC tool `exec`
+
+`{"command": "ls -la /home/bobbigmac/projects/gud-tools 2>&1 | sed -n '1,120p'", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 7a68a1:
+total 728
+drwxrwxr-x  22 bobbigmac bobbigmac   4096 Nov 28 08:30 .
+drwxrwxr-x  63 bobbigmac bobbigmac   4096 Dec  8 11:54 ..
+-rw-rw-r--   1 bobbigmac bobbigmac  14660 Dec  9 08:03 AGENTS.md
+drwxrwxr-x   5 bobbigmac bobbigmac   4096 Nov 17 13:57 app
+-rw-rw-r--   1 bobbigmac bobbigmac   1814 Nov 16 10:36 app.config.ts
+drwxrwxr-x   2 bobbigmac bobbigmac   4096 Nov 16 13:28 assets
+-rw-rw-r--   1 bobbigmac bobbigmac    655 Nov 15 08:12 babel.config.cjs
+drwxrwxr-x   3 bobbigmac bobbigmac   4096 Nov 16 10:20 configs
+drwxrwxr-x   3 bobbigmac bobbigmac   4096 Nov 13 02:32 .devin
+drwxrwxr-x   6 bobbigmac bobbigmac   4096 Nov 18 11:37 dist
+drwxrwxr-x  10 bobbigmac bobbigmac   4096 Nov 18 04:10 docs
+drwxrwxr-x   4 bobbigmac bobbigmac   4096 Nov 18 08:13 e2e
+-rw-rw-r--   1 bobbigmac bobbigmac    486 Nov 12 02:17 eas.json
+-rw-rw-r--   1 bobbigmac bobbigmac   4413 Nov 15 10:42 .env
+-rw-rw-r--   1 bobbigmac bobbigmac   1295 Nov 16 13:46 .env.development
+-rw-rw-r--   1 bobbigmac bobbigmac   1250 Nov 14 05:28 eslint.config.js
+drwxrwxr-x   5 bobbigmac bobbigmac   4096 Nov 13 06:47 .expo
+-rw-rw-r--   1 bobbigmac bobbigmac    110 Nov 16 13:36 expo-env.d.ts
+drwxrwxr-x   9 bobbigmac bobbigmac   4096 Dec  9 08:04 .git
+-rw-rw-r--   1 bobbigmac bobbigmac    575 Dec  9 08:02 .gitignore
+drwxrwxr-x   4 bobbigmac bobbigmac   4096 Nov 14 07:54 landing
+-rw-rw-r--   1 bobbigmac bobbigmac   2175 Nov 15 05:00 LICENSE.md
+-rw-rw-r--   1 bobbigmac bobbigmac    421 Nov 12 05:54 metro.config.cjs
+-rw-rw-r--   1 bobbigmac bobbigmac    245 Nov 14 05:13 nativewind-env.d.ts
+drwxrwxr-x 308 bobbigmac bobbigmac  12288 Nov 17 06:14 node_modules
+-rw-rw-r--   1 bobbigmac bobbigmac   5906 Nov 18 04:46 package.json
+-rw-rw-r--   1 bobbigmac bobbigmac 530343 Nov 17 06:14 pnpm-lock.yaml
+-rw-rw-r--   1 bobbigmac bobbigmac     31 Jun 19 01:47 pnpm-workspace.yaml
+drwxrwxr-x   8 bobbigmac bobbigmac   4096 Nov 14 09:08 podcast-skipper
+-rw-rw-r--   1 bobbigmac bobbigmac    374 Nov 13 11:52 
+```
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33:code_search:0e3e3847 h:892897f3 -->
+### 2026-12-10 05:38:40 UTC tool `code_search`
+
+`{"search_term": "Find the best example of complex long-term local persistence plus import/export/backup save data in this repo, especially IndexedDB or SQLite persistence and serialization/import/export code. Return relevant file paths and line ranges with a concise explanation.", "search_folder_absolute_uri": "/home/bobbigmac/projects/gud-tools"}`
+
+```
+A search subagent explored the codebase, running these commands:
+- Grepped IndexedDB in .
+- Grepped SQLite in .
+- Grepped persistence in .
+- Grepped import.*export in .
+- Grepped export.*import in .
+- Grepped backup in .
+- Grepped persist in .
+- Grepped local.*storage in .
+- Read src/lib/podcasts/storage.ts
+- Read src/platform/db.ts
+- Grepped import.*storage|storage.*import in src
+- Grepped export.*db|db.*export in src/platform
+- Grepped IndexedDB|Indexed.*DB in src
+- Grepped export.*import.*data|import.*export.*data in app
+- Read src/platform/db.native.ts
+- Grepped persist|persistent in src/lib/podcasts
+- Grepped worker.*db|db.*worker in src
+- Grepped backup|export.*data in app
+- Read public/gud-db-worker.mjs
+- Grepped persist|import.*data in src/platform
+- Grepped db.*persist in src/lib
+- Read src/platform/kv.ts
+- Grepped reset.*persist|persist.*reset in src
+- Grepped OPML.*import|import.*OPML in app
+
+It believes the snippets below are relevant to your search. Be careful evaluating their relevance — the subagent can make mistakes — and follow up with your normal grep/glob/read tools to fill in anything it missed:
+
+<file path="src/platform/db.ts" total_lines=306>
+  1|// Shared database transport + WEB/node implementation.
+  2|//
+  3|// The transport contract IS drizzle-orm/sqlite-proxy's callback — one
+  4|// async function `(sql, params, method) => {rows}` plus a raw `exec`
+  5|// passthrough for multi-statement SQL. Rows are positional arrays per
+  6|// drizzle's contract (Object.values on object-mode engines;
+  7|// rowMode:"array" on the worker). Implementations:
+  8|//
+  9|//   web    — @sqlite.org/sqlite-wasm Worker API (official sqlite.org
+ 10|//            build). public/gud-db-worker.mjs boots sqlite3.mjs
+ 11|//            (dist/index.mjs), installs the opfs-sahpool VFS, then arms
+ 12|//            the worker1 message API. No COOP/COEP/SharedArrayBuffer
+ 13|//            requirements — works on Chrome/FF/Safari 16.4+. Worker +
+ 14|//            wasm + opfs
+```
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33:grep:ae41e71e h:2a4f8746 -->
+### 2026-12-10 05:38:46 UTC tool `grep`
+
+`{"pattern": "exportData|importData|backup|serialize|deserialize|download.*db|export.*database|import.*database|OPML|opml", "path": "/home/bobbigmac/projects/gud-tools/src", "glob_pattern": "**/*.{ts,tsx,js,mjs}", "output_mode": "content", "case_insensitive": true, "context_lines": 3, "max_results": 120}`
+
+```
+Found 120 match(es) (limited by max_results) for pattern 'exportData|importData|backup|serialize|deserialize|download.*db|export.*database|import.*database|OPML|opml' in /home/bobbigmac/projects/gud-tools/src:
+-- 4 matches in /home/bobbigmac/projects/gud-tools/src/lib/tasks.test.ts
+ 142|    "rn-eas-prod: EAS production profile → .aab → Play internal track (credentials/store listing ops task)",
+ 143|  );
+ 144|  it.todo(
+>145|    "rn-parity-gate: Parity checklist gate before retirement: every route, subscribe/OPML/search/play/downloads/sync/settings/offline reload",
+ 146|  );
+ 147|  it.todo(
+ 148|    "reader-speakers: Speaker/guest graph: local-LLM service extracting appearance timelines, topics, highlights (far roadmap)",
+...
+ 151|    "seo-live-testing: Post-deploy: route/share testing, analytics + Search Console, cache-control at CDN edge",
+ 152|  );
+ 153|  it.todo("sync-google-sso: Google SSO via the Clerk identity layer (not a separate auth system)");
+>154|  it.todo("sync-drive-backup: Optional Google Drive state sync backup for paid users only");
+ 155|  it.todo(
+ 156|    "beta-admin-ops: Admin ops surface: /v1/admin/* + admin pages for CF spend/usage, feed-refresh health, analysis backlog, workhorse status",
+ 157|  );
+...
+ 198|    "misc-client-package: Extract the client into a client/ workspace package with a shared/ domain package",
+ 199|  );
+ 200|  it.todo(
+>201|    "perf-scale-fixtures: Multi-feed OPML seed (1,000 feeds) + progress/history mass seeding for 500k-episode perf scenarios",
+ 202|  );
+ 203|  it.todo(
+ 204|    "perf-route-budgets: Extend e2e/perf.spec.ts budgets to every route + key interactions",
+...
+ 231|    "perf-refresh-parallel: refreshDueFeeds concurrency + honor check:false",
+ 232|  );
+ 233|  it.todo(
+>234|    "perf-opml-batch: OPML import batching with progress + bounded concurrency",
+ 235|  );
+ 236|  it.todo(
+ 237|    "perf-transition-mode: Evaluate router.setTransitionMode('always')",
+-- 7 matches in /home/bobbigmac/projects/gud-tools/src/
+```
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33:read:b2455442 h:0c9ffc19 -->
+### 2026-12-10 05:38:55 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/gud-tools/src/lib/podcasts/repository/ops/opml.ts", "offset": 1, "limit": 220}`
+
+```
+<file-view path="/home/bobbigmac/projects/gud-tools/src/lib/podcasts/repository/ops/opml.ts" start_line="1" end_line="111">
+  1|// OPML import/export — subscriptions <-> OPML document.
+  2|
+  3|import { asc, eq, isNull } from "drizzle-orm";
+  4|import { XMLParser } from "fast-xml-parser";
+  5|import { detectFeedKind, resolveFeedKind, type FeedKind } from "../../feed-kind";
+  6|import type { RepoDb } from "../db";
+  7|import { episodes, feeds, subscriptions } from "../tables";
+  8|import { subscribeFromUrl } from "./feeds";
+  9|
+ 10|export type OpmlExportKind = "all" | FeedKind;
+ 11|
+ 12|// Export scopes the subscription set by resolved feed kind — import stays
+ 13|// kind-agnostic (every feed is a peer; kind sorts itself out on the next
+ 14|// fetch or the user's per-feed setting).
+ 15|export async function exportOpml(db: RepoDb, kind: OpmlExportKind = "all"): Promise<string> {
+ 16|  const rows = await db
+ 17|    .select({
+ 18|      feedId: feeds.id,
+ 19|      title: feeds.title,
+ 20|      originalUrl: feeds.originalUrl,
+ 21|      feedKind: subscriptions.feedKind,
+ 22|    })
+ 23|    .from(subscriptions)
+ 24|    .innerJoin(feeds, eq(feeds.id, subscriptions.feedId))
+ 25|    .where(isNull(subscriptions.deletedAt))
+ 26|    .orderBy(asc(feeds.title));
+ 27|
+ 28|  let keep: Set<string> | null = null;
+ 29|  if (kind !== "all") {
+ 30|    const items = await db
+ 31|      .select({
+ 32|        feedId: episodes.feedId,
+ 33|        audioUrl: episodes.audioUrl,
+ 34|        episodeUrl: episodes.episodeUrl,
+ 35|      })
+ 36|      .from(episodes);
+ 37|    const byFeed = new Map<string, { mediaUrl: string; episodeUrl?: string }[]>();
+ 38|    for (const item of items) {
+ 39|      const list = byFeed.get(item.feedId);
+ 40|      const shaped = { mediaUrl: item.audioUrl, episodeUrl: item.episodeUrl ?? undefined };
+ 41|      if (list) list.push(shaped);
+ 42|      else byFeed.set(item.feedId, [shaped]);
+ 43|    }
+ 44|    keep = new Set(
+ 45|      rows
+ 46|        .filter((row) => {
+ 47|   
+```
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33:read:e4e88713 h:1cd50a22 -->
+### 2026-12-10 05:38:56 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/gud-tools/src/platform/export-file.ts"}`
+
+```
+<file-view path="/home/bobbigmac/projects/gud-tools/src/platform/export-file.ts" start_line="1" end_line="36">
+  1|// Episode file export — web. Triggers a browser download of the media
+  2|// URL via a temporary anchor; cross-origin hosts may ignore the
+  3|// `download` attribute, in which case the file opens in a new tab.
+  4|
+  5|export function exportEpisodeFile(url: string, filename: string): void {
+  6|  const anchor = document.createElement("a");
+  7|  anchor.href = url;
+  8|  anchor.download = filename;
+  9|  anchor.target = "_blank";
+ 10|  anchor.rel = "noopener";
+ 11|  document.body.appendChild(anchor);
+ 12|  anchor.click();
+ 13|  anchor.remove();
+ 14|}
+ 15|
+ 16|// JSON bundle download — used by the user-data export.
+ 17|export function exportJson(json: string, filename: string): void {
+ 18|  const blob = new Blob([json], { type: "application/json" });
+ 19|  const url = URL.createObjectURL(blob);
+ 20|  try {
+ 21|    exportEpisodeFile(url, filename);
+ 22|  } finally {
+ 23|    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+ 24|  }
+ 25|}
+ 26|
+ 27|// Text-file download — OPML and other non-JSON exports.
+ 28|export function exportText(text: string, filename: string, mime = "text/plain"): void {
+ 29|  const blob = new Blob([text], { type: mime });
+ 30|  const url = URL.createObjectURL(blob);
+ 31|  try {
+ 32|    exportEpisodeFile(url, filename);
+ 33|  } finally {
+ 34|    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+ 35|  }
+ 36|}
+</file-view>
+```
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33:read:4ea7e112 h:fd998f89 -->
+### 2026-12-10 05:38:56 UTC tool `read`
+
+`{"file_path": "/home/bobbigmac/projects/gud-tools/src/platform/db.ts", "offset": 1, "limit": 120}`
+
+```
+Output truncated at line 120; continue reading from line 121.
+
+<file-view path="/home/bobbigmac/projects/gud-tools/src/platform/db.ts" start_line="1" end_line="120">
+  1|// Shared database transport + WEB/node implementation.
+  2|//
+  3|// The transport contract IS drizzle-orm/sqlite-proxy's callback — one
+  4|// async function `(sql, params, method) => {rows}` plus a raw `exec`
+  5|// passthrough for multi-statement SQL. Rows are positional arrays per
+  6|// drizzle's contract (Object.values on object-mode engines;
+  7|// rowMode:"array" on the worker). Implementations:
+  8|//
+  9|//   web    — @sqlite.org/sqlite-wasm Worker API (official sqlite.org
+ 10|//            build). public/gud-db-worker.mjs boots sqlite3.mjs
+ 11|//            (dist/index.mjs), installs the opfs-sahpool VFS, then arms
+ 12|//            the worker1 message API. No COOP/COEP/SharedArrayBuffer
+ 13|//            requirements — works on Chrome/FF/Safari 16.4+. Worker +
+ 14|//            wasm + opfs proxy ship as static files in public/.
+ 15|//   node   — node:sqlite (built into Node 24) for the jest node project.
+ 16|//   native — expo-sqlite async API, file-backed (db.native.ts).
+ 17|//
+ 18|// INVARIANT: never a synchronous SQLite API on the JS thread — web runs
+ 19|// in a worker, native uses the async (native-thread) API.
+ 20|// src/lib/podcasts files imported by src/server.ts must not import this
+ 21|// module (worker has no client DB). Client-side only.
+ 22|
+ 23|import type { AsyncRemoteCallback } from "drizzle-orm/sqlite-proxy";
+ 24|
+ 25|export interface SqlTransport {
+ 26|  /** drizzle-orm/sqlite-proxy driver callback. */
+ 27|  query: AsyncRemoteCallback;
+ 28|  /** Raw multi-statement SQL passthrough (schema, pragmas, tx control). */
+ 29|  exec(sql: string): Promise<void>;
+ 30|}
+ 31|
+ 32|const isNode = typeof process !== "undefined" && typeof process.versions?.node === "string";
+ 33|
+ 34|const DATABASE_NAME = "gud.db";
+ 35|
+ 36|/* ---------- web: sqlite-wasm worker client ---------- */
+ 3
+```
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33:glob:99f5ab5a h:77f0a4b3 -->
+### 2026-12-10 05:39:38 UTC tool `glob`
+
+`{"pattern": "docs/**/*.md", "path": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+/home/bobbigmac/projects/bobdavies/game-deals/docs/ChatGPT-Google_Play_Data_Extraction.md
+/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/dashboard-library-workflow.md
+/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/data-cache.md
+/home/bobbigmac/projects/bobdavies/game-deals/docs/provenance/psprices-ux.md
+/home/bobbigmac/projects/bobdavies/game-deals/docs/provenance/storefront-endpoints.md
+/home/bobbigmac/projects/bobdavies/game-deals/docs/sessions/transcripts/01-wonderful-ditto.md
+/home/bobbigmac/projects/bobdavies/game-deals/docs/sessions/user-input/01-wonderful-ditto.md
+/home/bobbigmac/projects/bobdavies/game-deals/docs/sessions/user-input/INDEX.md
+```
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33:write:f9faa47d h:46197d17 -->
+### 2026-12-10 05:41:21 UTC tool `write`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/local-agent-plugin-ecosystem.md", "content": "# Local-agent and plugin ecosystem plan\n\nThis document records the intended extension model for Deals. It is a plan, not a claim that these sources are implemented.\n\nThe core principle is distributive: the public repository provides a smart static client, transparent dat`
+
+```
+Successfully wrote 15155 bytes (281 lines) to /home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/local-agent-plugin-ecosystem.md
+```
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33:edit:b61a2136 h:85e95b20 -->
+### 2026-12-10 05:41:36 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/AGENTS.md", "old_string": "  architecture/dashboard-library-workflow.md\n  provenance/storefront-endpoints.md\n", "new_string": "  architecture/dashboard-library-workflow.md\n  architecture/local-agent-plugin-ecosystem.md\n  provenance/storefront-endpoints.md\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/AGENTS.md' - made 1 replacement(s). 2 line(s) removed, 3 line(s) added at line 101.
+```
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33:edit:f813ec60 h:0d266b69 -->
+### 2026-12-10 05:41:44 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/AGENTS.md", "old_string": "The first scope is games, but the data model leaves room for hardware, accessories, retail offers and other deal types.\n\n## 3. Top-level architecture\n", "new_string": "The first scope is games, but the data model leaves room for hardware, accessories, retail offers and other deal types.\n\nFuture expansion i`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/AGENTS.md' - made 1 replacement(s). 3 line(s) removed, 5 line(s) added at line 29.
+```
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33:exec:f969575b h:b8b31fd1 -->
+### 2026-12-10 05:41:48 UTC tool `exec`
+
+`{"command": "grep -n '^## ' AGENTS.md | tail -12", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell c71219:
+… (7 lines truncated)
+185:## 8. Cache layout and merge semantics
+226:## 9. Planner, backoff and cursors
+253:## 10. Source adapters and endpoint facts
+325:## 11. Reference catalogues
+341:## 12. Static output contract
+384:## 13. Reader library schema and evidence
+470:## 14. Machine layer for user-controlled local agents
+526:## 15. Dashboard behaviour and UX contract
+554:## 16. GitHub Actions and Pages pipeline
+608:## 17. Current point-in-time validation/data state
+622:## 18. Important invariants and pitfalls
+637:## 19. License
+
+Exit code: 0
+
+`| tail -12` was parsed out (12 of 19 total lines shown).
+<truncation_notice>
+Full output written to: /tmp/devin-overflows-1000/604cb9fa/content.txt
+</truncation_notice>
+```
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33:edit:276d4c9b h:eeacea07 -->
+### 2026-12-10 05:42:06 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/AGENTS.md", "old_string": "## 18. Important invariants and pitfalls\n", "new_string": "## 18. Planned extension ecosystem\n\nThe extension model is documented in `docs/architecture/local-agent-plugin-ecosystem.md`. Treat it as the controlling plan for future source expansion.\n\nImportant distinctions:\n\n- \u201cPlugin\u201d does not au`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/AGENTS.md' - made 1 replacement(s). 1 line(s) removed, 25 line(s) added at line 622.
+```
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33:edit:75ff4692 h:2fb1495e -->
+### 2026-12-10 05:42:13 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/AGENTS.md", "old_string": "Persistence direction: current `localStorage` is v1only.", "new_string": "Persistence direction: current `localStorage` is v1 only."}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/AGENTS.md' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 637.
+```
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33:edit:595b097e h:9928d843 -->
+### 2026-12-10 05:42:17 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/AGENTS.md", "old_string": "## 19. License\n", "new_string": "## 20. License\n"}`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/AGENTS.md' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 661.
+```
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33:exec:1e0419f1 h:f55fb015 -->
+### 2026-12-10 05:42:20 UTC tool `exec`
+
+`{"command": "grep -n '^## ' AGENTS.md | tail -8", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell c535c2:
+… (12 lines truncated)
+384:## 13. Reader library schema and evidence
+470:## 14. Machine layer for user-controlled local agents
+526:## 15. Dashboard behaviour and UX contract
+554:## 16. GitHub Actions and Pages pipeline
+608:## 17. Current point-in-time validation/data state
+622:## 18. Planned extension ecosystem
+646:## 19. Important invariants and pitfalls
+661:## 20. License
+
+Exit code: 0
+
+`| tail -8` was parsed out (8 of 20 total lines shown).
+<truncation_notice>
+Full output written to: /tmp/devin-overflows-1000/301d81d0/content.txt
+</truncation_notice>
+```
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33:edit:22ed6525 h:00f827f2 -->
+### 2026-12-10 05:42:28 UTC tool `edit`
+
+`{"file_path": "/home/bobbigmac/projects/bobdavies/game-deals/README.md", "old_string": "You can also fork the project and let your own agent adapt or maintain it however you want.\n", "new_string": "You can also fork the project and let your own agent adapt or maintain it however you want. Later extensions are expected to include optional recipes for bundle sites, wishlists, price-history lookups,`
+
+```
+Successfully edited file '/home/bobbigmac/projects/bobdavies/game-deals/README.md' - made 1 replacement(s). 1 line(s) removed, 1 line(s) added at line 24.
+```
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33:exec:152e392d h:e8456c18 -->
+### 2026-12-10 05:42:44 UTC tool `exec`
+
+`{"command": "grep -RIn \"honest\\|v1only\" AGENTS.md README.md docs/architecture/local-agent-plugin-ecosystem.md || true; wc -l docs/architecture/local-agent-plugin-ecosystem.md AGENTS.md README.md", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals"}`
+
+```
+Output from command in shell 51bf21:
+  281 docs/architecture/local-agent-plugin-ecosystem.md
+  663 AGENTS.md
+   38 README.md
+  982 total
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:a09c3cad-141b-4817-9dbc-8d4fb8954f33:exec:d5967bd8 h:3717c76c -->
+### 2026-12-10 05:42:54 UTC tool `exec`
+
+`{"command": "npm run check >/tmp/deals-check.log 2>&1; code=$?; tail -25 /tmp/deals-check.log; exit $code", "workdir": "/home/bobbigmac/projects/bobdavies/game-deals", "timeout": 120000}`
+
+```
+Output from command in shell 157394:
+✔ merge preserves firstSeen for unchanged items and retires only after full absences (36.725947ms)
+✔ merge tracks lowest observed price without making routine observation a content change (20.467196ms)
+✔ partial coverage does not retire absent items (21.187758ms)
+✔ Google Play collection parser extracts sale card fields (13.270883ms)
+✔ Steam parser extracts sale rows from results_html (7.204131ms)
+✔ library input accepts canonical JSON arrays, CSV and newline text (2.375281ms)
+✔ title keys remove compatibility trademark characters consistently (1.015305ms)
+✔ Ephellon catalog normalization keeps compact ID/title lookup data only (1.211398ms)
+✔ planner respects freshness TTL (5.214499ms)
+✔ planner schedules stale sources and manual source selection (0.968356ms)
+✔ planner resumes incomplete cursor sweeps before TTL expiry (0.898931ms)
+✔ planner honours failure backoff unless full refresh is requested (1.345416ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 283.698365
+
+> bobdavies-deals@0.1.0 build
+> node scripts/build.js
+
+Built dist: 23 files, 20.49 MiB, 5 market shard(s).
+
+
+Exit code: 0
+```
+
+---
+
+<!-- r:0 m:hook:stop:a09c3cad-141b-4817-9dbc-8d4fb8954f33 h:7bd4bdb1 -->
+### 2026-12-10 05:43:12 UTC assistant
+
+Captured that direction as an explicit architecture plan.
+
+Added <ref_file file="/home/bobbigmac/projects/bobdavies/game-deals/docs/architecture/local-agent-plugin-ecosystem.md" />, covering:
+
+- backend plugins vs local-agent recipes vs user-session recipes vs fork-only sources;
+- Humble Bundle and Fanatical as plausible later backend bundle sources;
+- r/gamebundles as a filtered reference/discovery signal, not authoritative evidence;
+- PSprices and DekuDeals as third-party reference/plugin candidates, with PSprices’ bot-blocking called out;
+- SteamDB / IsThereAnyDeal / similar price-history enrichment as local-agent work, not shared-server work;
+- storefront wishlists as personal imports;
+- user-registered broad searches staying local, with local cron/scripts encouraged;
+- Amazon/Argos/Currys/CEX/Cash Generator/Cash Converters/Target/Walmart as CDP-provenance-first retail explorations rather than automatic upstream ingestion;
+- strict privacy/data-minimisation rules and non-goals;
+- a declarative plugin-manifest sketch for later rather than arbitrary plugin code execution;
+- the client-side persistence direction.
+
+Also updated:
+
+- <ref_file file="/home/bobbigmac/projects/bobdavies/game-deals/AGENTS.md" /> with a new “Planned extension ecosystem” section and links to the full plan.
+- <ref_file file="/home/bobbigmac/projects/bobdavies/game-deals/README.md" /> with one plain-English paragraph making clear that future extensions should not turn the shared server into a database of user interests.
+
+For the persistence reference, I inspected Gud.tools and documented the relevant pattern accurately: it is SQLite WASM in a web worker with OPFS persistence, not plain IndexedDB. The useful references now recorded are:
+
+- `src/platform/db.ts`
+- `public/gud-db-worker.mjs`
+- `src/lib/podcasts/repository/ops/opml.ts`
+- `src/platform/export-file.ts`
+
+I did not implement plugins or start retail crawling; the plan keeps those as provenance-first later work. Validation still passes: `npm run check`, 12/12 tests, build succeeds. No commit made.
 
 ---
 

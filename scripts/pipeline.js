@@ -134,14 +134,15 @@ function updateAndWriteRunState(state, block, result, timestamp) {
   const previous = next.sources[block.market] || {};
   const succeeded = result.status === 'success' || result.status === 'partial';
   const failureCount = succeeded ? 0 : (previous.consecutiveFailures || 0) + 1;
-  const backoffMinutes = failureCount ? Math.min(720, [15, 60, 240, 720][Math.min(failureCount - 1, 3)]) : 0;
+  const cooldownMinutes = succeeded ? Number(result.retryAfterMinutes || 0) : 0;
+  const backoffMinutes = failureCount ? Math.min(720, [15, 60, 240, 720][Math.min(failureCount - 1, 3)]) : cooldownMinutes;
   next.sources[block.market] = {
     ...previous,
     lastPlannedAt: timestamp,
     lastAttemptAt: timestamp,
     lastSuccessAt: succeeded ? timestamp : previous.lastSuccessAt || null,
     consecutiveFailures: failureCount,
-    backoffUntil: failureCount ? new Date(new Date(timestamp).getTime() + backoffMinutes * 60000).toISOString() : null,
+    backoffUntil: backoffMinutes ? new Date(new Date(timestamp).getTime() + backoffMinutes * 60000).toISOString() : null,
     lastCoverageMode: result.coverage?.mode || previous.lastCoverageMode || null,
     lastContentHash: result.contentHash || previous.lastContentHash || null,
     runsSinceFull: result.coverage?.complete ? 0 : (previous.runsSinceFull || 0) + 1,

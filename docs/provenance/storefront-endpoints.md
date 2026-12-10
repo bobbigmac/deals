@@ -12,7 +12,7 @@ Observations are from 2026-12-10 unless otherwise stated. Requests were anonymou
 | Xbox | Emerald channel service behind `DYNAMICCHANNEL.GAMEDEALS`; Microsoft Reco endpoint also documented | `displaycatalog.mp.microsoft.com/v7.0/products` | 783 unique visible sale IDs against 902 reported `totalItems` | Reco hostname was DNS-blocked locally; discovery/count semantics are inconsistent; product details are batched and expensive | Workable with incremental detail refresh |
 | PlayStation | `categoryGridRetrieve` persisted GraphQL category `803cee19-e5a1-4d59-a463-0b6b2701bf7c` | Same response | 1,705 rows in All Deals category | Requires anti-CSRF header; category includes non-discounted rows | Strong first-party source |
 | Nintendo Switch/Switch 2 | Nintendo Europe Solr `searching.nintendo-europe.com/en/select` | Same response | 3,022 discounted game rows across systems | Legacy eShop API is dead; Solr fields are internal | Strong first-party source |
-| Steam | Steam search results endpoint with `specials=1` | Same HTML fragment; `featuredcategories` for a small featured set | 17,623 total specials reported | Result is JSON wrapping HTML, not clean records; huge long tail | Optional/low-priority source |
+| Steam | Steam search results endpoint with `specials=1&category1=998` | Same HTML fragment; `featuredcategories` for a small featured set | about 11,005 game specials reported | Result is JSON wrapping HTML, not clean records; rapid paging hits HTTP 429 | Rolling resumable sweep |
 
 ## Google Play
 
@@ -677,7 +677,18 @@ Example fragment:
 </a>
 ```
 
-The fragment includes title, app ID, capsule image, release date, review summary, platforms and price/discount markup. A parser is straightforward but more brittle than the JSON sources. Because the long tail is huge, a sustainable adapter should use a configured depth (for example the first few hundred rows in Steam's chosen ordering) and clearly mark coverage as partial.
+The fragment includes title, app ID, capsule image, release date, review summary, platforms and price/discount markup. A parser is straightforward but more brittle than the JSON sources.
+
+Follow-up live probing changed the initial assumptions:
+
+- `category1=998` restricts the sweep to games and reported about 11,004–11,006 specials rather than about 17,600 mixed content rows.
+- `count` maximum is 100; asking for 250 still returns 100 rows.
+- `sort_by=Name_ASC` gives stable alphabetic paging. Default/`_ASC` ordering appeared unstable for sweep purposes; `Released_DESC` is a different ordering, not a substitute.
+- A 125 ms serial loop hit HTTP 429 at `start=3000` after roughly 30 pages. A later 1-second serial loop also hit HTTP 429 at `start=3000`, though local prior traffic may still have counted against the window. Treat ~30 rapid search-result requests as a practical upper boundary, not a contractual limit.
+- Current policy is deliberately conservative: 24 pages maximum per scheduled run with about 2 seconds between requests. Progress checkpoints live under `cache/sweeps/`; a later run resumes at the same alphabetic `start` until the sweep completes. Partial sweeps merge rows but never retire absent items because they are not complete market evidence.
+- A completed multi-run sweep is a rolling composite, not a same-minute snapshot. Steam rows also lack reliable sale-end timestamps. Items can therefore remain visible for part of the next sweep cycle after a sale ends; freshness degradation is preferable to false retirement or burst crawling.
+
+This is slower than a burst crawl by design. Steam sale discovery is useful, but not worth endpoint abuse or a brittle account/automation path.
 
 ## Retailers and future sources
 
@@ -706,7 +717,7 @@ The pipeline should record failures using these categories rather than collapsin
 | Category | Meaning | Example observed |
 | --- | --- | --- |
 | `network-filtered` | DNS/network resolves nowhere or connection is refused before HTTP | Xbox Reco resolving to `0.0.0.0` locally |
-| `http-block` | storefront returns 401/403/429 or an explicit block page | none observed in successful probes |
+| `http-block` | storefront returns 401/403/429 or an explicit block page | Steam search results HTTP 429 after roughly 30 rapid pages |
 | `anti-csrf` | endpoint requires a preflight/custom header | PlayStation GraphQL 400 without Apollo header |
 | `stale-contract` | old endpoint/hash/category no longer exists or shape changed | Nintendo legacy eShop API 404 |
 | `partial-coverage` | source works but exposes only a slice | Google Play's 20-card collection; Xbox HTML fallback's first 25 of 902 |

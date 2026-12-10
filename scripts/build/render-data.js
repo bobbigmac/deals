@@ -46,6 +46,7 @@ export function publishItem(item) {
     kind: item.contentKind || 'game',
     rank: Number.isFinite(item.sourceRank) ? item.sourceRank : 999999,
     price: primary ? publishOffer(primary).price : null,
+    priceObservation: item.sourceMeta?.priceObservation || null,
     offers: (item.offers || []).map(publishOffer),
     offerCount: (item.offers || []).length,
     flags: {

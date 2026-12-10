@@ -2,6 +2,7 @@
   "name": "bobdavies-deals",
   "version": "0.1.0",
   "private": true,
+  "license": "CANP",
   "description": "A static, cache-backed dashboard of current game deals with client-owned library matching.",
   "type": "module",
   "scripts": {

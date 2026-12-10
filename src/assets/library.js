@@ -1,3 +1,8 @@
+// Agent note: this module is part of the site's intentional machine layer.
+// window.dealsLibrary is a narrow compatibility API; window.dealsAgent in
+// agent-api.js is the primary interface. Keep import parsing forgiving, but
+// keep exported state canonical and free of credentials, cookies, payment data
+// or unrelated personally identifying export rows.
 import { clearLibrary, emptyLibrary, loadLibrary, saveLibrary } from './state.js';
 
 const VALID_STATES = new Set(['owned', 'subscription', 'wishlist', 'ignored', 'watch']);
@@ -213,27 +218,34 @@ export function clearState() {
   return { ok: true };
 }
 
-export function toggleDealState(item, state) {
+function manualDealEntry(item, state) {
+  return {
+    store: item.source,
+    id: item.id,
+    title: item.title,
+    titleKey: item.titleKey || titleKey(item.title),
+    dealKey: item.key,
+    state,
+    confidence: 'manual',
+    evidence: { type: 'manual' },
+    updatedAt: new Date().toISOString()
+  };
+}
+
+export function setDealState(item, state) {
+  if (state !== null && !VALID_STATES.has(state)) throw new Error(`Unsupported state ${state}`);
   const library = loadLibrary();
-  const existingIndex = library.items.findIndex((entry) => entry.dealKey === item.key && entry.state === state);
-  if (existingIndex >= 0) {
-    library.items.splice(existingIndex, 1);
-  } else {
-    library.items = library.items.filter((entry) => entry.dealKey !== item.key);
-    library.items.push({
-      store: item.source,
-      id: item.id,
-      title: item.title,
-      dealKey: item.key,
-      state,
-      confidence: 'manual',
-      evidence: { type: 'manual' },
-      updatedAt: new Date().toISOString()
-    });
-  }
+  library.items = library.items.filter((entry) => entry.dealKey !== item.key);
+  if (state) library.items.push(manualDealEntry(item, state));
   saveLibrary(library);
   window.dispatchEvent(new CustomEvent('deals-library-change', { detail: { source: 'manual' } }));
   return summary();
+}
+
+export function toggleDealState(item, state) {
+  const library = loadLibrary();
+  const active = library.items.some((entry) => entry.dealKey === item.key && entry.state === state);
+  return setDealState(item, active ? null : state);
 }
 
 export function installLibraryApi() {
@@ -250,6 +262,8 @@ export function installLibraryApi() {
     exportState,
     clearState,
     summary,
-    matchLibrary
+    matchLibrary,
+    setDealState,
+    toggleDealState
   };
 }

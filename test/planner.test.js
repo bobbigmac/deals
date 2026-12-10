@@ -27,6 +27,21 @@ test('planner schedules stale sources and manual source selection', () => {
   assert.equal(plan.blocks[0].reason, 'ttl-expired');
 });
 
+test('planner resumes incomplete cursor sweeps before TTL expiry', () => {
+  const runState = {
+    sources: {
+      'nintendo:gb': {
+        lastSuccessAt: '2026-01-10T11:30:00.000Z',
+        cursor: { nextStart: 3000, total: 11000, sortBy: 'Name_ASC' }
+      }
+    }
+  };
+  const plan = planBlocks({ configFile: 'test/fixtures/sources.json', runState, now, source: 'nintendo:gb' });
+  assert.equal(plan.blocks.length, 1);
+  assert.equal(plan.blocks[0].reason, 'resume-partial-sweep');
+  assert.equal(plan.blocks[0].cursor.nextStart, 3000);
+});
+
 test('planner honours failure backoff unless full refresh is requested', () => {
   const runState = {
     sources: {

@@ -6,14 +6,17 @@ export function loadSettings() {
     return {
       sort: 'rank',
       minDiscount: 0,
+      priceMin: null,
+      priceMax: null,
       stores: null,
-      hideOwned: false,
+      lowestOnly: false,
+      hideOwned: true,
       showIgnored: false,
       search: '',
       ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')
     };
   } catch (_) {
-    return { sort: 'rank', minDiscount: 0, stores: null, hideOwned: false, showIgnored: false, search: '' };
+    return { sort: 'rank', minDiscount: 0, priceMin: null, priceMax: null, stores: null, lowestOnly: false, hideOwned: true, showIgnored: false, search: '' };
   }
 }
 

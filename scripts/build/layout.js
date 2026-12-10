@@ -10,6 +10,20 @@ export function pageLayout({ title, description, body, depth = 0, pageClass = ''
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}">
   <meta name="color-scheme" content="dark light">
+  <meta name="llms:description" content="Static games-deals dashboard with reader-owned library state; no accounts, credentials, or server-side personal data.">
+  <meta name="llms:instructions" content="Read agent-instructions.md and ownership.schema.json before generating or injecting user library state. Prefer the formal window.dealsAgent browser API over scraping or synthesising clicks.">
+  <link rel="describedby" href="${prefix}llms.txt">
+  <script type="text/llms.txt">
+Deals agent bootstrap. This page intentionally carries a small distributed machine layer for user-controlled local agents.
+
+Required reading order:
+1. ${prefix}agent-instructions.md — safety, evidence acquisition, file format, storefront ID guidance, and CDP/file fallback workflow.
+2. ${prefix}ownership.schema.json — canonical import/export document schema.
+3. Scoped script[type="text/llms.txt"][data-agent-scope] blocks near the dashboard and library controls — task-specific instructions for the visible user feature behind them.
+4. assets/library.js, assets/view.js and assets/agent-api.js — implementation comments and the formal client-side API.
+
+Do not collect or transmit credentials, cookies, tokens, payment data or unrelated personal data. If operating in a browser through CDP, use the user's existing open page and call window.dealsAgent/window.dealsLibrary rather than scraping pixels or synthesising human clicks. If CDP is unavailable, write a canonical state file and ask the user to import it on the Library page.
+  </script>
   <script>
     (function () {
       try {
@@ -18,6 +32,9 @@ export function pageLayout({ title, description, body, depth = 0, pageClass = ''
       } catch (_) {}
     }());
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
   <link rel="stylesheet" href="${prefix}assets/style.css">
   <script type="module" src="${prefix}assets/app.js"></script>
 </head>
@@ -28,7 +45,6 @@ export function pageLayout({ title, description, body, depth = 0, pageClass = ''
       <a class="brand" href="${prefix}">Deals</a>
       <a href="${prefix}">Dashboard</a>
       <a href="${prefix}library/">Library import</a>
-      <a href="${prefix}agent-instructions.md">Agent instructions</a>
     </nav>
   </header>
   <main id="main">

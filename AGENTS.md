@@ -1,0 +1,663 @@
+# AGENTS.md — Deals technical operating manual
+
+This is the canonical technical handoff for the `deals` project. It is written for coding agents and maintainers. The human-facing summary belongs in `README.md`; deeper evidence and design rationale live under `docs/`.
+
+Project repository: `https://github.com/bobbigmac/deals`  
+Published output: `https://bobdavies.co.uk/deals/` once the current source is pushed and deployed  
+License: CANP — see `LICENSE.md`
+
+## 1. Operating rules for agents
+
+- Never commit to git. The user handles commits and pushes.
+- Do not run Vite or any other dev server. Validate with tests, static builds, generated-file inspection and syntax checks.
+- Do not treat this as a prototype or look for a “simpler” architecture. The project is intentionally engineered as a cache-backed static data product.
+- Prefer reading HTML/text/JSON over screenshot-driven exploration. LLM agents can read markup directly; screenshots are a poor primary evidence format.
+- Do not collect or transmit credentials, cookies, tokens, payment information or unrelated personal data.
+- Do not bypass bot controls, CAPTCHAs, consent walls or login walls. Stop and ask the user.
+- Do not bulk-crawl storefronts from a client-side agent. Server-side ingestion is bounded and scheduled; one-off detail/review lookups are allowed only when the user asks.
+- Do not invent ratings, reviews, languages, release years, stock, popularity or price history that the source data does not establish.
+- Keep user personal state out of generated public artifacts, git, GitHub Actions logs and server-side data.
+
+## 2. Product intent
+
+Deals answers:
+
+> What is on sale now that the reader does not already own and has not rejected, especially when the price is the lowest this dashboard has observed?
+
+It is a client-side-only information hub, not a store. It does not sell products, process accounts, show ads or upload reader state. GitHub Actions collects public deal data from a small set of storefronts and publishes static files. Each reader's browser applies their own inventory/rejection/watch state locally. A local IDE/browser agent may manage that state in the client through the documented machine layer or produce import files for the human.
+
+The first scope is games, but the data model leaves room for hardware, accessories, retail offers and other deal types.
+
+Future expansion is deliberately federated rather than server-centralised. Read `docs/architecture/local-agent-plugin-ecosystem.md` before adding sources, plugins, wishlist support, retail exploration, price-history enrichment or richer client persistence. The shared backend must remain small and generic; user-specific or niche acquisition belongs to the reader's own agent/fork.
+
+## 3. Top-level architecture
+
+```text
+first-party storefront endpoints
+        │
+        ▼
+scripts/sources/* adapters
+        │ validate + normalize immediately
+        ▼
+cache/ normalized incremental machine state
+        │ lifecycle, coverage, lowest-observed price, shards
+        ▼
+scripts/build/*
+        │ static build only; no network collection
+        ▼
+dist/ static HTML + JSON artifacts + agent machine layer
+        │
+        ▼
+browser localStorage/file/CDP state owned by the reader
+```
+
+There is no application server. GitHub Pages serves static files. GitHub Actions is the only scheduled collector. Build scripts never fetch storefront data.
+
+## 4. Repository map
+
+```text
+config/
+  sources.json                    enabled source-market definitions, TTLs, budgets
+  catalogs.json                   reference-catalogue upstream/TTL configuration
+scripts/
+  build.js                        thin static-build orchestrator
+  pipeline.js                     thin ingestion orchestrator
+  import-catalogs.js              reference-catalogue refresh command
+  build/
+    files.js                      output copying/size helpers
+    layout.js                     shared HTML shell and machine-discovery head
+    render-index.js               pre-rendered dashboard/cards/controls
+    render-library-page.js        library import/export page and scoped guidance
+    render-data.js                publish JSON artifacts from cache
+    render-misc.js                llms.txt, agent instructions, schema, sitemap
+    validate.js                   static output validation
+  cache/
+    io.js                         atomic JSON/file helpers, money/title normalization
+    shards.js                     stable per-market shard routing/read/write
+    merge.js                      lifecycle-aware cache merge and price observation
+    planner.js                    scheduling, TTL, backoff and cursor planning
+    status.js                     cache index/source status/run-log maintenance
+    validate.js                   cache validation
+  catalog/
+    ephellon.js                   compact reference-catalogue importer/shards
+  sources/
+    http.js                       fetch helpers, user agent, timeout/retry/metrics
+    normalize.js                  canonical item/offer constructors
+    registry.js                   adapter registry
+    nintendo.js
+    playstation.js
+    xbox.js
+    google-play.js
+    steam.js
+src/assets/
+  app.js                          browser boot, library-page wiring
+  agent-api.js                    formal window.dealsAgent API
+  library.js                      import parsing, state matching, compatibility API
+  state.js                        localStorage settings/library persistence
+  view.js                         dashboard loading/filtering/rendering
+  style.css                       visual layer
+test/
+  *.test.js                       node:test unit tests
+docs/
+  architecture/data-cache.md      detailed cache/data design
+  architecture/dashboard-library-workflow.md
+  architecture/local-agent-plugin-ecosystem.md
+  provenance/storefront-endpoints.md
+  provenance/psprices-ux.md
+.github/workflows/deploy.yml      Actions ingestion/build/cache/Pages pipeline
+```
+
+`scripts/cache/` is source code and must be tracked. Root `/cache/` is machine state and must remain ignored. The `.gitignore` entries are deliberately root-anchored (`/cache/`, `/dist/`, `/.working/`) because an unanchored `cache/` also ignored `scripts/cache/` and caused the first remote Actions build to miss `scripts/cache/io.js`.
+
+## 5. Runtime and verification
+
+- Node `>=22.12.0`.
+- No runtime or dev npm dependencies at present.
+- Tests use `node:test`.
+- Build output is static and cache-derived.
+
+Commands:
+
+```sh
+npm test
+npm run build
+npm run check                         # tests plus build
+npm run pipeline                      # ingest due source blocks
+npm run pipeline -- --source=xbox:gb  # one source-market
+npm run pipeline -- --full=true       # force enabled sources
+npm run catalogs                      # refresh stale reference catalogues
+```
+
+Routine validation contract:
+
+```sh
+npm run check
+for f in src/assets/*.js scripts/build/*.js scripts/cache/*.js scripts/sources/*.js scripts/*.js; do
+  node --check "$f" >/dev/null || exit 1
+done
+```
+
+Do not run a dev server for normal validation.
+
+## 6. Canonical deal data model
+
+Money is stored as integer minor units. For GBP, minor units are pence. Display strings may be retained as provenance but are not used for sorting or calculation.
+
+A canonical cache item has:
+
+- `key`: `<source>:<region-lowercase>:<sourceId>`, e.g. `xbox:gb:BX3M8L83BBRW`;
+- `source`, `region`, `sourceId`, `contentKind`;
+- `title`, normalized `titleKey`, broad `baseTitleKey`;
+- `publisher`, `developer`, `url`, `image`, `platforms`, `genres`;
+- `sourceRank` — original storefront ordering as provenance, not endorsement;
+- `offers[]` with `offerKey`, `label`, `offerKind`, `platforms`, `price`, `availability`, `conditions`;
+- `primaryOfferKey`;
+- `sourceFlags` such as `actualDiscount`, `subscriptionIncluded`, `partialCoverage`;
+- `sourceMeta` for adapter-specific evidence;
+- `checksum` excluding volatile lifecycle/request fields and price-observation bookkeeping;
+- `lifecycle` with `state`, `firstSeenAt`, `lastSeenAt`, `lastChangedAt`, `absenceCount`, `seenRuns`.
+
+Current `offerKind` values include `sale`, `free`, `subscription-included`, `subscription-discount`, `bundle`, `multibuy`, `clearance`, `used`, `unknown`. Xbox emits `subscription-discount` for Game Pass/EA Access style markdowns.
+
+Lifecycle states:
+
+- `active` — currently publishable;
+- `missing` — absent from one reliable full snapshot;
+- `expired` — known end time has passed;
+- `retired` — no longer publishable.
+
+Absence retirement is allowed only when `coverage.complete === true`. Partial coverage never retires absent items. Two consecutive full-snapshot absences retire an item. Known expiry can mark it expired directly.
+
+## 7. Lowest-observed price signal
+
+`merge.js` maintains `sourceMeta.priceObservation` per item:
+
+- `lowestObservedMinor`;
+- `lowestFirstSeenAt`;
+- `lowestLastSeenAt`;
+- `previousLowestObservedMinor` when applicable;
+- `signal`: `first-observed`, `new-low`, `matches-low`, `above-low`.
+
+This is one compact scalar, not a price-history timeseries. UI copy must say “lowest seen” or otherwise constrain the claim to this dashboard's observation window. Never call it a guaranteed all-time-low without independent evidence.
+
+The checksum excludes `priceObservation`, so merely re-observing the same low price does not count as a content change. Actual price changes still alter the offer checksum.
+
+## 8. Cache layout and merge semantics
+
+Machine cache lives in root `cache/` locally and on the dedicated `cache-data` branch remotely. It is not checked into `main`.
+
+```text
+cache/
+  manifest.json                    top-level cache index
+  run-state.json                   scheduler memory/cursors/backoff
+  run-log.json                     capped recent operational log, max 100 entries
+  source-status.json               publishable source health summary
+  validation.json                  latest cache validation result
+  sweeps/
+    steam-gb.json                  resumable Steam sweep rows/cursor
+  markets/
+    <market>/
+      manifest.json
+      items.00.json ... items.15.json
+  catalogs/
+    <catalog>/
+      manifest.json
+      items.00.json ... items.15.json
+```
+
+Shard count is currently 16 per market/catalogue. `shardIndexForKey` hashes the stable item key with SHA-256, parses the first eight hex digits, and mods by shard count. Never shard by current ordering.
+
+JSON writes are atomic temporary-file-then-rename writes. Raw storefront payloads are not committed; only normalized state persists.
+
+Merge behaviour:
+
+1. reject rows missing key/title/offers;
+2. apply price observation;
+3. compute stable checksum;
+4. insert new items;
+5. preserve `firstSeenAt` and `lastChangedAt` for unchanged items;
+6. update `lastSeenAt`/`seenRuns` for observed items;
+7. increment absence only after complete coverage;
+8. infer expiry from offer end times;
+9. write shard files and market manifest atomically.
+
+Suspect empty full snapshots do not wipe a previously non-empty market.
+
+## 9. Planner, backoff and cursors
+
+`config/sources.json` is the source registry. Current source configuration is approximately:
+
+| Market | Adapter | TTL | Request budget | Notes |
+| --- | --- | ---: | ---: | --- |
+| `nintendo:gb` | `nintendo-solr` | 360 min | 10 | high-priority full snapshot |
+| `playstation:gb` | `playstation-graphql` | 360 min | 4 | two large pages in practice |
+| `xbox:gb` | `xbox-catalog` | 360 min | 70 | discovery plus detail/price refresh |
+| `google-play:gb` | `google-play-collection` | 360 min | 3 | small collection slice |
+| `steam:gb` | `steam-specials` | 1440 min | 24 | paced resumable games-only sweep |
+
+Steam also has `maxItems: 13000`, `maxDurationMs: 240000`, `requestDelayMs: 2000`, `sortBy: Name_ASC`.
+
+Planner rules:
+
+- `full_refresh=true` schedules every enabled source;
+- `source=<market>` schedules only that source;
+- no successful run means due immediately;
+- an unfinished cursor causes `resume-partial-sweep` before ordinary TTL expiry;
+- TTL expiry schedules the source;
+- failures back off 15 minutes, 1 hour, 4 hours, then 12 hours maximum;
+- success or partial success resets failure count;
+- Steam rate-limit cooldown can be carried through `retryAfterMinutes`.
+
+`run-state.json` stores `lastPlannedAt`, `lastAttemptAt`, `lastSuccessAt`, `consecutiveFailures`, `backoffUntil`, `lastCoverageMode`, `lastContentHash`, `runsSinceFull`, `cursor`, `lastError`.
+
+## 10. Source adapters and endpoint facts
+
+Full provenance is in `docs/provenance/storefront-endpoints.md`. Key operational facts:
+
+### Nintendo
+
+- Endpoint: `https://searching.nintendo-europe.com/en/select`.
+- Solr-style JSON.
+- Query uses `q=*`, `wt=json`, rows 500, `fq=type:GAME AND price_has_discount_b:true`, sorted by discount percentage/lowest price.
+- `price_discounted_f`, `price_regular_f`, `price_discount_percentage_f`, `nsuid_txt`, platform fields, images and categories are available directly.
+- The old legacy eShop API is dead; do not use it.
+- Recent successful cache: about 3,004 accepted discounted rows from 3,022 reported rows. Counts are point-in-time, not constants.
+
+### PlayStation
+
+- Endpoint: `https://web.np.playstation.com/api/graphql/v1/op`.
+- Operation: `categoryGridRetrieve`.
+- Current All Deals category: `803cee19-e5a1-4d59-a463-0b6b2701bf7c` (`cat.gma.AllDeals` / `WM_EU_DEALS`).
+- Persisted hash currently used: `4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35`.
+- Required headers include `x-apollo-operation-name: categoryGridRetrieve`, `apollo-require-preflight: true`, `x-psn-store-locale-override: en-GB`; missing anti-CSRF headers produce HTTP 400.
+- Page size 1000 works; current full category read is two requests.
+- The category is not clean sale data: many rows have equal base/discounted prices or subscription/upsell context. The adapter currently accepts only ordinary discounted purchase offers.
+- Recent successful cache: 341 accepted discounts from 1,705 category rows. The rest were not ordinary markdowns.
+- The category response does not reliably expose sale expiry.
+
+### Xbox
+
+- Primary discovery: `POST https://emerald.xboxservices.com/xboxcomfd/browse?locale=en-GB`.
+- Payload targets channel `DYNAMICCHANNEL.GAMEDEALS` with key `BROWSE_CHANNELID=DYNAMICCHANNEL.GAMEDEALS_FILTERS=`.
+- Discovery pages expose product IDs and `encodedCT` continuation tokens.
+- Detail/pricing endpoint: `https://displaycatalog.mp.microsoft.com/v7.0/products` with `actionFilter=Browse`, comma-separated `bigIds`, `market=GB`, `languages=en-GB`, `fieldsTemplate=details`.
+- Fallbacks: Microsoft Reco `reco-public.rec.mp.microsoft.com/.../Deal...` and the Xbox sales page `window.__PRELOADED_STATE__` extraction.
+- Xbox detail responses can contain multiple SKUs/availabilities per product. The adapter deduplicates offers and prefers ordinary sales over subscription discounts.
+- Existing cache rows are carried forward when discovery still shows them and price refresh is not due. Detail metadata refresh is bounded separately.
+- Known mismatch: Emerald recently advertised `totalItems=902` but pagination exposed 783 unique visible product IDs. This is a warning, not silently corrected.
+- Xbox package family names are not product IDs.
+
+Useful one-off Xbox detail lookup:
+
+```text
+https://displaycatalog.mp.microsoft.com/v7.0/products?actionFilter=Browse&bigIds={PRODUCT_ID}&market=GB&languages=en-GB&fieldsTemplate=details
+```
+
+Useful one-off Xbox review lookup, only when the user asks:
+
+```text
+GET https://emerald.xboxservices.com/xboxcomfd/ratingsandreviews/summaryandreviews/{PRODUCT_ID}?locale=en-GB&orderBy=MostRecent&itemCount=25&starFilter=NoFilter
+ms-cv: AAAAAAAAAAAAAAAAAAAAAA.1
+x-ms-api-version: 1.0
+```
+
+Pagination uses response header `x-ms-ct`, sent back as `x-ms-ct`. Do not bulk crawl reviews.
+
+### Google Play
+
+- Current collection URL: `https://play.google.com/store/apps/collection/promotion_3002a18_gamesonsale?hl=en_GB&gl=GB`.
+- The adapter parses first-party HTML cards for package ID, title, prices, image, category and rating label.
+- This is complete only for that curated collection, not complete Play Store sale coverage.
+- Recent cache contained 8 cards. Treat that as a small collection slice.
+- Google Play ownership evidence uses Google Takeout only; see section 13.
+
+### Steam
+
+- Endpoint: `https://store.steampowered.com/search/results/`.
+- Parameters include `start`, `count=100`, `sort_by=Name_ASC`, `category1=998`, `specials=1`, `filter=specials`, `infinite=1`, `cc=gb`, `l=en`.
+- Response is JSON containing HTML in `results_html`; the adapter extracts app IDs, titles, prices, discount, images and platform markers from that HTML.
+- The result set is huge (about 11,005 reported game specials in the first sweep).
+- Steam rate-limits rapid paging with HTTP 429. The adapter is deliberately serial and budgeted.
+- `cache/sweeps/steam-gb.json` checkpoints rows and cursor progress. Partial sweeps merge with `coverage.complete=false`; they never retire absent items.
+- Request budget currently 24 pages/run, delay 2 seconds, duration cap 240 seconds, item cap 13,000. A 429 stops the sweep and preserves rows for a later cursor resume.
+- Recent state: 2,993 rows preserved through `start=3000`; next cursor `nextStart=3000`. This is a point-in-time operational state.
+
+## 11. Reference catalogues
+
+Configured in `config/catalogs.json`. Current enabled catalogues: Xbox, PlayStation, Nintendo. Steam is deliberately disabled because the upstream complete snapshot is very large and local Steam ownership evidence normally already contains exact app IDs.
+
+Upstream is `Ephellon/game-store-catalog` raw JSON. The importer keeps only:
+
+- ID;
+- title/titleKey;
+- store URL;
+- platforms;
+- broad type/rating where present.
+
+It intentionally drops upstream prices and images. Catalogue prices are stale reference data, never current sale evidence. The catalogues support exact-ID resolution, offline title lookup and “exists but not currently in sale data” search results. They do not prove ownership.
+
+Catalogues are stored in `cache/catalogs/<source>/` using the same 16-shard pattern and are lazily published to `dist/data/catalog/<source>.json`.
+
+## 12. Static output contract
+
+`npm run build` writes `dist/` without network collection. Important outputs:
+
+```text
+dist/
+  index.html
+  library/index.html
+  assets/app.js
+  assets/agent-api.js
+  assets/library.js
+  assets/state.js
+  assets/view.js
+  assets/style.css
+  data/manifest.json
+  data/featured.json
+  data/<source>.json
+  data/catalog/<source>.json
+  ownership.schema.json
+  agent-instructions.md
+  llms.txt
+  robots.txt
+  sitemap.xml
+```
+
+Root HTML must be meaningful without JavaScript. It contains generic pre-rendered deal rows, source status, filters and library explanation. JSON hydration then expands the full market data client-side.
+
+`render-data.js` publishes compact item records with current price/offers, flags, `priceObservation`, first/last changed timestamps and manifest coverage/degradation data. Cache internals and lifecycle shards are not copied into `dist`.
+
+`validate.js` currently checks, at minimum:
+
+- pre-rendered deal cards in root HTML;
+- generic heading;
+- machine-discovery meta/bootstrap;
+- scoped dashboard instructions;
+- Own/Reject controls;
+- required JSON/HTML/asset files;
+- machine instructions include required storefront/CDP guidance;
+- ownership schema contains `dealKey`;
+- all JSON parses;
+- no `cache/` internals in output;
+- size below the 250 MiB design budget.
+
+## 13. Reader library schema and evidence
+
+Canonical local schema name:
+
+```text
+bobdavies.deals/library/v1
+```
+
+Canonical document shape:
+
+```json
+{
+  "schema": "bobdavies.deals/library/v1",
+  "generatedAt": "2026-12-10T04:00:00.000Z",
+  "agent": { "name": "example-export-agent", "version": "1" },
+  "items": [
+    {
+      "store": "steam",
+      "id": "1091500",
+      "title": "Cyberpunk 2077",
+      "state": "owned",
+      "confidence": "exact-id",
+      "evidence": {
+        "type": "local-steamapps",
+        "detail": "steamapps/appmanifest_1091500.acf"
+      }
+    }
+  ],
+  "preferences": []
+}
+```
+
+Every item requires `store`, `state`, and at least one of `id`, `title` or `dealKey`.
+
+States:
+
+- `owned` — durable user-owned licence/copy;
+- `subscription` — access depends on a subscription;
+- `wishlist` — positive interest;
+- `watch` — stronger monitoring intent;
+- `ignored` — explicit rejection/disinterest.
+
+Confidence values: `exact-id`, `store-title`, `cross-title`, `manual`, `uncertain`.
+
+Matching precedence:
+
+1. exact `dealKey` / manual action;
+2. exact store + ID;
+3. store + normalized title;
+4. cross-store normalized title as low-confidence support only.
+
+Manual browser actions outrank generated lower-confidence matches. Ambiguous cases should be reported rather than silently hidden.
+
+The browser importer accepts canonical JSON, arrays of item objects, CSV with at least `store` and `state` columns, and forgiving newline text such as `steam:1091500:Cyberpunk 2077`.
+
+### Evidence acquisition boundaries
+
+Steam:
+
+- Strong local evidence: `steamapps/appmanifest_<appid>.acf` and `steamapps/libraryfolders.vdf`.
+- Numeric filename/manifest app ID is the Steam app ID.
+- Installation is not always proof of durable account ownership; family sharing/free weekends can be exceptions.
+
+Xbox:
+
+- Browser library/order evidence, installed package state, XboxGames folders or title-only rows resolved through the offline Xbox catalogue.
+- Product IDs are alphanumeric IDs in store URLs.
+- Package family names are not product IDs.
+- Subscription access must use `subscription`, not `owned`.
+
+Google Play:
+
+- User opens `https://takeout.google.com/` themselves.
+- Choose **Deselect all**, then select only **Google Play Store**. If narrower objects are offered, include only purchases/purchase history.
+- Process only `Takeout/Google Play Store/Purchase History.json`.
+- Do not process order history, devices, installs, settings, payment details, purchaser names or unrelated Takeout content.
+- Rows usually have `purchaseHistory.doc.title`, `documentType`, `purchaseTime`, `invoicePrice`, language/country; they usually lack package IDs.
+- In-app purchases/subscriptions are not proof of base-game ownership. Preserve uncertainty.
+- Exact package IDs, when needed, are the `id=` values in Play Store details URLs.
+
+PlayStation/Nintendo:
+
+- Use user-visible account/library/transaction evidence or explicitly confirmed lists.
+- Offline catalogues can resolve many title-only rows.
+- Region/edition differences matter; use `uncertain` where ambiguous.
+
+## 14. Machine layer for user-controlled local agents
+
+There is no settled universal standard for page-level agent instructions. This project layers emerging conventions rather than inventing one hidden format:
+
+1. `llms:description` and `llms:instructions` meta hints;
+2. `<link rel="describedby" href="llms.txt">`;
+3. inline `<script type="text/llms.txt">` bootstrap in the page head;
+4. generated `llms.txt` and `agent-instructions.md`;
+5. `ownership.schema.json`;
+6. scoped `<script type="text/llms.txt" data-agent-scope="...">` blocks beside relevant dashboard/library controls;
+7. comments in `assets/library.js`, `assets/view.js`, `assets/agent-api.js`;
+8. formal browser API `window.dealsAgent`.
+
+The human UI should not expose a wall of machine instructions. It only needs to tell humans that they can point a local IDE/browser agent at the site. Machine consumers can discover details from source HTML.
+
+`window.dealsAgent` is frozen and has `apiVersion: 'bobdavies.deals/agent-api/v1'`. Methods:
+
+```js
+await window.dealsAgent.instructions()
+await window.dealsAgent.schema()
+await window.dealsAgent.manifest()
+await window.dealsAgent.summary()
+await window.dealsAgent.items()
+await window.dealsAgent.matchLibrary()
+await window.dealsAgent.importState(objectOrJsonText, { source: 'cdp', merge: true })
+await window.dealsAgent.exportState()
+await window.dealsAgent.clearState()
+await window.dealsAgent.lookupCatalog('cyberpunk', { source: 'xbox', limit: 5 })
+await window.dealsAgent.setDealState('xbox:gb:BX3M8L83BBRW', 'owned')
+await window.dealsAgent.setDealState('xbox:gb:BX3M8L83BBRW', null)
+```
+
+`window.dealsLibrary` remains a narrower compatibility API with import/export/clear/summary/match/set/toggle methods.
+
+CDP contract:
+
+- operate in the user's existing Deals tab;
+- use `Runtime.evaluate`;
+- do not scrape pixels or synthesise bulk human clicks;
+- inspect returned import summaries, especially `rejected`, `rejectionReasons` and low-confidence matches;
+- when passing JSON as text, stringify twice:
+
+```js
+const expression = `window.dealsAgent.importState(${JSON.stringify(JSON.stringify(libraryDocument))}, { source: 'cdp', merge: true })`;
+```
+
+Bob's local Brave helper, when present, is documented at `/home/bobbigmac/projects/toys/my-user-scripts/AGENTS.md` and normally uses localhost-only CDP port `127.0.0.1:9222`:
+
+```sh
+cd /home/bobbigmac/projects/toys/my-user-scripts
+node tools/brave-cdp.mjs tabs
+node tools/brave-cdp.mjs eval <tab-id-prefix-or-url-substring> '<javascript-expression>'
+```
+
+The helper is optional. Any CDP client can use the same page API. File upload/paste remains the fallback for users who do not enable CDP.
+
+## 15. Dashboard behaviour and UX contract
+
+Current controls:
+
+- search;
+- storefront order;
+- largest discount percentage;
+- largest absolute saving in pounds;
+- lowest current price;
+- ending soon;
+- recently changed;
+- title sort;
+- minimum discount;
+- minimum/maximum price;
+- store checkboxes generated from the manifest;
+- lowest-seen-only filter;
+- hide owned/subscription;
+- show rejected;
+- active-filter summary;
+- clear filters;
+- shareable URL query state.
+
+Every card has immediate `Own`, `Reject` and `Watch` buttons. Cards show discount percentage, absolute savings, platform chips, source label, expiry when known and lowest-seen signal when applicable.
+
+Offline catalogue search results are separate from current deals and must be labelled “catalogue matches, not current deals”. They include IDs for agent follow-up. They never use stale upstream prices.
+
+UX lessons captured from PSprices are documented in `docs/provenance/psprices-ux.md`: grouped task-oriented filters, shareable state, active-filter chips/summary, distinct owned/hide/watch actions, separate percentage/absolute-saving sorts, and best-price signals. Do not copy trophy/rating/community sorts without reliable source data.
+
+## 16. GitHub Actions and Pages pipeline
+
+Workflow: `.github/workflows/deploy.yml`.
+
+Triggers:
+
+- push to `main` for application/pipeline paths;
+- four scheduled runs/day at odd UTC minutes: `05:19`, `11:43`, `17:27`, `22:51`;
+- `workflow_dispatch` inputs:
+  - `source`;
+  - `full_refresh`;
+  - `skip_publish`.
+
+Permissions:
+
+```yaml
+contents: write   # machine cache branch only
+pages: write
+id-token: write
+```
+
+Behaviour:
+
+| Trigger | Ingest | Build/publish | Save cache |
+| --- | --- | --- | --- |
+| push with existing usable cache | no | yes | no |
+| push with no usable cache manifest | yes, cold bootstrap once | yes | yes |
+| schedule | yes, due blocks | yes | yes |
+| manual source/full | selected yes | yes unless skipped | yes |
+
+Cache restore:
+
+- fetch `origin/cache-data`;
+- check out `cache/` from that branch when available;
+- treat a missing branch, missing `cache/` tree or missing `cache/manifest.json` as cold bootstrap rather than a usable cache.
+
+Cache save:
+
+- runs before Pages deployment so artifact/deploy flakes do not discard ingestion state;
+- skips writing when there is no material `cache/manifest.json`;
+- uses a temporary git index rather than checking out an orphan branch over the workspace:
+
+```sh
+git read-tree --empty
+git add -f cache/
+tree=$(git write-tree)
+commit=$(git commit-tree "$tree" -m "Update deals cache ...")
+git push --force origin "$commit:refs/heads/cache-data"
+```
+
+`cache-data` is therefore a one-commit machine branch containing only cache state. It is never merged into `main` and `main` is never rewritten by automation.
+
+Pages output currently uses the bobdavies custom-domain path `http://bobdavies.co.uk/deals/` according to the GitHub Pages API. The repository is public and default branch is `main`.
+
+## 17. Current point-in-time validation/data state
+
+These counts are operational observations, not permanent expectations:
+
+- `npm run check` passes: 12/12 tests and static build.
+- Build output recently measured 23 files, 20.49 MiB, 5 market shards.
+- Nintendo: 3,004 published items, full coverage.
+- PlayStation: 341 published ordinary discounted offers from 1,705 category rows, full category coverage but filtered content.
+- Xbox: 783 published items, with 745 carried plus refreshed detail/price rows in the latest incremental run; advertised/exposed ID mismatch remains documented.
+- Google Play: 8 collection items; collection-scoped coverage only.
+- Steam: 2,993 partial-sweep items preserved, degraded/partial until rolling sweep completes.
+
+Do not hard-code these counts as validation expectations. Validate shape, coverage semantics and degradation reporting instead.
+
+## 18. Planned extension ecosystem
+
+The extension model is documented in `docs/architecture/local-agent-plugin-ecosystem.md`. Treat it as the controlling plan for future source expansion.
+
+Important distinctions:
+
+- “Plugin” does not automatically mean GitHub Actions ingestion. It may mean a backend source, public reference feed, local-agent recipe, user-session recipe, wishlist import, price-history enrichment, search monitor or fork-only source.
+- Humble Bundle and Fanatical are plausible later backend sources for bundles, but they need endpoint/format provenance first. Tiered bundle pricing and contents must not be flattened incorrectly.
+- r/gamebundles may be useful as a light discovery proxy/reference feed, but it is user-generated signal data rather than authoritative merchant evidence.
+- PSprices and DekuDeals are useful comparison/deal-discovery references, but they are third-party services. PSprices has aggressive bot controls; do not assume shared-server crawling is acceptable or sustainable.
+- SteamDB, IsThereAnyDeal and similar price-history sources are local-agent enrichment paths for wishlist/watch decisions. The shared server is not a price-history archive.
+- Amazon, Argos, Currys, CEX, Cash Generator, Cash Converters, Target, Walmart and other retailers should first be explored through user-controlled CDP/HTML provenance. Most should remain local-agent recipes or fork-only support unless they prove generic, stable and valuable.
+- User-registered broad searches must stay client/local-agent controlled. A user may wire a local cron job or scripts around those searches; the shared server must not receive the subscriptions or results by default.
+- The public project deliberately avoids knowing whether users track mainstream, niche, adult, regulated or otherwise personal categories. No telemetry is needed for the client to be useful.
+
+Persistence direction: current `localStorage` is v1 only. Richer client-side datasets should move toward IndexedDB/OPFS/SQLite-style durable local storage with explicit schema versions and import/export bundles. The Gud.tools repo contains useful design references rather than mandatory dependencies:
+
+- `/home/bobbigmac/projects/gud-tools/src/platform/db.ts` — SQLite WASM worker + OPFS persistence pattern;
+- `/home/bobbigmac/projects/gud-tools/public/gud-db-worker.mjs` — worker protocol example;
+- `/home/bobbigmac/projects/gud-tools/src/lib/podcasts/repository/ops/opml.ts` — import/export transformation boundary;
+- `/home/bobbigmac/projects/gud-tools/src/platform/export-file.ts` — browser download/export helper pattern.
+
+Do not implement a plugin runtime as arbitrary remote code execution. Start with declarative manifests, provenance notes, canonical output schemas and local/user-controlled execution.
+
+## 19. Important invariants and pitfalls
+
+- Never let partial source coverage retire missing items.
+- Never wipe a good shard because a normally non-empty source returns zero rows.
+- Never treat subscription access as durable ownership.
+- Never use offline catalogue prices as current prices.
+- Never describe lowest-seen as universal all-time-low.
+- Never embed reader library state in public HTML/JSON.
+- Never run collection from the static build.
+- Never use raw storefront responses as the cache format.
+- Never ignore `scripts/cache/`; only root `/cache/` is machine state.
+- Do not add dependencies casually. Node built-ins currently suffice.
+- If a storefront shape changes, capture provenance in `docs/provenance/storefront-endpoints.md` before hacking around it.
+- If a run changes adapter behaviour, update tests/fixtures and the relevant architecture/provenance note.
+
+## 20. License
+
+This project is licensed under the Corporations Are Not People Public License (CANP). The full text is in `LICENSE.md`. Natural persons may use, copy, modify, publish, distribute and commercially exploit the work under that license; non-human agents may operate on it only under the direction of a natural person exercising those permissions.

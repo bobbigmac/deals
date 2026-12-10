@@ -52,6 +52,22 @@ test('merge preserves firstSeen for unchanged items and retires only after full 
   assert.equal(market.items.get('test:gb:2').lifecycle.state, 'retired');
 });
 
+test('merge tracks lowest observed price without making routine observation a content change', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'deals-cache-'));
+  mergeMarketBlock(root, result([fixtureItem('1', 100)]), { now: '2026-01-01T00:00:00.000Z' });
+  const repeat = mergeMarketBlock(root, result([fixtureItem('1', 100)]), { now: '2026-01-02T00:00:00.000Z' });
+  assert.equal(repeat.unchanged, 1);
+  let item = readMarket(root, 'test:gb').items.get('test:gb:1');
+  assert.equal(item.sourceMeta.priceObservation.signal, 'matches-low');
+  assert.equal(item.sourceMeta.priceObservation.lowestObservedMinor, 100);
+
+  mergeMarketBlock(root, result([fixtureItem('1', 80)]), { now: '2026-01-03T00:00:00.000Z' });
+  item = readMarket(root, 'test:gb').items.get('test:gb:1');
+  assert.equal(item.sourceMeta.priceObservation.signal, 'new-low');
+  assert.equal(item.sourceMeta.priceObservation.lowestObservedMinor, 80);
+  assert.equal(item.sourceMeta.priceObservation.previousLowestObservedMinor, 100);
+});
+
 test('partial coverage does not retire absent items', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'deals-cache-'));
   mergeMarketBlock(root, result([fixtureItem('1'), fixtureItem('2')]), { now: '2026-01-01T00:00:00.000Z' });
