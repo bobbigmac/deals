@@ -25,14 +25,24 @@ export function validateDist(distRoot, manifest) {
     if (!html.includes('type="text/llms.txt"')) errors.push('root HTML missing inline agent bootstrap');
     if (!html.includes('data-agent-scope="dashboard-controls"')) errors.push('root HTML missing scoped dashboard agent instructions');
     if (!html.includes('data-library-action="owned"') || !html.includes('data-library-action="ignored"')) errors.push('pre-rendered cards missing Own/Reject state controls');
+    for (const needle of ['rel="canonical"', 'property="og:image"', 'property="og:image:width" content="1200"', 'property="og:image:height" content="630"', 'name="twitter:card" content="summary_large_image"', 'type="application/ld+json"']) {
+      if (!html.includes(needle)) errors.push(`root HTML missing metadata: ${needle}`);
+    }
     if (/deals-library\/v1["']\s*[:=]/i.test(html)) warnings.push('root HTML appears to embed reader library state key');
   }
 
   for (const market of manifest.markets || []) {
     if (!files.includes(market.file)) errors.push(`manifest target missing: ${market.file}`);
   }
-  for (const required of ['data/manifest.json', 'data/featured.json', 'ownership.schema.json', 'agent-instructions.md', 'llms.txt', 'assets/app.js', 'assets/agent-api.js', 'assets/style.css']) {
+  for (const required of ['data/manifest.json', 'data/featured.json', 'ownership.schema.json', 'agent-instructions.md', 'llms.txt', 'assets/app.js', 'assets/agent-api.js', 'assets/style.css', 'og/index.jpg', 'og/library.jpg']) {
     if (!files.includes(required)) errors.push(`required output missing: ${required}`);
+  }
+  for (const image of ['og/index.jpg', 'og/library.jpg']) {
+    const imagePath = path.join(distRoot, image);
+    if (fs.existsSync(imagePath)) {
+      const bytes = fs.readFileSync(imagePath);
+      if (bytes.length < 5_000 || bytes[0] !== 0xff || bytes[1] !== 0xd8) errors.push(`OpenGraph image is missing or not a substantive JPEG: ${image}`);
+    }
   }
   if (files.includes('agent-instructions.md')) {
     const instructions = fs.readFileSync(path.join(distRoot, 'agent-instructions.md'), 'utf8');

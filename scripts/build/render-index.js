@@ -59,7 +59,7 @@ export function renderIndex({ featured, manifest, generatedAt, items = [] }) {
 
   const body = `  <section class="hero">
     <h1>What is on sale right now?</h1>
-    <p>A static UK games-deals dashboard built from first-party storefront data, focused on things you do not already own or reject — with lowest-seen price signals as the cache matures. The page is useful without JavaScript; client-side data then adds filtering and your own library state.</p>
+    <p>A static UK games-deals dashboard built from first-party storefront data, focused on things you do not already own or reject — with lowest-seen price signals as the cache matures. Client-side only.</p>
     <p class="generated-at">Data generated ${escapeHtml(formatDateTime(generatedAt))}.</p>
   </section>
 
@@ -130,6 +130,9 @@ ${sourceStatusHtml(manifest)}
     title: 'Deals — what is on sale right now',
     description: 'A static UK games-deals dashboard with client-owned library matching.',
     body,
-    pageClass: 'home-page'
+    pageClass: 'home-page',
+    route: '',
+    imageRoute: 'og/index.jpg',
+    imageAlt: 'Deals opengraph card for a UK games-deals dashboard with client-owned library state.'
   });
 }

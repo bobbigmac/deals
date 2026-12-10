@@ -1,6 +1,7 @@
 import { escapeHtml } from '../cache/io.js';
+import { metadataTags } from './site-metadata.js';
 
-export function pageLayout({ title, description, body, depth = 0, pageClass = '' }) {
+export function pageLayout({ title, description, body, depth = 0, pageClass = '', route = '', imageRoute = 'og/index.jpg', imageAlt = '' }) {
   const prefix = depth ? '../'.repeat(depth) : './';
   return `<!doctype html>
 <html lang="en-GB">
@@ -8,7 +9,8 @@ export function pageLayout({ title, description, body, depth = 0, pageClass = ''
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(title)}</title>
-  <meta name="description" content="${escapeHtml(description)}">
+${metadataTags({ title, description, route, imageRoute, imageAlt })}
+  <meta name="theme-color" content="#0e1114">
   <meta name="color-scheme" content="dark light">
   <meta name="llms:description" content="Static games-deals dashboard with reader-owned library state; no accounts, credentials, or server-side personal data.">
   <meta name="llms:instructions" content="Read agent-instructions.md and ownership.schema.json before generating or injecting user library state. Prefer the formal window.dealsAgent browser API over scraping or synthesising clicks.">
@@ -29,6 +31,8 @@ Do not collect or transmit credentials, cookies, tokens, payment data or unrelat
       try {
         var settings = JSON.parse(localStorage.getItem('deals-settings/v1') || '{}');
         if (settings.theme) document.documentElement.dataset.theme = settings.theme;
+        var themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor && settings.theme === 'light') themeColor.setAttribute('content', '#f5f3ee');
       } catch (_) {}
     }());
   </script>

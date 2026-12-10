@@ -6,6 +6,7 @@ import { renderLibraryPage } from './build/render-library-page.js';
 import { renderMiscFiles } from './build/render-misc.js';
 import { writePublishData } from './build/render-data.js';
 import { validateDist } from './build/validate.js';
+import { writeOpenGraphImages } from './build/og-images.js';
 import { nowIso, writeJsonAtomic } from './cache/io.js';
 
 const ROOT = process.cwd();
@@ -30,6 +31,7 @@ async function main() {
   }));
   writeText(path.join(DIST_ROOT, 'library', 'index.html'), renderLibraryPage());
   renderMiscFiles(DIST_ROOT);
+  await writeOpenGraphImages(DIST_ROOT);
 
   const validation = validateDist(DIST_ROOT, publish.manifest);
   writeJsonAtomic(path.join(DIST_ROOT, 'build-report.json'), {

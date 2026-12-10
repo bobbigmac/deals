@@ -62,6 +62,9 @@ Storefront evidence acquisition summary; full instructions are in ../agent-instr
     description: 'Import user-owned game library state into the static deals dashboard.',
     body,
     depth: 1,
-    pageClass: 'library-page'
+    pageClass: 'library-page',
+    route: 'library/',
+    imageRoute: 'og/library.jpg',
+    imageAlt: 'Deals library import opengraph card explaining that reader library state stays local.'
   });
 }

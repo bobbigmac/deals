@@ -489,7 +489,14 @@ dist/
   agent-instructions.md
   sitemap.xml
   robots.txt
+  og/
+    index.jpg
+    library.jpg
 ```
+
+### Metadata and OpenGraph cards
+
+HTML pages carry canonical URLs, author/description metadata, OpenGraph/Twitter card tags and small JSON-LD documents. `og/index.jpg` and `og/library.jpg` are deterministic 1200×630 JPEG cards rendered at build time with `sharp`; they use stable site positioning rather than volatile deal counts/prices because social platforms cache cards aggressively. Validation requires both metadata tags and substantive JPEG outputs.
 
 ### `index.html`
 

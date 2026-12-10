@@ -72,6 +72,8 @@ scripts/
     render-library-page.js        library import/export page and scoped guidance
     render-data.js                publish JSON artifacts from cache
     render-misc.js                llms.txt, agent instructions, schema, sitemap
+    site-metadata.js              canonical/OpenGraph/Twitter/JSON-LD head metadata
+    og-images.js                  static 1200x630 OpenGraph JPEG renderer
     validate.js                   static output validation
   cache/
     io.js                         atomic JSON/file helpers, money/title normalization
@@ -378,6 +380,8 @@ dist/
   llms.txt
   robots.txt
   sitemap.xml
+  og/index.jpg
+  og/library.jpg
 ```
 
 Root HTML must be meaningful without JavaScript. It contains generic pre-rendered deal rows, source status, filters and library explanation. JSON hydration then expands the full market data client-side.
@@ -389,6 +393,7 @@ Root HTML must be meaningful without JavaScript. It contains generic pre-rendere
 - pre-rendered deal cards in root HTML;
 - generic heading;
 - machine-discovery meta/bootstrap;
+- canonical/OpenGraph/Twitter/JSON-LD metadata and substantive generated JPEG cards;
 - scoped dashboard instructions;
 - Own/Reject controls;
 - required JSON/HTML/asset files;
