@@ -116,7 +116,7 @@ Useful evidence:
 - installed games under XboxGames or Microsoft Store package state;
 - title-only rows resolved against the offline Xbox catalogue in \`data/catalog/xbox.json\` or, for one as-needed detail lookup, the documented DisplayCatalog endpoint.
 
-The Xbox web library is an access/entitlement surface, not a complete console-owned-games export. Do not treat its **Owned** count as total account ownership: the web surface appears cloud/Play Anywhere/ROG-Ally oriented and can be much smaller than the console's owned-library count. Collect what is visible, mark the coverage gap, and use order history/TrueAchievements-style peer evidence only as supporting evidence.
+The Xbox web library is an access/entitlement surface, not a complete console-owned-games export. Do not treat its **Owned** count as total account ownership: the web surface appears cloud/Play Anywhere/ROG-Ally oriented and can be much smaller than the console's owned-library count. Collect what is visible, mark the coverage gap, and use order history plus TrueAchievements-style title-level evidence to fill labelled gaps without pretending either is a complete entitlement export.
 
 For the web library:
 
@@ -207,9 +207,9 @@ Observed browser behaviour:
 
 Steam library entries prove presence in the account library surface, not purchase receipts. Free licenses, family sharing and removed licenses can create exceptions. Exact \`appid\` remains the correct canonical ID.
 
-### TrueAchievements peer validation data
+### TrueAchievements title-level ownership/access evidence
 
-TrueAchievements can corroborate Xbox game presence and platform variants, but it is not proof of ownership. Use it only as peer/validation evidence unless the user explicitly marks rows themselves.
+TrueAchievements is not a storefront entitlement API or receipt source. Its collection rows are still useful user-visible evidence: an explicit Owned/Games with Gold label is durable-ownership evidence for title-level suppression, Game Pass/EA Play-style labels are subscription/access evidence, and earned achievements corroborate that the account has played the achievement list. Do not turn these rows into product-ID or receipt claims. Prefer first-party exact-ID rows where they exist; use TrueAchievements only to add otherwise-unevidenced titles or as corroborating evidence.
 
 Observed collection procedure:
 
@@ -218,7 +218,7 @@ Observed collection procedure:
 3. Paginate with the page's own controls. They call \`AJAXList.Buttons('oGameCollectionP','<page>')\` and issue POST XHRs to the same page with \`executeformfunction&function=AjaxList&params=...\`. Do not copy/replay those parameter strings outside the browser session.
 4. Extract the rendered table rows: TrueAchievements row/game ID where exposed, title, game URL, platform icon label, TA/GS/achievement counts, completion percent, rating, time played, started/completed/last-win text, ownership label, play status and notes/contest indicators.
 5. Ownership labels include values such as Owned, Xbox Game Pass, PC Game Pass, EA Play, Games with Gold and deprecated Game Pass states. These are TrueAchievements/user/site labels, not Microsoft entitlement records.
-6. Keep platform variants distinct. Compare with Xbox data by exact title only as lower-confidence corroboration unless a stronger shared identifier is separately available.
+6. Keep the raw platform variant in evidence. TrueAchievements often uses trailing parenthetical platform/region/year labels to distinguish achievement lists; when importing for cross-store ownership suppression, strip those source-specific disambiguators from the canonical title, retain the raw title as metadata/alias, and dedupe titles already evidenced by first-party rows. Do not use fuzzy matching to make them fit.
 
 ## Evidence quality rules
 
@@ -322,6 +322,13 @@ Do not expose the debugging port beyond localhost. If a login/captcha/consent wa
 3. Exact cross-store normalized title/alias matching is intentional ownership suppression: if the user owns a game anywhere, the dashboard does not need to tell them it is on sale elsewhere. This is title-level ownership evidence, not a claim that two storefront SKUs are identical.
 4. Offline catalogue ID resolution accepts exact normalized titles and explicit aliases only. It never accepts prefix/fuzzy matches automatically because sequels, editions, bundles and DLC often share the start of a title.
 5. Manual actions in the browser outrank generated lower-confidence matches.
+
+## Current deal-card/filter semantics
+
+- Cards intentionally show the discount badge on the image and the current price in the body; they do not repeat RRP, discount percentage or absolute savings in the price line.
+- Sale expiry appears only inside the final seven days, as a compact red-flag day count.
+- Exact same-title sales in multiple storefronts may display colour-coded per-store price chips; the cheapest current same-currency price is marked as best. This is exact-title comparison, not SKU identity matching.
+- DLC/add-on hiding is enabled by default. Classification comes from storefront metadata where available plus conservative explicit DLC/add-on/pass title phrases. It is a noise filter, not a complete content taxonomy; users can show DLC with the filter toggle.
 `;
 
 export function renderMiscFiles(distRoot) {

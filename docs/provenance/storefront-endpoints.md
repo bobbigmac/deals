@@ -26,7 +26,7 @@ Validated browser-session surfaces:
 - Nintendo transactions: `https://ec.nintendo.com/my/transactions/1` — ten rows per page, visible two-year window, React transaction fragments, no storefront product IDs. GraphQL URLs can carry `idToken` values and must not be copied or replayed.
 - Steam account games: `https://steamcommunity.com/id/<vanity>/games?tab=all` — virtualized UI but full in-page games array with exact app IDs. Do not replay protobuf-shaped client endpoints outside the page.
 - Google Play: Google Takeout limited to Google Play Store purchase history is the repeatable path; existing saved library/order HTML can be parsed offline when available.
-- TrueAchievements collection: `https://www.trueachievements.com/gamer/<gamertag>/gamecollection` — peer/validation data through native AJAX pagination, not ownership proof and not a first-party entitlement source.
+- TrueAchievements collection: `https://www.trueachievements.com/gamer/<gamertag>/gamecollection` — title-level ownership/access evidence through native AJAX pagination, not receipt proof and not a first-party entitlement source. Owned/Games with Gold labels can suppress as ownership; Game Pass/EA Play-style labels are access.
 
 Common constraints: use the user's existing browser tab; serial pacing; capture network only as provenance; never persist cookies, authorization headers, bearer/id tokens or replayable session URLs; stop on 401/403/418/429, CAPTCHA/bot checks, unusual redirects or repeated network failure.
 
@@ -314,7 +314,7 @@ This project mirrors the small Ephellon Xbox/PlayStation/Nintendo catalogues int
 
 ### Xbox reviews as-needed endpoint
 
-The neighbouring `/home/bobbigmac/projects/xbox-reviews-complaint` project verified the public Xbox review endpoint used by the web store:
+A neighbouring Xbox-review investigation project verified the public Xbox review endpoint used by the web store:
 
 ```http
 GET https://emerald.xboxservices.com/xboxcomfd/ratingsandreviews/summaryandreviews/{productId}?locale=en-GB&orderBy=MostRecent&itemCount=25&starFilter=NoFilter

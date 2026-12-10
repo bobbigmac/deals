@@ -170,10 +170,10 @@ The client can support richer data locally:
 
 The right direction is IndexedDB or a durable browser database layer, not a server. A useful reference implementation exists in the neighbouring GUDgle/Gud.tools project:
 
-- `/home/bobbigmac/projects/gud-tools/src/platform/db.ts` — SQLite WASM in a web worker, OPFS persistence through `opfs-sahpool`, asynchronous transport contract, fallback behaviour and explicit “no synchronous SQLite on the JS thread” invariant;
-- `/home/bobbigmac/projects/gud-tools/public/gud-db-worker.mjs` — worker boot/protocol example;
-- `/home/bobbigmac/projects/gud-tools/src/lib/podcasts/repository/ops/opml.ts` — disciplined import/export transformation boundary;
-- `/home/bobbigmac/projects/gud-tools/src/platform/export-file.ts` — browser download/export helper pattern.
+- `src/platform/db.ts` in that project — SQLite WASM in a web worker, OPFS persistence through `opfs-sahpool`, asynchronous transport contract, fallback behaviour and explicit “no synchronous SQLite on the JS thread” invariant;
+- `public/gud-db-worker.mjs` — worker boot/protocol example;
+- `src/lib/podcasts/repository/ops/opml.ts` — disciplined import/export transformation boundary;
+- `src/platform/export-file.ts` — browser download/export helper pattern.
 
 That project is a design reference, not necessarily a dependency. Deals should choose the smallest persistence layer that preserves these properties:
 

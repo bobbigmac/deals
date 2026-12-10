@@ -380,7 +380,7 @@ dist/
 
 Root HTML must be meaningful without JavaScript. It contains generic pre-rendered deal rows, source status, filters and library explanation. JSON hydration then expands the full market data client-side.
 
-`render-data.js` publishes compact item records with current price/offers, flags, `priceObservation`, first/last changed timestamps and manifest coverage/degradation data. Cache internals and lifecycle shards are not copied into `dist`.
+`render-data.js` publishes compact item records with current price/offers, flags, `priceObservation`, first/last changed timestamps and manifest coverage/degradation data. It normalises `kind` for DLC/add-on filtering from storefront metadata where available plus conservative explicit DLC/pass/add-on title phrases; this is a noise filter, not a complete taxonomy. Cache internals and lifecycle shards are not copied into `dist`.
 
 `validate.js` currently checks, at minimum:
 
@@ -500,9 +500,10 @@ Nintendo:
 
 TrueAchievements:
 
-- `trueachievements.com/gamer/<gamertag>/gamecollection` is peer/validation evidence, not ownership proof.
+- `trueachievements.com/gamer/<gamertag>/gamecollection` is title-level ownership/access evidence, not receipt or first-party entitlement proof.
 - Export may be pro-gated. Use the page's native AJAX pagination and rendered table rows only; do not copy/replay `executeformfunction` requests outside the browser.
-- Platform variants and ownership labels are useful corroboration, especially for Xbox coverage gaps, but must not override first-party entitlement evidence.
+- Owned/Games with Gold labels are durable-ownership evidence for suppression; Game Pass/EA Play-style labels are subscription/access evidence; earned achievements corroborate play. These rows must not override first-party exact-ID evidence or become product-ID claims.
+- TA trailing parenthetical platform/region/year labels are achievement-list disambiguators. Strip them only for canonical title comparison, retain raw title/platform metadata, and import TA rows only where they add titles not already evidenced by first-party store data.
 
 ## 14. Machine layer for user-controlled local agents
 
@@ -574,13 +575,14 @@ Current controls:
 - minimum/maximum price;
 - store checkboxes generated from the manifest;
 - lowest-seen-only filter;
+- hide DLC/add-ons, enabled by default;
 - hide owned/subscription;
 - show rejected;
 - active-filter summary;
 - clear filters;
 - shareable URL query state.
 
-Every card has immediate `Own`, `Reject` and `Watch` buttons. Cards show discount percentage, absolute savings, platform chips, source label, expiry when known and lowest-seen signal when applicable.
+Every card has immediate `Own`, `Reject` and `Watch` buttons. Cards keep the discount badge on the image, show only the current price in the body, colour-code platform chips by storefront, and show expiry only as a red-flag day count inside the final seven days. Exact same-title sales in multiple storefronts show colour-coded price chips only in that case, with the cheapest same-currency price marked. Cards do not repeat the discount percentage beside the price, show RRP, or show absolute savings as noise; absolute savings remains a sort mode.
 
 Offline catalogue search results are separate from current deals and must be labelled “catalogue matches, not current deals”. They include IDs for agent follow-up. They never use stale upstream prices.
 
@@ -679,10 +681,10 @@ Important distinctions:
 
 Persistence direction: the client now stores the canonical library in IndexedDB when available, migrates the old `deals-library/v1` localStorage key, and falls back to localStorage/memory only when IndexedDB is unavailable. Settings remain small localStorage state. Richer client-side datasets can move further toward OPFS/SQLite-style durable local storage with explicit schema versions and import/export bundles. The Gud.tools repo contains useful design references rather than mandatory dependencies:
 
-- `/home/bobbigmac/projects/gud-tools/src/platform/db.ts` — SQLite WASM worker + OPFS persistence pattern;
-- `/home/bobbigmac/projects/gud-tools/public/gud-db-worker.mjs` — worker protocol example;
-- `/home/bobbigmac/projects/gud-tools/src/lib/podcasts/repository/ops/opml.ts` — import/export transformation boundary;
-- `/home/bobbigmac/projects/gud-tools/src/platform/export-file.ts` — browser download/export helper pattern.
+- `src/platform/db.ts` in Gud.tools — SQLite WASM worker + OPFS persistence pattern;
+- `public/gud-db-worker.mjs` in Gud.tools — worker protocol example;
+- `src/lib/podcasts/repository/ops/opml.ts` in Gud.tools — import/export transformation boundary;
+- `src/platform/export-file.ts` in Gud.tools — browser download/export helper pattern.
 
 Do not implement a plugin runtime as arbitrary remote code execution. Start with declarative manifests, provenance notes, canonical output schemas and local/user-controlled execution.
 

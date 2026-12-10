@@ -90,6 +90,7 @@ Default reader preferences are generic and never server-personalised. Initial se
 | Sort | storefront order |
 | Ignored/rejected items | hidden |
 | Owned/subscription items | hidden |
+| DLC/add-on items | hidden |
 | Lowest-seen only | off |
 | Price minimum/maximum | unset |
 | Minimum discount | 0% |
@@ -109,7 +110,9 @@ The first version needs these features, not a toy table:
 - lowest-seen-only filtering, with labels explicitly constrained to the cache observation window rather than claiming universal all-time-low history;
 - owned/subscription/wishlist/ignored/watch badges;
 - prominent per-item Own/Reject controls plus Watch, all usable without imported data;
-- hide/show owned and hide/show rejected controls;
+- hide/show owned, hide/show DLC and hide/show rejected controls;
+- compact deal cards that do not repeat the image discount badge in the price line, omit RRP/absolute-saving noise, and show expiry only as a red-flag day count inside the final week;
+- exact same-title cross-store sale detection, with colour-coded per-store price chips only when multiple stores actually have the same title on sale and the cheapest same-currency price marked;
 - active-filter summary, clear-filter control and shareable URL query state;
 - import, paste, export and clear library controls;
 - match-confidence display for title-only matches;
@@ -212,10 +215,11 @@ Different platforms provide different evidence quality:
 | Store | Practical local/box evidence | Caution |
 | --- | --- | --- |
 | Steam | `steamapps/appmanifest_*.acf`, `libraryfolders.vdf` | installed, not necessarily currently owned in the same account if libraries are shared |
-| Xbox PC | installed package manifests/XboxGames folders, Microsoft Store package state | installation or subscription access is not permanent ownership |
+| Xbox PC | installed package manifests/XboxGames folders, Microsoft Store package state, existing authenticated web-library/order pages through localhost CDP | installation or subscription access is not permanent ownership; the web library can be a cloud/Play Anywhere subset rather than the console-owned total |
+| TrueAchievements | existing authenticated game-collection page through localhost CDP | title-level ownership/access evidence only: Owned/Games with Gold can suppress as ownership, Game Pass/EA Play-style labels are access, achievement rows corroborate play, and none of it is receipt/product-ID proof |
 | Google Play | Google Takeout with only Google Play Store selected, processing only `Takeout/Google Play Store/Purchase History.json`; package inventories only as secondary evidence | purchase rows usually lack package IDs; in-app purchases/subscriptions are not proof of base-game ownership; never process payment/order/device/settings data |
-| PlayStation | account/export data where available; local console storage is not generally accessible | title match may be the only practical evidence |
-| Nintendo | account/export data where available; console-local data is not generally accessible | title match may be the only practical evidence |
+| PlayStation | account/export data where available, or the existing authenticated purchased-library page through localhost CDP | title match may be the only practical evidence for some rows |
+| Nintendo | account/export data where available, or the existing authenticated transaction-history page through localhost CDP | visible transaction windows are incomplete; storefront product IDs usually are not exposed |
 
 The format permits imperfect evidence because the alternative is pretending all matches are exact. Agents should set `confidence` and `evidence.type` accurately. Offline catalogue resolution uses exact normalized titles plus explicit operator/LLM-curated aliases only. Do not use fuzzy scoring or automatic prefix acceptance; write unresolved rows to a private dump, read that dump, curate aliases, and re-import. Unknown names may remain unresolved.
 

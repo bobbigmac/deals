@@ -554,7 +554,7 @@ Market files are compact publish records, not the entire cache lifecycle. They i
 }
 ```
 
-Cache-only lifecycle and adapter diagnostics do not belong in the boot payload.
+Cache-only lifecycle and adapter diagnostics do not belong in the boot payload. Published `kind` is a display/filter classification, not a complete product taxonomy: storefront metadata is used where reliable, with conservative explicit DLC/add-on/pass title phrases as a fallback because several feeds either omit kind data or use inconsistent product-type labels. The client hides `kind:"dlc"` rows by default as noise reduction; users can show them, and unknown/ambiguous rows remain `game` rather than being guessed away.
 
 ### Split loading
 
