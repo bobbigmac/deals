@@ -190,7 +190,10 @@ Exact manual actions on deal keys outrank imported title-level matches. When two
 2. store+title beats cross-store title;
 3. `manual` beats generated entries at the same confidence level;
 4. newer `updatedAt`/`importedAt` wins within the same class;
-5. exact cross-store title/alias ownership is intentional suppression evidence, not a claim that storefront SKUs are identical.
+5. exact cross-store title/alias ownership is intentional suppression evidence, not a claim that storefront SKUs are identical;
+6. after exact-title matching, the same store-then-cross-store order is repeated with a deliberately small packaging-normalised ownership key.
+
+That packaging key strips only explicit platform labels and common edition suffixes such as Standard/Deluxe/Premium/Definitive/Complete/Ultimate/Special/Anniversary/GOTY/Gold/Platinum/Enhanced/Console Edition. It does not strip subtitles, remaster/remake markers, sequel numbers, bundle names or DLC/pass wording. Those cases require explicit operator/LLM-curated aliases.
 
 This is necessary because user agents will not always be able to prove ownership cleanly. Installation is not the same thing as entitlement.
 

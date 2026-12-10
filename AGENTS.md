@@ -452,7 +452,10 @@ Matching precedence:
 1. exact `dealKey` / manual action;
 2. exact store + ID;
 3. exact store + normalized title, including explicit operator-supplied `aliases`;
-4. exact cross-store normalized title or explicit alias.
+4. exact cross-store normalized title or explicit alias;
+5. the same store-then-cross-store order using only the small packaging-normalised ownership key.
+
+The packaging-normalised ownership key strips only explicit platform labels and common edition suffixes such as Standard/Deluxe/Premium/Definitive/Complete/Ultimate/Special/Anniversary/GOTY/Gold/Platinum/Enhanced/Console Edition. It does not strip subtitles, remaster/remake markers, sequel numbers, bundle names or DLC/pass wording. Those cases require explicit aliases.
 
 Manual browser actions outrank generated lower-confidence matches. Cross-store exact-title ownership is intentional suppression evidence: if the user owns a game on one storefront, the dashboard does not need to tell them it is on sale elsewhere. This is title-level matching, not proof that two SKUs are identical.
 
