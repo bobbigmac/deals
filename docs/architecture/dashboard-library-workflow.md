@@ -1,0 +1,367 @@
+# Dashboard, library import, and workflow architecture
+
+This document is the implementation contract for the first version. It combines the static-site behaviour borrowed from the blog/news projects with the data/cache design in `data-cache.md`.
+
+## Project shape
+
+The repository follows the blog pattern: thin orchestrators with real behaviour in focused modules.
+
+```text
+scripts/
+  build.js                     thin build orchestrator
+  pipeline.js                  thin ingest orchestrator
+  build/
+    config.js
+    files.js
+    layout.js
+    render-index.js
+    render-library-page.js
+    render-data.js
+    render-misc.js
+    validate.js
+  cache/
+    io.js                      atomic JSON read/write
+    shards.js                  stable shard routing/loading
+    merge.js                   lifecycle-aware item merge
+    planner.js                 block scheduling/backoff
+    status.js                  public source status derivation
+    validate.js
+  catalog/
+    ephellon.js                compact reference-catalogue import/sharding
+  sources/
+    registry.js                checked-in source-market definitions
+    http.js                    bounded fetch helpers, timeouts, retries
+    nintendo.js
+    playstation.js
+    xbox.js
+    google-play.js
+    steam.js                   optional/bounded
+  library/
+    schema.js                  shared ownership schema helpers
+src/
+  assets/
+    app.js                     browser boot/orchestration
+    library.js                 import/export/matching/CDP API
+    view.js                    rendering and filtering
+    state.js                   localStorage state
+    style.css
+test/
+  fixtures/
+  *.test.js
+docs/
+  architecture/
+  provenance/
+config/
+  sources.json
+```
+
+No runtime framework is needed. Node 22 built-ins cover fetch, crypto, tests and file operations. Keeping dependencies near zero is a feature for a project whose value is long-lived unattended operation.
+
+## Static publishing contract
+
+### Root page
+
+`dist/index.html` must be meaningful before JavaScript:
+
+- generic title and explanatory text;
+- source freshness/coverage summary;
+- server-rendered deal rows for every enabled market;
+- transparent sections such as storefront order, largest discount and ending soon when expiry exists;
+- a noscript-readable link to `data/manifest.json` and market JSON files;
+- no reader-owned state.
+
+The pre-rendered rows are deliberately duplicated into `data/featured.json` so browser code can hydrate/enhance the same slice without waiting for every market shard.
+
+### Client boot
+
+1. Read the server-rendered rows as the initial visible content.
+2. Fetch `data/manifest.json`.
+3. Load small/high-priority market JSON files immediately; lazy-load the rest when needed.
+4. Apply reader settings and library state from `localStorage`.
+5. Re-render atomically rather than progressively shuffling rows.
+
+Default reader preferences are generic and never server-personalised. Initial settings:
+
+| Setting | Default |
+| --- | --- |
+| Stores | all enabled |
+| Sort | storefront order |
+| Ignored items | hidden |
+| Owned items | shown with badge |
+| Minimum discount | 0% |
+| Search | empty |
+
+Settings live in `localStorage` under `deals-settings/v1`. Imported/manual library state lives under `deals-library/v1`. Neither key is read or written by the build.
+
+## Dashboard behaviour
+
+The first version needs these features, not a toy table:
+
+- search across title, publisher/developer and platform;
+- source/store checkboxes generated from the manifest;
+- platform filtering where platforms are present;
+- sort by storefront order, largest discount, lowest price, ending soon, title;
+- owned/subscription/wishlist/ignored badges;
+- per-item state controls that do not require imported data;
+- hide/show owned and hide/show ignored controls;
+- import, paste, export and clear library controls;
+- match-confidence display for title-only matches;
+- source degradation/freshness warnings;
+- lazy catalogue-only search results for substantive queries, clearly separated from current deals and labelled as reference lookups rather than prices;
+- accessible semantic rows/cards, keyboard-operable controls and visible focus states.
+
+The UI can be compact, but controls must be real controls rather than click-handled decorative divs.
+
+## Ownership/library format
+
+Canonical schema name:
+
+```text
+bobdavies.deals/library/v1
+```
+
+Canonical document:
+
+```json
+{
+  "schema": "bobdavies.deals/library/v1",
+  "generatedAt": "2026-12-10T04:00:00.000Z",
+  "agent": {
+    "name": "example-export-agent",
+    "version": "1"
+  },
+  "items": [
+    {
+      "store": "steam",
+      "id": "1091500",
+      "title": "Cyberpunk 2077",
+      "state": "owned",
+      "confidence": "exact-id",
+      "evidence": {
+        "type": "local-steamapps",
+        "detail": "steamapps/appmanifest_1091500.acf"
+      }
+    }
+  ],
+  "preferences": []
+}
+```
+
+### Required and optional item fields
+
+| Field | Requirement | Notes |
+| --- | --- | --- |
+| `store` | required | `xbox`, `steam`, `playstation`, `nintendo`, `google-play`, or future source ID |
+| `state` | required | `owned`, `subscription`, `wishlist`, `ignored`, `watch` |
+| `id` | optional but preferred | exact storefront ID where known |
+| `title` | optional but strongly recommended | needed for human inspection and title matching |
+| `confidence` | optional | `exact-id`, `store-title`, `cross-title`, `manual`, `uncertain` |
+| `evidence` | optional | machine-generated provenance; no credentials or private paths beyond what the user chooses to keep |
+| `aliases` | optional | alternate titles/edition names |
+
+At least one of `id` or `title` is required.
+
+### State semantics
+
+| State | Dashboard effect |
+| --- | --- |
+| `owned` | badge; optionally hidden by reader setting |
+| `subscription` | badge distinct from ownership; optionally hidden |
+| `wishlist` | highlighted; never hidden as owned |
+| `ignored` | hidden by default |
+| `watch` | highlighted even when not owned |
+
+### Conflict resolution
+
+Exact manual actions on deal keys outrank imported title-level matches. When two imported entries conflict for the same deal:
+
+1. exact store+id beats store+title;
+2. store+title beats cross-store title;
+3. `manual` beats generated entries at the same confidence level;
+4. newer `updatedAt`/`importedAt` wins within the same class;
+5. the UI exposes conflicts rather than silently merging them away.
+
+This is necessary because user agents will not always be able to prove ownership cleanly. Installation is not the same thing as entitlement.
+
+## Agent-friendly imports
+
+The browser importer accepts:
+
+1. canonical JSON;
+2. JSON arrays of item-like objects;
+3. CSV with header `store,id,title,state`;
+4. newline text in forms such as:
+   - `steam:1091500:Cyberpunk 2077`
+   - `xbox:BX3M8L83BBRW:Cyberpunk 2077`
+   - `playstation:"The Last of Us Part II":owned`
+
+Forgiving formats are normalized into canonical JSON in the browser. The user can inspect and export the normalized state. The importer must not upload anything.
+
+### Evidence expectations for local agents
+
+Different platforms provide different evidence quality:
+
+| Store | Practical local/box evidence | Caution |
+| --- | --- | --- |
+| Steam | `steamapps/appmanifest_*.acf`, `libraryfolders.vdf` | installed, not necessarily currently owned in the same account if libraries are shared |
+| Xbox PC | installed package manifests/XboxGames folders, Microsoft Store package state | installation or subscription access is not permanent ownership |
+| Google Play | Android package inventory, Google Takeout/account exports where available | installed/free apps are not proof of paid ownership |
+| PlayStation | account/export data where available; local console storage is not generally accessible | title match may be the only practical evidence |
+| Nintendo | account/export data where available; console-local data is not generally accessible | title match may be the only practical evidence |
+
+The format permits imperfect evidence because the alternative is pretending all matches are exact. Agents should set `confidence` and `evidence.type` accurately.
+
+## CDP injection contract
+
+The client exposes a stable global API after boot:
+
+```js
+window.dealsLibrary.importState(objectOrText, {
+  source: 'cdp',
+  merge: true
+})
+window.dealsLibrary.exportState()
+window.dealsLibrary.clearState()
+window.dealsLibrary.summary()
+```
+
+`importState` returns a structured summary:
+
+```json
+{
+  "ok": true,
+  "imported": 123,
+  "merged": 120,
+  "rejected": 3,
+  "matched": 96,
+  "warnings": []
+}
+```
+
+A CDP agent can call this through `Runtime.evaluate` in the open Deals tab. The public `agent-instructions.md` artifact should include the exact pattern:
+
+```js
+const expression = `window.dealsLibrary.importState(${JSON.stringify(JSON.stringify(libraryDocument))}, { source: 'cdp', merge: true })`;
+```
+
+The double stringification is intentional: the outer string is the JavaScript string literal evaluated by the page; the inner string is passed as text to the importer. Agents may also pass an object directly if their CDP bridge supports `returnByValue` object serialization.
+
+This is a page API, not a scraping hack. It avoids simulating hundreds of clicks and keeps credentials out of the project entirely.
+
+## Pipeline workflow contract
+
+Workflow file: `.github/workflows/deploy.yml`.
+
+Triggers:
+
+- pushes to `main` that change application/pipeline code;
+- three or four scheduled runs per day at odd UTC minutes;
+- `workflow_dispatch` with:
+  - `source` optional source-market ID;
+  - `full_refresh` boolean;
+  - `skip_publish` boolean for diagnostics.
+
+Permissions:
+
+```yaml
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+```
+
+`contents: write` is required only for the machine cache branch. The workflow never commits to `main`.
+
+### Run behaviour
+
+| Trigger | Ingest? | Publish? | Save cache? |
+| --- | --- | --- | --- |
+| push to main | no | yes | no |
+| schedule | yes | yes | yes |
+| manual full/source | selected yes | yes unless `skip_publish` | yes |
+
+Steps:
+
+1. checkout;
+2. setup Node 22;
+3. `npm ci`;
+4. restore `cache/` from `origin/cache-data` when present;
+5. refresh stale reference catalogues according to `config/catalogs.json` (normally monthly, not every run);
+6. run the block planner and due source adapters;
+7. validate cache;
+8. build static output;
+9. validate output;
+10. upload the Pages artifact with one-day retention;
+11. save cache to the one-commit `cache-data` branch;
+12. deploy Pages.
+
+Cache save must run even when one or more source blocks fail, provided the job was not cancelled mid-write. The pipeline process itself should treat per-source failure as data/state, not as a process crash. It should only exit nonzero for infrastructure failures such as inability to write state.
+
+### Cache branch policy
+
+The workflow uses a dedicated orphan `cache-data` branch:
+
+- contains only `cache/` machine state;
+- rewritten as one commit per run;
+- force-pushed by automation;
+- never used as source code;
+- never merged into `main`.
+
+Force-pushing this branch is deliberate retention policy. It avoids unbounded git-history growth from rolling JSON state. The operational risk is limited because cache is reproducible state, while `main` is never rewritten.
+
+## Source adapter contract
+
+Every adapter implements the same interface:
+
+```js
+export async function collect(block, context) {
+  return {
+    blockId: block.id,
+    market: block.market,
+    status: 'success' | 'partial' | 'failed',
+    coverage: {
+      mode: 'full' | 'sample' | 'page' | 'fallback',
+      complete: true | false,
+      expectedRows: null,
+      fetchedRows: 0
+    },
+    items: [],
+    warnings: [],
+    metrics: {
+      requests: 0,
+      bytes: 0,
+      durationMs: 0
+    }
+  };
+}
+```
+
+Adapters do not write cache directly. The merge layer owns persistence. This separation is what makes validation, retries, tests and partial coverage consistent across markets.
+
+## Initial source order
+
+Implementation order follows data quality and risk:
+
+1. Nintendo: direct compact JSON, complete discount fields, no detail calls.
+2. PlayStation: strong category feed, anti-CSRF header, large pages.
+3. Xbox: strong detail API but uncertain discovery path locally.
+4. Google Play: small HTML collection parser, partial coverage.
+5. Steam: optional bounded sample because the user values it less and the long tail is huge.
+
+This is not a claim that all five must be perfect in the first pass. It is the order that proves infrastructure with the least brittle sources first.
+
+## Definition of done for the first implementation
+
+The first implementation is complete only when all of these are true:
+
+- the cache primitives, planner, merge logic and validation exist as tested modules;
+- at least Nintendo, PlayStation, Xbox and Google Play adapters conform to the adapter contract;
+- partial/degraded source states cannot wipe previous good data;
+- `npm run build` works offline from cache/fixtures;
+- root HTML contains generic deal rows before JavaScript;
+- market JSON artifacts and `data/manifest.json` are emitted;
+- ownership import accepts canonical JSON and at least CSV/newline forgiving formats;
+- manual per-item state controls persist locally;
+- `window.dealsLibrary` exists and is documented;
+- the workflow restores/saves the cache branch exactly as documented;
+- README explains operation, schema, agent usage and limitations without treating the project as a prototype.

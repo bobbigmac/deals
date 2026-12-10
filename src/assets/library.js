@@ -1,0 +1,255 @@
+import { clearLibrary, emptyLibrary, loadLibrary, saveLibrary } from './state.js';
+
+const VALID_STATES = new Set(['owned', 'subscription', 'wishlist', 'ignored', 'watch']);
+const CONFIDENCE_RANK = {
+  manual: 5,
+  'exact-id': 4,
+  'store-title': 3,
+  'cross-title': 2,
+  uncertain: 1
+};
+
+export function titleKey(title) {
+  return String(title || '')
+    .replace(/[™®©]/g, '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+function normalizeEntry(raw, index, source = 'import') {
+  if (!raw || typeof raw !== 'object') return { error: `row ${index + 1}: not an object` };
+  const entry = { ...raw };
+  entry.store = String(entry.store || entry.source || '').trim().toLowerCase();
+  entry.state = String(entry.state || entry.status || 'owned').trim().toLowerCase();
+  entry.id = entry.id === undefined || entry.id === null ? '' : String(entry.id).trim();
+  entry.title = String(entry.title || entry.name || '').trim();
+  if (!entry.store) return { error: `row ${index + 1}: missing store` };
+  if (!VALID_STATES.has(entry.state)) return { error: `row ${index + 1}: unsupported state ${entry.state}` };
+  if (!entry.id && !entry.title && !entry.dealKey) return { error: `row ${index + 1}: needs id, title or dealKey` };
+  entry.confidence = entry.confidence || (entry.id ? 'exact-id' : entry.store ? 'store-title' : 'uncertain');
+  entry.evidence = entry.evidence || { type: source };
+  entry.updatedAt = entry.updatedAt || new Date().toISOString();
+  if (!entry.titleKey && entry.title) entry.titleKey = titleKey(entry.title);
+  return { entry };
+}
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (quoted) {
+      if (char === '"' && text[index + 1] === '"') {
+        cell += '"';
+        index += 1;
+      } else if (char === '"') quoted = false;
+      else cell += char;
+      continue;
+    }
+    if (char === '"') quoted = true;
+    else if (char === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (char === '\n') {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else if (char !== '\r') cell += char;
+  }
+  row.push(cell);
+  rows.push(row);
+  const header = rows.shift()?.map((value) => value.trim().toLowerCase()) || [];
+  if (!header.includes('store') || !header.includes('state')) throw new Error('CSV needs at least store and state columns');
+  return rows.filter((values) => values.some((value) => value.trim())).map((values) => Object.fromEntries(header.map((key, index) => [key, values[index] || ''])));
+}
+
+function parseNewlineText(text) {
+  return text.split(/\n+/).map((line) => line.trim()).filter(Boolean).map((line) => {
+    const parts = line.split(':').map((part) => part.trim()).filter(Boolean);
+    const store = parts.shift() || '';
+    let state = 'owned';
+    if (VALID_STATES.has((parts[parts.length - 1] || '').toLowerCase())) state = parts.pop().toLowerCase();
+    if (parts.length === 1) return { store, title: parts[0], state };
+    const [id, ...titleParts] = parts;
+    return { store, id, title: titleParts.join(': '), state };
+  });
+}
+
+export function parseLibraryInput(input) {
+  if (typeof input === 'object' && input !== null) {
+    if (Array.isArray(input)) return input;
+    if (Array.isArray(input.items) || Array.isArray(input.preferences)) return [...(input.items || []), ...(input.preferences || [])];
+    throw new Error('JSON object does not contain items or preferences');
+  }
+  const text = String(input || '').trim();
+  if (!text) throw new Error('Empty library input');
+  if (text.startsWith('{') || text.startsWith('[')) {
+    const parsed = JSON.parse(text);
+    return parseLibraryInput(parsed);
+  }
+  const firstLine = text.split(/\n/, 1)[0].toLowerCase();
+  if (firstLine.includes(',') && firstLine.includes('store') && firstLine.includes('state')) return parseCsv(text);
+  return parseNewlineText(text);
+}
+
+function identity(entry) {
+  if (entry.dealKey) return `deal:${entry.dealKey}`;
+  if (entry.id) return `id:${entry.store}:${entry.id.toLowerCase()}`;
+  return `title:${entry.store}:${titleKey(entry.title)}`;
+}
+
+function chooseEntry(existing, incoming) {
+  if (!existing) return incoming;
+  const existingRank = CONFIDENCE_RANK[existing.confidence] || 0;
+  const incomingRank = CONFIDENCE_RANK[incoming.confidence] || 0;
+  if (existingRank !== incomingRank) return existingRank > incomingRank ? existing : incoming;
+  return new Date(incoming.updatedAt || 0) >= new Date(existing.updatedAt || 0) ? incoming : existing;
+}
+
+export function mergeEntries(existingEntries, importedEntries) {
+  const merged = new Map();
+  for (const entry of existingEntries) merged.set(identity(entry), entry);
+  let changed = 0;
+  for (const entry of importedEntries) {
+    const key = identity(entry);
+    const chosen = chooseEntry(merged.get(key), entry);
+    if (chosen !== merged.get(key)) changed += 1;
+    merged.set(key, chosen);
+  }
+  return { entries: [...merged.values()], changed };
+}
+
+export function importState(input, { source = 'import', merge = true } = {}) {
+  const warnings = [];
+  const rows = parseLibraryInput(input);
+  const normalized = [];
+  const rejected = [];
+  rows.forEach((row, index) => {
+    const result = normalizeEntry(row, index, source);
+    if (result.entry) normalized.push(result.entry);
+    else rejected.push(result.error);
+  });
+  const current = loadLibrary();
+  const base = merge ? current.items : [];
+  const merged = mergeEntries(base, normalized);
+  const library = saveLibrary({
+    ...current,
+    agent: { name: source, version: '1' },
+    items: merged.entries
+  });
+  window.dispatchEvent(new CustomEvent('deals-library-change', { detail: { source } }));
+  return {
+    ok: rejected.length === 0,
+    imported: normalized.length,
+    merged: merged.entries.length,
+    changed: merged.changed,
+    rejected: rejected.length,
+    rejectionReasons: rejected.slice(0, 20),
+    matched: 0,
+    warnings,
+    generatedAt: library.generatedAt
+  };
+}
+
+export function matchLibrary(items) {
+  const library = loadLibrary();
+  const direct = new Map();
+  const exactIds = new Map();
+  const storeTitles = new Map();
+  const allTitles = new Map();
+
+  for (const entry of library.items) {
+    if (entry.dealKey) direct.set(entry.dealKey, entry);
+    if (entry.store && entry.id) exactIds.set(`${entry.store}:${String(entry.id).toLowerCase()}`, entry);
+    if (entry.store && entry.titleKey) storeTitles.set(`${entry.store}:${entry.titleKey}`, entry);
+    if (entry.titleKey && !allTitles.has(entry.titleKey)) allTitles.set(entry.titleKey, entry);
+  }
+
+  const matches = new Map();
+  for (const item of items) {
+    let entry = direct.get(item.key) || exactIds.get(`${item.source}:${String(item.id).toLowerCase()}`);
+    let confidence = entry ? (entry.dealKey ? 'manual' : 'exact-id') : null;
+    if (!entry) {
+      entry = storeTitles.get(`${item.source}:${item.titleKey || titleKey(item.title)}`);
+      confidence = entry ? 'store-title' : null;
+    }
+    if (!entry) {
+      entry = allTitles.get(item.titleKey || titleKey(item.title));
+      confidence = entry ? 'cross-title' : null;
+    }
+    if (entry) matches.set(item.key, { state: entry.state, confidence, entry });
+  }
+  return matches;
+}
+
+export function summary() {
+  const library = loadLibrary();
+  const counts = {};
+  for (const entry of library.items) counts[entry.state] = (counts[entry.state] || 0) + 1;
+  return {
+    schema: library.schema,
+    generatedAt: library.generatedAt,
+    total: library.items.length,
+    counts,
+    stores: [...new Set(library.items.map((entry) => entry.store))].sort()
+  };
+}
+
+export function exportState() {
+  return loadLibrary();
+}
+
+export function clearState() {
+  clearLibrary();
+  window.dispatchEvent(new CustomEvent('deals-library-change', { detail: { source: 'clear' } }));
+  return { ok: true };
+}
+
+export function toggleDealState(item, state) {
+  const library = loadLibrary();
+  const existingIndex = library.items.findIndex((entry) => entry.dealKey === item.key && entry.state === state);
+  if (existingIndex >= 0) {
+    library.items.splice(existingIndex, 1);
+  } else {
+    library.items = library.items.filter((entry) => entry.dealKey !== item.key);
+    library.items.push({
+      store: item.source,
+      id: item.id,
+      title: item.title,
+      dealKey: item.key,
+      state,
+      confidence: 'manual',
+      evidence: { type: 'manual' },
+      updatedAt: new Date().toISOString()
+    });
+  }
+  saveLibrary(library);
+  window.dispatchEvent(new CustomEvent('deals-library-change', { detail: { source: 'manual' } }));
+  return summary();
+}
+
+export function installLibraryApi() {
+  window.dealsLibrary = {
+    importState(input, options) {
+      const result = importState(input, options);
+      const items = window.dealsDataItems || [];
+      if (items.length) {
+        const keys = new Set(matchLibrary(items).keys());
+        result.matched = keys.size;
+      }
+      return result;
+    },
+    exportState,
+    clearState,
+    summary,
+    matchLibrary
+  };
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "catalogs": [
+    {
+      "id": "xbox",
+      "enabled": true,
+      "upstream": "ephellon-game-store-catalog",
+      "upstreamPath": "xbox",
+      "ttlHours": 720,
+      "notes": "Modern Xbox/PC store ID-title-platform lookup. Pricing in the upstream snapshot is stale and intentionally ignored."
+    },
+    {
+      "id": "playstation",
+      "enabled": true,
+      "upstream": "ephellon-game-store-catalog",
+      "upstreamPath": "psn",
+      "ttlHours": 720,
+      "notes": "PlayStation Network ID-title-platform lookup. Pricing in the upstream snapshot is stale and intentionally ignored."
+    },
+    {
+      "id": "nintendo",
+      "enabled": true,
+      "upstream": "ephellon-game-store-catalog",
+      "upstreamPath": "nintendo",
+      "ttlHours": 720,
+      "notes": "Nintendo ID-title-platform lookup. Pricing in the upstream snapshot is stale and intentionally ignored."
+    },
+    {
+      "id": "steam",
+      "enabled": false,
+      "upstream": "ephellon-game-store-catalog",
+      "upstreamPath": "steam",
+      "ttlHours": 720,
+      "notes": "The complete Steam snapshot is deliberately not mirrored because it is very large and local Steam evidence normally carries exact app IDs. Query Steam as needed instead."
+    }
+  ]
+}

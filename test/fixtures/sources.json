@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "nintendo:gb",
+      "source": "nintendo",
+      "region": "GB",
+      "adapter": "nintendo-solr",
+      "enabled": true,
+      "ttlMinutes": 360,
+      "priority": 100,
+      "operation": "snapshot",
+      "maxRequestsPerRun": 10,
+      "fullSweepEveryRuns": 1
+    }
+  ]
+}

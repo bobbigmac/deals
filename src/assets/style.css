@@ -1,0 +1,517 @@
+:root {
+  color-scheme: dark;
+  --bg: #101216;
+  --panel: #191d23;
+  --panel-strong: #20262e;
+  --text: #edf1f5;
+  --muted: #a9b4bf;
+  --line: #303944;
+  --accent: #77c7ff;
+  --accent-strong: #a7dcff;
+  --good: #8ee6a8;
+  --warn: #ffd37a;
+  --bad: #ff9c9c;
+  --shadow: 0 16px 48px rgb(0 0 0 / 0.25);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f3ee;
+  --panel: #ffffff;
+  --panel-strong: #ece7dd;
+  --text: #1d2430;
+  --muted: #5c6875;
+  --line: #d5d9de;
+  --accent: #075d91;
+  --accent-strong: #06486f;
+  --shadow: 0 16px 48px rgb(45 38 25 / 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+img {
+  max-width: 100%;
+}
+
+a {
+  color: var(--accent);
+}
+
+a:hover {
+  color: var(--accent-strong);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+.button-link {
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: var(--panel-strong);
+  color: var(--text);
+  padding: 0.48rem 0.72rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+button:hover,
+.button-link:hover {
+  border-color: var(--accent);
+}
+
+button[aria-pressed="true"] {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 18%, var(--panel));
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: -4rem;
+  z-index: 10;
+  background: var(--panel-strong);
+  padding: 0.5rem 1rem;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.site-header {
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.site-nav {
+  width: min(1440px, calc(100% - 2rem));
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  flex-wrap: wrap;
+}
+
+.site-nav a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  color: var(--accent-strong);
+}
+
+.brand {
+  font-weight: 800;
+  font-size: 1.25rem;
+  margin-inline-end: 1rem;
+}
+
+main {
+  width: min(1440px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 2rem 0 4rem;
+}
+
+.hero,
+.controls-panel,
+.source-status,
+.library-callout,
+.library-tools,
+.schema-notes {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  margin-block-end: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 4.5rem);
+  line-height: 1;
+  margin: 0 0 0.8rem;
+  max-width: 12ch;
+}
+
+.hero p {
+  max-width: 72ch;
+  color: var(--muted);
+}
+
+.generated-at {
+  font-size: 0.92rem;
+}
+
+#deal-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem 1.2rem;
+  align-items: end;
+}
+
+#deal-controls label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted);
+}
+
+#deal-controls input[type="search"],
+#deal-controls input[type="number"],
+#deal-controls select,
+textarea {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text);
+  padding: 0.55rem 0.65rem;
+}
+
+#deal-controls input[type="search"] {
+  width: min(22rem, 70vw);
+}
+
+#deal-controls fieldset {
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0.5rem 0.7rem 0.65rem;
+}
+
+#deal-controls legend {
+  color: var(--muted);
+  padding-inline: 0.25rem;
+}
+
+#deal-controls fieldset label,
+#deal-controls > label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--text);
+}
+
+#result-count {
+  color: var(--muted);
+  margin-block-end: 0;
+}
+
+.source-status ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.4rem 1rem;
+  margin: 0;
+  padding-inline-start: 1.2rem;
+}
+
+.deal-section,
+.all-deals {
+  margin-block: 2rem;
+}
+
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--line);
+  margin-block-end: 1rem;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+}
+
+.section-heading p {
+  color: var(--muted);
+  max-width: 56ch;
+  margin: 0 0 0.4rem;
+}
+
+.deal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 1rem;
+}
+
+.deal-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+}
+
+.deal-card.has-state {
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--line));
+}
+
+.deal-card.state-ignored {
+  opacity: 0.55;
+}
+
+.deal-image {
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: var(--panel-strong);
+  overflow: hidden;
+}
+
+.deal-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.image-placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.deal-body {
+  padding: 0.85rem;
+  display: grid;
+  gap: 0.45rem;
+  align-content: start;
+}
+
+.deal-store,
+.deal-meta,
+.deal-price {
+  margin: 0;
+}
+
+.deal-store {
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.deal-card h3 {
+  font-size: 1.05rem;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.deal-card h3 a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.deal-card h3 a:hover {
+  color: var(--accent-strong);
+}
+
+.deal-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.deal-price strong {
+  font-size: 1.22rem;
+}
+
+.deal-price s {
+  color: var(--muted);
+}
+
+.deal-price span {
+  color: var(--good);
+  font-weight: 700;
+}
+
+.deal-meta {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.deal-meta span {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+}
+
+.library-actions {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin-block-start: 0.2rem;
+}
+
+.library-actions button {
+  font-size: 0.83rem;
+  padding: 0.32rem 0.5rem;
+}
+
+.library-badge {
+  color: var(--good);
+  text-transform: none;
+  letter-spacing: 0;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.06rem 0.42rem;
+}
+
+.library-badge small {
+  color: var(--muted);
+}
+
+.library-badge.state-ignored {
+  color: var(--bad);
+}
+
+.library-badge.state-wishlist,
+.library-badge.state-watch {
+  color: var(--warn);
+}
+
+.show-more-row {
+  text-align: center;
+  margin-block: 1.5rem;
+}
+
+.import-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.library-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block: 1rem;
+}
+
+#library-summary {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 1rem;
+  max-height: 32rem;
+  overflow: auto;
+}
+
+code {
+  background: var(--panel-strong);
+  border-radius: 0.3rem;
+  padding: 0.1rem 0.25rem;
+}
+
+.catalog-results {
+  margin-block: 2rem;
+  padding: 1rem;
+  border: 1px dashed var(--line);
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
+}
+
+.catalog-results ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.catalog-results li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.catalog-results li span,
+.catalog-results li small {
+  color: var(--muted);
+}
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  main {
+    width: min(100% - 1rem, 1440px);
+    padding-top: 1rem;
+  }
+
+  .section-heading {
+    display: block;
+  }
+
+  .hero,
+  .controls-panel,
+  .source-status,
+  .library-callout,
+  .library-tools,
+  .schema-notes {
+    border-radius: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deal-card {
+    transition: border-color 150ms ease, transform 150ms ease;
+  }
+
+  .deal-card:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  }
+}

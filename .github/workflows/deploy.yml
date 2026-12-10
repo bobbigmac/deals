@@ -1,0 +1,120 @@
+name: Build & Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'config/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/deploy.yml'
+  schedule:
+    # Four runs/day at deliberately odd UTC minutes. Deals do not need news-level
+    # freshness, and the cache TTL planner decides whether each source is due.
+    - cron: '19 5 * * *'
+    - cron: '43 11 * * *'
+    - cron: '27 17 * * *'
+    - cron: '51 22 * * *'
+  workflow_dispatch:
+    inputs:
+      source:
+        description: 'Optional source-market ID, for example xbox:gb'
+        required: false
+        type: string
+      full_refresh:
+        description: 'Collect every enabled source-market regardless of TTL'
+        required: false
+        default: false
+        type: boolean
+      skip_publish:
+        description: 'Collect/cache only; do not deploy Pages'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: deals-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm ci
+
+      - name: Restore cache branch
+        run: |
+          if git fetch origin cache-data --depth=1; then
+            if git checkout origin/cache-data -- cache/; then
+              echo "Restored cache/ from origin/cache-data"
+            else
+              echo "cache-data exists but cache/ could not be checked out"
+              exit 1
+            fi
+          else
+            echo "No cache-data branch yet; first ingest run will create it"
+          fi
+          mkdir -p cache
+
+      # Push-triggered runs publish code/template changes against existing data.
+      # They never ingest, so a code push cannot turn into unexpected endpoint traffic.
+      - name: Collect due deal blocks
+        if: github.event_name != 'push'
+        env:
+          INPUT_SOURCE: ${{ inputs.source }}
+          INPUT_FULL_REFRESH: ${{ inputs.full_refresh }}
+        run: npm run pipeline
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+          retention-days: 1
+
+      # Persist the machine cache before deploying. Artifact/deploy flakes must not
+      # discard successful source blocks. cache-data is a one-commit machine branch;
+      # main is never rewritten by this workflow.
+      - name: Save cache to cache-data branch
+        if: always() && github.event_name != 'push'
+        run: |
+          if [ ! -d cache ]; then
+            echo "No cache directory to save"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan cache-data 2>/dev/null || git checkout cache-data
+          # --cached removes files from the index only, leaving cache/ on disk.
+          git rm -rf --cached . --quiet 2>/dev/null || true
+          mkdir -p cache
+          git add -f cache/
+          git commit -m "Update deals cache $(date -u +%Y-%m-%dT%H:%M)" --allow-empty
+          git push origin cache-data --force
+
+      - name: Deploy to GitHub Pages
+        if: inputs.skip_publish != true
+        id: deployment
+        uses: actions/deploy-pages@v4
