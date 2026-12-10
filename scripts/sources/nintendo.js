@@ -54,9 +54,9 @@ function normalizeDoc(doc, rank) {
   });
 }
 
-export async function collectNintendo(block) {
+export async function collectNintendo(block, context = {}) {
   const started = Date.now();
-  const metrics = { requests: 0, bytes: 0 };
+  const metrics = context.metrics || { requests: 0, bytes: 0 };
   const warnings = [];
   const items = [];
   const seenKeys = new Set();

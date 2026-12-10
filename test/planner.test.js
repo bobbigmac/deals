@@ -42,7 +42,7 @@ test('planner resumes incomplete cursor sweeps before TTL expiry', () => {
   assert.equal(plan.blocks[0].cursor.nextStart, 3000);
 });
 
-test('planner honours failure backoff unless full refresh is requested', () => {
+test('planner honours failure backoff and does not expose a full-refresh bypass', () => {
   const runState = {
     sources: {
       'nintendo:gb': {
@@ -56,6 +56,18 @@ test('planner honours failure backoff unless full refresh is requested', () => {
   const backedOff = planBlocks({ configFile: 'test/fixtures/sources.json', runState, now, source: 'nintendo:gb' });
   assert.equal(backedOff.blocks.length, 0);
   assert.equal(backedOff.skipped[0].reason, 'backoff');
-  const forced = planBlocks({ configFile: 'test/fixtures/sources.json', runState, now, source: 'nintendo:gb', fullRefresh: true });
-  assert.equal(forced.blocks.length, 1);
+  const legacyFullRequested = planBlocks({ configFile: 'test/fixtures/sources.json', runState, now, source: 'nintendo:gb', fullRefresh: true });
+  assert.equal(legacyFullRequested.blocks.length, 0);
+  assert.equal(legacyFullRequested.skipped[0].reason, 'backoff');
+});
+
+test('planner keeps fresh sources fresh when a legacy full flag is supplied', () => {
+  const runState = {
+    sources: {
+      'nintendo:gb': { lastSuccessAt: '2026-01-10T09:00:00.000Z' }
+    }
+  };
+  const plan = planBlocks({ configFile: 'test/fixtures/sources.json', runState, now, fullRefresh: true });
+  assert.equal(plan.blocks.length, 0);
+  assert.equal(plan.skipped.find((entry) => entry.id === 'nintendo:gb')?.reason, 'fresh');
 });

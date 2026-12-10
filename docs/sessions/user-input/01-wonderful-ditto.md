@@ -3,8 +3,8 @@ devin-sessionlog: user-input
 session_id: wonderful-ditto
 session_title: "wonderful-ditto"
 created: 2026-12-10 03:36:29 UTC
-last_activity: 2026-12-10 05:38:15 UTC
-entries: 11
+last_activity: 2026-12-10 11:47:12 UTC
+entries: 21
 ---
 
 # wonderful-ditto
@@ -91,6 +91,80 @@ add an AGENTS.md with all the technical details so far. and a README.md that is 
 we can also plan to add some plugins later to also support sites like https://psprices.com/, the various store wishlists and dekudeals, and can even include some information that helps inform the agent how/where to search for additional deals (like amazon) acting AS the user, but running specific searches the user can register for things that aren't very specific. We will support fetching humblebundle and fanatical.com items for bundles too (maybe r/gamebundles will make a useful proxy for these with some light filtering), tho I think we can run both of those from our backend (I just don't want to build a plugin for everything, if we can tell the user's local agent where to find stuff and how to put it into the dataset, we can also encourage it to wire up a daily cron job or similar). This repo is public but the benefit is encouraging users to build their own systems for these things, we are basically just providing a client that is smart enough to help them do it, without putting every individual user's demands onto a single shared server, when we don't want their data, or anything, if they want to scan for deals on porn or guns I don't care because I don't, and I don't want to know if they do, I just want a nice ui for myself to track new deals that might be of interest to me, without being expsed to unrelated ads I don't care about either. To make the wishlist more useful, we'll also help support having the agent snag lowest-ever prices from say steamdb, isthereanydeal, and other places, by telling it where to find them on the web, not handling it on our server, we do NOT want user data, so it's not our job to remember all prices of every game, ever... we only care about when things are on sale, and keep only the bare minimum of information about seen-games, properly compressed by design, not a complex history of every time we ever smelled it. The client can support much more complex data, and SHOULD be using indexdb either directly or via a real good data manager (iirc, projects/gud-tools has a good example of complex long-term persistence and import/export for save, instead of depending on a server).
 
 I might even consider argos, currys, and other retail stores, target, cex/cashgenerator/cashconverter (and notes about say target/walmart in other markets), but probably best handled by just having YOU browse those sites via cdb to identify their patterns, and logging them as things a local agent might LIKE to add to ITs support tools or its local fork, rather than something we want to disgest.
+
+---
+
+<!-- r:0 m:hook:7605c519-a605-42f9-a13e-5e139b7e8500 h:2f696629 -->
+### 2026-12-10 06:04:23 UTC
+
+npm run dev should let run it locally
+
+---
+
+<!-- r:0 m:hook:4bf25d7d-7e67-4cde-b437-f2cf12339738 h:7cf6468c -->
+### 2026-12-10 06:05:15 UTC
+
+it can use the same branch-cache as the deployed app, so we're not repeating calls
+
+---
+
+<!-- r:0 m:hook:08408569-9703-4d17-b0c1-1e0bde3e6c92 h:94936ae0 -->
+### 2026-12-10 10:56:04 UTC
+
+iirc our news server separates build phase (so we can rebuild on commit) from our daily collect/scrape process. Do we do that properly on this project too? 
+
+If so, good, if not, we should.
+
+Then run an update on local so the cache branch has an appropriate dataset (i.e. the action/ci and local ingestion should be working against the same source). Run it with logging to file, cos I want to be able to see what happened, and be certain we're not hitting 429s or other wierd codes, and that we're scraping responsibly, cos from actions we're VERY like to be botblocked just for operating from a github IP address, so it should also be smart enough to report that reasonably. Again, the news project has some pretty good error/run/state tracking, be sure you didn't just throw together some shit, use good patterns that give us visibility even if/when everything fails
+
+---
+
+<!-- r:0 m:hook:28d8741b-e51a-478c-81c6-262e3fd564ea h:ca1ba504 -->
+### 2026-12-10 11:20:18 UTC
+
+`Do not use `--full=true` routinely; it intentionally bypasses freshness/backoff behaviour.` this is going to be ignored, don't let it bypass freshness or backoff states. WE are decidnng th efunctionality here, an exception is allowable but it must be by parameter presence, AND emit a major warning... the entire point is to NEVER query any endpoint any more often than is absolutely necessary, even in development. Most of these nedpoints are pretty permissive because they're stores and have to work, but it's our responsibility to never disregard/ignore/lose any data we fetch, we should always use it properly to be up to date, so our call was worth something. 
+
+---
+
+<!-- r:0 m:hook:fbc847eb-1816-4ac0-a328-8a555469491c h:c0eaad7a -->
+### 2026-12-10 11:21:49 UTC
+
+you're missing the point. Stop TRYING to force in a forcer that bypasses our intent to be responsible. You shouldn't need it if your data is approprooriately loaded. The poit of testing in dev is that we still are working with real data, cos if we ask for something we don't waste it
+
+---
+
+<!-- r:0 m:hook:c3aea940-d29a-431b-a6ff-67c087982257 h:4aaddd40 -->
+### 2026-12-10 11:23:06 UTC
+
+i didn't say "no forcing", I said stop trying to fudge it A force _might_ be allowable in specific cases (like for a user who doesn't have it set up on git) , don't invent always/never rules, when Im asking you for very reasonable judgments that let us be responsible
+
+---
+
+<!-- r:0 m:hook:411ac8a9-105b-42ad-bd87-ef4f88bcabc4 h:240602ea -->
+### 2026-12-10 11:25:00 UTC
+
+stop being a fucking whiney prick. YOU don't need to bypass freshness... why do you even need that? Backoff is responsible and using data we have instead of fetching it again is just good sense. You're TRYING to be fucking awkward for no reason
+
+---
+
+<!-- r:0 m:hook:9ea7f100-b17d-458d-a6d2-4437ff305ace h:b200ab94 -->
+### 2026-12-10 11:25:55 UTC
+
+I didn't edit anything, YOU did. Also I didn't fucking say "no force", I said YOU shouldn't need force. Tell me a use case where you NEED to force ignoring/wasting?
+
+---
+
+<!-- r:0 m:hook:28d4e394-1c6f-46c2-9457-e6aa93c83e5f h:ab56e119 -->
+### 2026-12-10 11:46:21 UTC
+
+you can actually update main with the code too, that "rule" is NOT an always/never thing, it's an extreme caution thing, so most sessions don't commit by default
+
+---
+
+<!-- r:0 m:hook:4f954957-f4ed-42c4-94ca-42ef1552da7f h:896b6e81 -->
+### 2026-12-10 11:47:12 UTC
+
+yes, session logs too, incomplete is fine. 
 
 ---
 

@@ -16,7 +16,7 @@ export function loadSourceConfig(file = 'config/sources.json') {
   return config.sources;
 }
 
-export function planBlocks({ configFile = 'config/sources.json', runState = {}, now = new Date().toISOString(), source = null, fullRefresh = false } = {}) {
+export function planBlocks({ configFile = 'config/sources.json', runState = {}, now = new Date().toISOString(), source = null } = {}) {
   const sources = loadSourceConfig(configFile)
     .filter((entry) => entry.enabled)
     .filter((entry) => !source || entry.id === source)
@@ -31,8 +31,7 @@ export function planBlocks({ configFile = 'config/sources.json', runState = {}, 
     const backoffUntil = state.backoffUntil || (failures ? new Date(new Date(state.lastAttemptAt || now).getTime() + backoffMinutes(failures) * 60000).toISOString() : null);
     let reason = null;
 
-    if (fullRefresh) reason = 'manual-full-refresh';
-    else if (!state.lastSuccessAt) reason = 'no-successful-run';
+    if (!state.lastSuccessAt) reason = 'no-successful-run';
     else if (state.cursor && Number.isFinite(state.cursor.nextStart) && state.cursor.nextStart > 0) reason = 'resume-partial-sweep';
     else if (minutesBetween(now, state.lastSuccessAt) >= (entry.ttlMinutes || 360)) reason = 'ttl-expired';
 
@@ -40,7 +39,7 @@ export function planBlocks({ configFile = 'config/sources.json', runState = {}, 
       skipped.push({ id: entry.id, reason: 'fresh', lastSuccessAt: state.lastSuccessAt });
       continue;
     }
-    if (!fullRefresh && backoffUntil && backoffUntil > now) {
+    if (backoffUntil && backoffUntil > now) {
       skipped.push({ id: entry.id, reason: 'backoff', backoffUntil });
       continue;
     }

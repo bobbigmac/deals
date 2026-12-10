@@ -274,7 +274,6 @@ Triggers:
 - three or four scheduled runs per day at odd UTC minutes;
 - `workflow_dispatch` with:
   - `source` optional source-market ID;
-  - `full_refresh` boolean;
   - `skip_publish` boolean for diagnostics.
 
 Permissions:
@@ -294,7 +293,7 @@ permissions:
 | --- | --- | --- | --- |
 | push to main | no | yes | no |
 | schedule | yes | yes | yes |
-| manual full/source | selected yes | yes unless `skip_publish` | yes |
+| manual source | selected yes, when planner state makes it eligible | yes unless `skip_publish` | yes |
 
 Steps:
 
@@ -304,14 +303,15 @@ Steps:
 4. restore `cache/` from `origin/cache-data` when present;
 5. refresh stale reference catalogues according to `config/catalogs.json` (normally monthly, not every run);
 6. run the block planner and due source adapters;
-7. validate cache;
-8. build static output;
-9. validate output;
-10. upload the Pages artifact with one-day retention;
-11. save cache to the one-commit `cache-data` branch;
-12. deploy Pages.
+7. validate cache and write detailed `last-run.json` diagnostics;
+8. append the rendered ingestion report to the GitHub step summary and upload diagnostics artifacts, including when collection fails;
+9. build static output;
+10. validate output;
+11. upload the Pages artifact with one-day retention;
+12. save cache to the one-commit `cache-data` branch when diagnostics prove the current validated state is publishable;
+13. deploy Pages.
 
-Cache save must run even when one or more source blocks fail, provided the job was not cancelled mid-write. The pipeline process itself should treat per-source failure as data/state, not as a process crash. It should only exit nonzero for infrastructure failures such as inability to write state.
+Cache save must run even when one or more source blocks fail, provided the job was not cancelled mid-write and validation remains clean. Failure/backoff state is data and must persist. A run where every planned block fails exits nonzero after writing diagnostics; mixed success remains nonfatal so valid fetched data is retained and published.
 
 ### Cache branch policy
 
@@ -347,7 +347,8 @@ export async function collect(block, context) {
     metrics: {
       requests: 0,
       bytes: 0,
-      durationMs: 0
+      durationMs: 0,
+      statusCounts: { "200": 0 }
     }
   };
 }

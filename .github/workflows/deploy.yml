@@ -20,14 +20,9 @@ on:
   workflow_dispatch:
     inputs:
       source:
-        description: 'Optional source-market ID, for example xbox:gb'
+        description: 'Optional source-market ID to plan if eligible, for example xbox:gb'
         required: false
         type: string
-      full_refresh:
-        description: 'Collect every enabled source-market regardless of TTL'
-        required: false
-        default: false
-        type: boolean
       skip_publish:
         description: 'Collect/cache only; do not deploy Pages'
         required: false
@@ -87,8 +82,33 @@ jobs:
         if: github.event_name != 'push' || steps.restore-cache.outputs.cache_present != 'true'
         env:
           INPUT_SOURCE: ${{ inputs.source }}
-          INPUT_FULL_REFRESH: ${{ inputs.full_refresh }}
-        run: npm run pipeline
+          DEALS_LOG_REQUESTS: '1'
+        run: |
+          echo "INGEST_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+          npm run pipeline
+
+      - name: Report ingestion diagnostics
+        if: always() && (github.event_name != 'push' || steps.restore-cache.outputs.cache_present != 'true')
+        run: |
+          if [ -f cache/last-run.json ]; then
+            node scripts/report-run.js | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "cache/last-run.json was not written; the pipeline failed before diagnostics could be produced." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload ingestion diagnostics
+        if: always() && (github.event_name != 'push' || steps.restore-cache.outputs.cache_present != 'true')
+        uses: actions/upload-artifact@v4
+        with:
+          name: deals-ingest-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            cache/last-run.json
+            cache/run-log.json
+            cache/run-state.json
+            cache/source-status.json
+            cache/validation.json
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Build static site
         run: npm run build
@@ -110,6 +130,10 @@ jobs:
         run: |
           if [ ! -f cache/manifest.json ]; then
             echo "No material cache manifest to save; leaving cache-data bootstrap for a later run"
+            exit 0
+          fi
+          if ! node scripts/cache-publishable.js cache; then
+            echo "Cache diagnostics/validation did not establish a publishable ingestion state; not overwriting cache-data"
             exit 0
           fi
           git config user.name "github-actions[bot]"

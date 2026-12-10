@@ -42,7 +42,8 @@ export function writeSourceStatus(cacheRoot, runState) {
       coverage: cache.lastCoverage || null,
       activeCount: cache.activeCount || 0,
       itemCount: cache.itemCount || 0,
-      lastError: state.lastError || null
+      lastError: state.lastError || null,
+      lastHttp: state.lastHttp || null
     };
   }
   const status = {

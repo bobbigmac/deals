@@ -7,6 +7,8 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.js",
+    "dev": "node scripts/dev.js",
+    "ingest:local": "node scripts/local-ingest.js",
     "pipeline": "node scripts/pipeline.js",
     "catalogs": "node scripts/import-catalogs.js",
     "test": "node --test test/*.test.js",

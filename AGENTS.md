@@ -122,9 +122,10 @@ Commands:
 npm test
 npm run build
 npm run check                         # tests plus build
-npm run pipeline                      # ingest due source blocks
-npm run pipeline -- --source=xbox:gb  # one source-market
-npm run pipeline -- --full=true       # force enabled sources
+npm run dev                           # manual local server using cache-data branch state
+npm run ingest:local                  # restore cache-data, ingest due blocks, write .working transcript
+npm run pipeline                      # ingest due source blocks against existing root cache
+npm run pipeline -- --source=xbox:gb  # one source-market, if planner state makes it eligible
 npm run catalogs                      # refresh stale reference catalogues
 ```
 
@@ -137,7 +138,9 @@ for f in src/assets/*.js scripts/build/*.js scripts/cache/*.js scripts/sources/*
 done
 ```
 
-Do not run a dev server for normal validation.
+Do not run a dev server for normal validation. `npm run dev` is for explicit local/manual use only; shut it down after use. It fetches `origin/cache-data`, extracts that branch with `git archive` into ignored `.working/branch-cache/cache`, builds with `DEALS_CACHE_ROOT` pointing there, and serves the deployment-equivalent path `http://127.0.0.1:4173/deals/`. This keeps the root `cache/` untouched and never runs storefront ingestion. Useful overrides are `--local-cache` (use root `cache/` as-is), `--cache-root <dir>`, `--no-build`, `--no-watch`, `--host` and `--port`. The default watcher rebuilds from the same extracted cache when `src/`, `scripts/` or `config/` changes; it does not hot-reload the browser.
+
+`npm run ingest:local` is the normal local ingestion entry point. It first restores root `cache/` from `origin/cache-data` so local and Actions ingestion share the same baseline, preserves the replaced root cache at `.working/cache-backup`, runs the ordinary pipeline with per-request HTTP logging enabled, and writes a transcript to `.working/ingest-logs/`. Use `--local-cache` only for deliberate cache experiments. Pipeline passthrough example: `npm run ingest:local -- --source=steam:gb`. There is no full/force bypass for freshness, resumable cursors or backoff; if cache state is wrong, repair that state explicitly rather than wasting endpoint calls.
 
 ## 6. Canonical deal data model
 
@@ -189,8 +192,9 @@ Machine cache lives in root `cache/` locally and on the dedicated `cache-data` b
 ```text
 cache/
   manifest.json                    top-level cache index
-  run-state.json                   scheduler memory/cursors/backoff
-  run-log.json                     capped recent operational log, max 100 entries
+  run-state.json                   scheduler memory/cursors/backoff/last HTTP health
+  run-log.json                     capped compact operational history, max 100 entries
+  last-run.json                    detailed diagnostics for the latest pipeline run
   source-status.json               publishable source health summary
   validation.json                  latest cache validation result
   sweeps/
@@ -239,16 +243,26 @@ Steam also has `maxItems: 13000`, `maxDurationMs: 240000`, `requestDelayMs: 2000
 
 Planner rules:
 
-- `full_refresh=true` schedules every enabled source;
-- `source=<market>` schedules only that source;
+- `source=<market>` limits planning to that source, but does not make a fresh or backed-off source eligible;
 - no successful run means due immediately;
 - an unfinished cursor causes `resume-partial-sweep` before ordinary TTL expiry;
 - TTL expiry schedules the source;
 - failures back off 15 minutes, 1 hour, 4 hours, then 12 hours maximum;
+- an explicit adapter cooldown can raise that backoff: HTTP 429 uses at least 60 minutes and 401/403/418 bot-filter-style failures use at least 240 minutes;
 - success or partial success resets failure count;
 - Steam rate-limit cooldown can be carried through `retryAfterMinutes`.
 
-`run-state.json` stores `lastPlannedAt`, `lastAttemptAt`, `lastSuccessAt`, `consecutiveFailures`, `backoffUntil`, `lastCoverageMode`, `lastContentHash`, `runsSinceFull`, `cursor`, `lastError`.
+`run-state.json` stores `lastPlannedAt`, `lastAttemptAt`, `lastSuccessAt`, `consecutiveFailures`, `backoffUntil`, `lastCoverageMode`, `lastContentHash`, `runsSinceFull`, `cursor`, `lastError`, and compact `lastHttp` health (`requests`, `bytes`, `statusCounts`, rate-limit/bot-filter flags and transport error counts).
+
+### Ingestion observability and responsible HTTP behaviour
+
+`scripts/sources/http.js` is the shared measurement boundary for storefront/catalogue HTTP. It records per-attempt method, sanitised endpoint, status, bytes, duration, network/timeout error and conservative bot-challenge hints. Query payloads are not copied wholesale into logs; labels retain useful pagination fields such as `start`, `count`, `offset`, `rows` and ID counts. Client-error responses such as 401/403/418/429 are not retried inside the same run; transient network errors, 408 and 5xx may retry within the adapter's small retry budget. Steam remains serial and paced by `requestDelayMs` plus its request/duration budgets.
+
+Every block writes a compact `kind: "block"` entry to `run-log.json`. At the end of each pipeline invocation the pipeline writes detailed `cache/last-run.json` and a compact `kind: "run"` summary. `last-run.json` contains the run ID, inputs, planner decisions/skips, per-source coverage/merge counts, warning text, aggregate/per-block HTTP status counts, anomalies, recent request events, validation outcome, fatal-error details when applicable, duration and environment. Do not treat the run log as a human audit replacement for endpoint provenance; it is operational evidence.
+
+`node scripts/report-run.js` renders `last-run.json` as Markdown for terminals and GitHub step summaries. Actions uploads `last-run.json`, `run-log.json`, `run-state.json`, `source-status.json` and `validation.json` as a diagnostics artifact even when ingestion fails. A run where every planned block fails exits nonzero after writing diagnostics; partial data is still preserved. A run with mixed success writes warnings but does not pretend the failure is fatal to already-valid cache data.
+
+`scripts/cache-publishable.js` is the cache-branch publication gate. It requires a material manifest, current `last-run.json`, matching validation run ID and successful cache validation before the workflow overwrites `cache-data`. Failure-state run logs and backoff state are still publishable when the underlying cache validates; corrupt/unvalidated cache is not.
 
 ## 10. Source adapters and endpoint facts
 
@@ -561,7 +575,6 @@ Triggers:
 - four scheduled runs/day at odd UTC minutes: `05:19`, `11:43`, `17:27`, `22:51`;
 - `workflow_dispatch` inputs:
   - `source`;
-  - `full_refresh`;
   - `skip_publish`.
 
 Permissions:
@@ -579,7 +592,7 @@ Behaviour:
 | push with existing usable cache | no | yes | no |
 | push with no usable cache manifest | yes, cold bootstrap once | yes | yes |
 | schedule | yes, due blocks | yes | yes |
-| manual source/full | selected yes | yes unless skipped | yes |
+| manual source | selected yes, when planner state makes it eligible | yes unless skipped | yes |
 
 Cache restore:
 
@@ -587,10 +600,19 @@ Cache restore:
 - check out `cache/` from that branch when available;
 - treat a missing branch, missing `cache/` tree or missing `cache/manifest.json` as cold bootstrap rather than a usable cache.
 
+Ingestion diagnostics:
+
+- collection runs set `DEALS_LOG_REQUESTS=1`, so Actions logs contain one compact line per HTTP attempt;
+- `scripts/report-run.js` is appended to the GitHub step summary after collection, including when collection fails;
+- `cache/last-run.json`, `run-log.json`, `run-state.json`, `source-status.json` and `validation.json` are uploaded as a 14-day diagnostics artifact;
+- this diagnostics path is deliberately independent of Pages deployment so operational evidence survives build/deploy failures.
+
 Cache save:
 
 - runs before Pages deployment so artifact/deploy flakes do not discard ingestion state;
 - skips writing when there is no material `cache/manifest.json`;
+- requires `scripts/cache-publishable.js` to pass, meaning detailed diagnostics exist, belong to the current workflow ingestion attempt, match validation and validation is clean;
+- therefore failure/backoff state can be published when cache data is still valid, but corrupt/unvalidated cache cannot silently overwrite the branch;
 - uses a temporary git index rather than checking out an orphan branch over the workspace:
 
 ```sh
@@ -609,13 +631,13 @@ Pages output currently uses the bobdavies custom-domain path `http://bobdavies.c
 
 These counts are operational observations, not permanent expectations:
 
-- `npm run check` passes: 12/12 tests and static build.
-- Build output recently measured 23 files, 20.49 MiB, 5 market shards.
+- `npm run check` passes: 16/16 tests and static build.
+- Build output recently measured 23 files, 23.07 MiB, 5 market shards.
 - Nintendo: 3,004 published items, full coverage.
 - PlayStation: 341 published ordinary discounted offers from 1,705 category rows, full category coverage but filtered content.
-- Xbox: 783 published items, with 745 carried plus refreshed detail/price rows in the latest incremental run; advertised/exposed ID mismatch remains documented.
+- Xbox: 780 published items from the latest cache-data baseline; advertised/exposed ID mismatch remains documented.
 - Google Play: 8 collection items; collection-scoped coverage only.
-- Steam: 2,993 partial-sweep items preserved, degraded/partial until rolling sweep completes.
+- Steam: 4,779 partial-sweep items preserved from 11,047 reported specials, degraded/partial until rolling sweep completes; latest logged local run resumed at 2,400 and stopped at the 24-request budget with cursor 4,800 after 24 clean HTTP 200 responses.
 
 Do not hard-code these counts as validation expectations. Validate shape, coverage semantics and degradation reporting instead.
 
@@ -646,6 +668,7 @@ Do not implement a plugin runtime as arbitrary remote code execution. Start with
 ## 19. Important invariants and pitfalls
 
 - Never let partial source coverage retire missing items.
+- Never provide a force/full bypass around freshness, resumable cursors or backoff; repair bad cache state explicitly instead of wasting endpoint responses.
 - Never wipe a good shard because a normally non-empty source returns zero rows.
 - Never treat subscription access as durable ownership.
 - Never use offline catalogue prices as current prices.

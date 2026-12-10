@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { ensureDir, readJson, sha256, titleKey, writeJsonAtomic } from '../cache/io.js';
 import { shardFileName, shardIndexForKey } from '../cache/shards.js';
+import { fetchJson } from '../sources/http.js';
 
 const UPSTREAM_BASE = 'https://raw.githubusercontent.com/Ephellon/game-store-catalog/main';
 export const CATALOG_SHARD_COUNT = 16;
@@ -98,17 +99,8 @@ export function writeCatalog(cacheRoot, source, entries, metadata = {}) {
 }
 
 async function fetchUpstreamJson(storePath, file, metrics) {
-  const response = await fetch(upstreamUrl(storePath, file), {
-    headers: {
-      accept: 'application/json',
-      'user-agent': 'bobdavies-deals/0.1 (+https://github.com/bobbigmac/deals; catalog-refresh)'
-    }
-  });
-  const text = await response.text();
-  metrics.requests += 1;
-  metrics.bytes += Buffer.byteLength(text);
-  if (!response.ok) throw new Error(`HTTP ${response.status} fetching Ephellon ${storePath}/${file}`);
-  return JSON.parse(text);
+  const { json } = await fetchJson(upstreamUrl(storePath, file), { metrics, timeoutMs: 25000, retries: 0 });
+  return json;
 }
 
 function freshEnough(manifest, ttlHours, now) {

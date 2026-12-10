@@ -186,7 +186,9 @@ cache/
   manifest.json
   run-state.json
   run-log.json
+  last-run.json
   source-status.json
+  validation.json
   markets/
     google-play-gb/
       manifest.json
@@ -331,9 +333,11 @@ This is scheduler memory. It is small and human-readable.
 }
 ```
 
-### `run-log.json`
+### `run-log.json` and `last-run.json`
 
-A capped ring of recent operational entries, not an audit database. Entries record what a block did and why.
+A capped ring of recent operational entries, not an audit database. Entries record what a block did and why. Current entries are explicitly typed: compact `kind:"block"` entries for source blocks and compact `kind:"run"` summaries for whole pipeline invocations. HTTP evidence is summarized as status counts plus rate-limit/bot-filter/network-error flags rather than raw response bodies.
+
+`last-run.json` is the detailed current-run diagnostic document. It contains planner decisions and skips, merge counts, warnings, validation outcome, per-block HTTP status counts, recent sanitized request events, duration, inputs and fatal-error detail when applicable. It is overwritten each run; `run-log.json` is the compact rolling history.
 
 ```json
 [
@@ -406,14 +410,15 @@ Source definitions live in checked-in configuration, not hardcoded workflow YAML
 
 Planning rules:
 
-1. `workflow_dispatch` with `full_refresh=true` schedules every enabled block.
-2. `workflow_dispatch` with `source=xbox:gb` schedules that market only.
-3. Missing/corrupt cache means the block is due immediately.
-4. A block is due when `now - lastSuccessAt >= ttlMinutes`.
-5. Failures back off exponentially: 15 minutes, 1 hour, 4 hours, capped at 12 hours. Successful completion resets the count.
+1. `workflow_dispatch` with `source=xbox:gb` limits planning to that market only; it does not make a fresh or backed-off market eligible.
+2. Missing/corrupt cache means the block is due immediately.
+3. A block is due when `now - lastSuccessAt >= ttlMinutes`.
+4. An unfinished resumable cursor is due before ordinary TTL expiry because abandoning those rows would waste successful earlier fetches.
+5. Failures back off exponentially: 15 minutes, 1 hour, 4 hours, capped at 12 hours. Successful completion resets the count. Explicit adapter cooldowns for rate-limit/bot-filter responses can extend this.
 6. Partial coverage modes can refresh their own bounded slice, but a full sweep is required before absence retirement.
 7. Expensive/low-value blocks can be round-robin rather than every run. Steam is the first example because its long tail is huge and the user values it less.
 8. Push-triggered runs do not ingest at all; they restore existing cache and publish it. This mirrors the news site and prevents code pushes from causing endpoint traffic.
+9. There is no force/full scheduler bypass. If cache state is wrong, repair the state explicitly; do not refetch blindly and discard the value of earlier successful responses.
 
 A sensible initial schedule is three or four runs per day at odd minutes. Exact times should be chosen around maintenance convenience rather than pretending these storefronts publish on a fixed clock.
 
@@ -447,10 +452,10 @@ Failure handling is part of the data model, not an afterthought.
 | Block succeeds with full coverage | Merge and allow absence retirement |
 | Block succeeds with partial coverage | Merge covered records only; no absence retirement outside coverage |
 | Discovery succeeds but detail batch partially fails | Merge successful detail batches; mark market degraded; retain previous records for failed IDs |
-| HTTP 403/429 | No merge; exponential backoff; previous shard remains publishable |
+| HTTP 403/429 | Stop or avoid retrying that endpoint in-run; merge only rows already explicitly marked partial-safe; cooldown/backoff; previous shard remains publishable |
 | Shape drift | No merge for affected rows; validation records exact missing paths |
 | Zero rows from a normally non-empty source | Treat as suspect unless source explicitly supports empty-sale state; do not wipe previous shard |
-| Timeout mid-block | Already-written shards survive; incomplete block is not marked successful |
+| Timeout mid-block | Market shards are not partially written by the adapter; resumable sweep progress under `cache/sweeps/` survives where applicable |
 
 `source-status.json` is published in summarized form so the dashboard can show when a market is stale or degraded. This is preferable to silently presenting old data as current.
 

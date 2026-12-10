@@ -61,9 +61,9 @@ export function parseGooglePlayCollection(html) {
   return parts.map((part, index) => parseCard(part, index)).filter(Boolean);
 }
 
-export async function collectGooglePlay(block) {
+export async function collectGooglePlay(block, context = {}) {
   const started = Date.now();
-  const metrics = { requests: 0, bytes: 0 };
+  const metrics = context.metrics || { requests: 0, bytes: 0 };
   const { text } = await fetchText(COLLECTION_URL, { metrics, timeoutMs: 25000, retries: 1 });
   const items = parseGooglePlayCollection(text);
   if (!items.length) throw new Error('Google Play collection contained no parseable sale cards');

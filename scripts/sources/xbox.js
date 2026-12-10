@@ -262,7 +262,7 @@ async function fetchCatalog(ids, metrics, budget, warnings, fieldsTemplate = 'br
 
 export async function collectXbox(block, context = {}) {
   const started = Date.now();
-  const metrics = { requests: 0, bytes: 0 };
+  const metrics = context.metrics || { requests: 0, bytes: 0 };
   let discovery;
   const warnings = [];
   try {

@@ -81,9 +81,9 @@ function saveSweep(file, block, byId, total, nextStart, startedAt) {
   });
 }
 
-export async function collectSteam(block, { cacheRoot = 'cache' } = {}) {
+export async function collectSteam(block, { cacheRoot = 'cache', metrics: sharedMetrics = null } = {}) {
   const started = Date.now();
-  const metrics = { requests: 0, bytes: 0 };
+  const metrics = sharedMetrics || { requests: 0, bytes: 0 };
   const warnings = [];
   const count = 100;
   const delayMs = block.config.requestDelayMs ?? 1000;
@@ -93,8 +93,7 @@ export async function collectSteam(block, { cacheRoot = 'cache' } = {}) {
   const file = sweepFile(cacheRoot, block.market);
   const cursor = block.cursor || null;
   const priorSweep = readJson(file, null);
-  const canResume = block.reason !== 'manual-full-refresh'
-    && cursor
+  const canResume = cursor
     && Number.isFinite(cursor.nextStart)
     && cursor.nextStart > 0
     && cursor.sortBy === sortBy

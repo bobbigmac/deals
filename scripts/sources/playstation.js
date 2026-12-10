@@ -87,9 +87,9 @@ function requestUrl(offset) {
   return `${ENDPOINT}?${params}`;
 }
 
-export async function collectPlayStation(block) {
+export async function collectPlayStation(block, context = {}) {
   const started = Date.now();
-  const metrics = { requests: 0, bytes: 0 };
+  const metrics = context.metrics || { requests: 0, bytes: 0 };
   const warnings = [];
   const items = [];
   let offset = 0;
