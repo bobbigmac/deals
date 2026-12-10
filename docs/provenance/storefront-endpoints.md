@@ -14,6 +14,22 @@ Observations are from 2026-12-10 unless otherwise stated. Requests were anonymou
 | Nintendo Switch/Switch 2 | Nintendo Europe Solr `searching.nintendo-europe.com/en/select` | Same response | 3,022 discounted game rows across systems | Legacy eShop API is dead; Solr fields are internal | Strong first-party source |
 | Steam | Steam search results endpoint with `specials=1&category1=998` | Same HTML fragment; `featuredcategories` for a small featured set | about 11,005 game specials reported | Result is JSON wrapping HTML, not clean records; rapid paging hits HTTP 429 | Rolling resumable sweep |
 
+## User-library evidence surfaces
+
+The endpoints above are anonymous/public sale-discovery surfaces. User-owned-library acquisition is a separate problem and must not be converted into contextless server-side scraping. The operational recipes are embedded in the generated `agent-instructions.md` machine layer; the source template is `scripts/build/render-misc.js`, and `AGENTS.md` records the non-negotiable evidence boundaries.
+
+Validated browser-session surfaces:
+
+- Xbox web access library: `https://play.xbox.com/library?tab=fullLibrary` — existing-session SPA/virtual grid. Collect All/Owned/Game Pass/EA Play/Ubisoft+/Games with Gold/Hidden catalog membership and rich React product metadata. It is a partial access surface, not the complete console entitlement view. GTA+ may appear only as subscription-product metadata, not as a visible filter.
+- Microsoft account orders: `https://account.microsoft.com/billing/orders?period=SevenYears&type=All` — internal scroll container plus continuation XHRs; useful purchase/redemption evidence, limited to the seven-year web window.
+- PlayStation purchased library: `https://library.playstation.com/recently-purchased/1` — 24-row native pages, React card props with `productId`, `titleId`, platform and membership.
+- Nintendo transactions: `https://ec.nintendo.com/my/transactions/1` — ten rows per page, visible two-year window, React transaction fragments, no storefront product IDs. GraphQL URLs can carry `idToken` values and must not be copied or replayed.
+- Steam account games: `https://steamcommunity.com/id/<vanity>/games?tab=all` — virtualized UI but full in-page games array with exact app IDs. Do not replay protobuf-shaped client endpoints outside the page.
+- Google Play: Google Takeout limited to Google Play Store purchase history is the repeatable path; existing saved library/order HTML can be parsed offline when available.
+- TrueAchievements collection: `https://www.trueachievements.com/gamer/<gamertag>/gamecollection` — peer/validation data through native AJAX pagination, not ownership proof and not a first-party entitlement source.
+
+Common constraints: use the user's existing browser tab; serial pacing; capture network only as provenance; never persist cookies, authorization headers, bearer/id tokens or replayable session URLs; stop on 401/403/418/429, CAPTCHA/bot checks, unusual redirects or repeated network failure.
+
 ## Google Play
 
 ### Discovery endpoint

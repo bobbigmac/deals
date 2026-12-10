@@ -48,7 +48,7 @@ scripts/build/*
 dist/ static HTML + JSON artifacts + agent machine layer
         │
         ▼
-browser localStorage/file/CDP state owned by the reader
+browser IndexedDB/localStorage/file/CDP state owned by the reader
 ```
 
 There is no application server. GitHub Pages serves static files. GitHub Actions is the only scheduled collector. Build scripts never fetch storefront data.
@@ -93,7 +93,8 @@ src/assets/
   app.js                          browser boot, library-page wiring
   agent-api.js                    formal window.dealsAgent API
   library.js                      import parsing, state matching, compatibility API
-  state.js                        localStorage settings/library persistence
+  state.js                        IndexedDB/localStorage settings/library persistence
+  data-stats.js                   aggregate client/backend data accounting panel and API stats
   view.js                         dashboard loading/filtering/rendering
   style.css                       visual layer
 test/
@@ -443,27 +444,35 @@ Matching precedence:
 
 1. exact `dealKey` / manual action;
 2. exact store + ID;
-3. store + normalized title;
-4. cross-store normalized title as low-confidence support only.
+3. exact store + normalized title, including explicit operator-supplied `aliases`;
+4. exact cross-store normalized title or explicit alias.
 
-Manual browser actions outrank generated lower-confidence matches. Ambiguous cases should be reported rather than silently hidden.
+Manual browser actions outrank generated lower-confidence matches. Cross-store exact-title ownership is intentional suppression evidence: if the user owns a game on one storefront, the dashboard does not need to tell them it is on sale elsewhere. This is title-level matching, not proof that two SKUs are identical.
+
+Offline catalogue ID resolution is deliberately conservative: exact normalized titles and explicit name-to-name aliases only. Do not invent fuzzy scoring or prefix heuristics; leading titles are useful review evidence but editions, sequels, bundles and DLC frequently share them. When import rows remain unresolved, use the API's `catalogResolution.unresolvedRows` as a private dump file, read that dump as the operator/LLM, curate explicit name aliases, and import again. Unknown names may remain unresolved indefinitely. Never guess IDs and never infer a general solution from one storefront's ID shape.
 
 The browser importer accepts canonical JSON, arrays of item objects, CSV with at least `store` and `state` columns, and forgiving newline text such as `steam:1091500:Cyberpunk 2077`.
 
 ### Evidence acquisition boundaries
 
+The generated `agent-instructions.md` is the operational handoff and contains the full browser/CDP acquisition recipes. The rules below are the non-negotiable boundaries those recipes implement.
+
 Steam:
 
 - Strong local evidence: `steamapps/appmanifest_<appid>.acf` and `steamapps/libraryfolders.vdf`.
-- Numeric filename/manifest app ID is the Steam app ID.
-- Installation is not always proof of durable account ownership; family sharing/free weekends can be exceptions.
+- Browser cross-check: `steamcommunity.com/id/<vanity>/games?tab=all` exposes the full in-page `games` array with exact app IDs despite the virtualized list. Do not replay its protobuf-shaped client endpoints outside the page.
+- Numeric filename/manifest/browser app ID is the Steam app ID.
+- Installation/library presence is not always proof of durable account ownership; family sharing/free weekends/free licences can be exceptions.
 
 Xbox:
 
 - Browser library/order evidence, installed package state, XboxGames folders or title-only rows resolved through the offline Xbox catalogue.
+- `play.xbox.com/library?tab=fullLibrary` is an access/entitlement surface, not a complete console ownership export. Collect All/Owned/Game Pass/EA Play/Ubisoft+/Games with Gold/Hidden memberships and rich product metadata, but record the known web-vs-console coverage gap.
+- GTA+ may not have a visible catalog filter even when active. Preserve subscription-product metadata; the public GTA+ product ID observed on this surface is `CFQ7TTC0HX8W`. Microsoft's public Game Pass detection documentation names the current Game Pass tier IDs; unknown subscription IDs must remain raw rather than guessed.
+- Microsoft account order history is independent purchase/redemption evidence but only exposes the selected seven-year window. Interpret refund/cancel/subscription/bundle flags rather than counting every row as owned.
 - Product IDs are alphanumeric IDs in store URLs.
 - Package family names are not product IDs.
-- Subscription access must use `subscription`, not `owned`.
+- Game Pass/EA Play/Ubisoft+/GTA+ access must use `subscription`, not `owned`. Games with Gold is a distinct acquisition/entitlement layer and must remain explicit in evidence rather than being collapsed silently.
 
 Google Play:
 
@@ -474,12 +483,26 @@ Google Play:
 - Rows usually have `purchaseHistory.doc.title`, `documentType`, `purchaseTime`, `invoicePrice`, language/country; they usually lack package IDs.
 - In-app purchases/subscriptions are not proof of base-game ownership. Preserve uncertainty.
 - Exact package IDs, when needed, are the `id=` values in Play Store details URLs.
+- Existing saved library/order HTML can be parsed offline instead of refetching; Play library links carry exact package IDs.
 
-PlayStation/Nintendo:
+PlayStation:
 
-- Use user-visible account/library/transaction evidence or explicitly confirmed lists.
-- Offline catalogues can resolve many title-only rows.
-- Region/edition differences matter; use `uncertain` where ambiguous.
+- `library.playstation.com/recently-purchased/1` uses 24-row native pages. Card React props expose `productId`, `titleId`, platform, membership and entitlement flags. Key variants as `productId + titleId + platform`.
+- `membership=NONE` is direct-purchase evidence; `membership=PS_PLUS` should normally be `subscription`.
+- Network capture may show little or no API traffic because rows are embedded/cached/client-navigated. Do not guess or replay GraphQL.
+
+Nintendo:
+
+- `ec.nintendo.com/my/transactions/1` exposes ten transactions per page but only two years of account activity.
+- Extract rendered React `transactionHistoryFragment` data; do not copy/replay the initial GraphQL URL because it can contain an `idToken`.
+- Transactions have exact transaction IDs but not storefront product IDs. Keep raw platform codes (`HAC`, `BEE`) and use title-only matching unless the user separately supplies IDs.
+- Offline catalogues can resolve some title-only rows through exact normalized titles or explicit curated aliases. Leave the rest title-only/unresolved; do not infer IDs from numeric prefixes or approximate names.
+
+TrueAchievements:
+
+- `trueachievements.com/gamer/<gamertag>/gamecollection` is peer/validation evidence, not ownership proof.
+- Export may be pro-gated. Use the page's native AJAX pagination and rendered table rows only; do not copy/replay `executeformfunction` requests outside the browser.
+- Platform variants and ownership labels are useful corroboration, especially for Xbox coverage gaps, but must not override first-party entitlement evidence.
 
 ## 14. Machine layer for user-controlled local agents
 
@@ -507,11 +530,17 @@ await window.dealsAgent.items()
 await window.dealsAgent.matchLibrary()
 await window.dealsAgent.importState(objectOrJsonText, { source: 'cdp', merge: true })
 await window.dealsAgent.exportState()
+await window.dealsAgent.exportBundle()
+await window.dealsAgent.dataStats()
 await window.dealsAgent.clearState()
 await window.dealsAgent.lookupCatalog('cyberpunk', { source: 'xbox', limit: 5 })
 await window.dealsAgent.setDealState('xbox:gb:BX3M8L83BBRW', 'owned')
 await window.dealsAgent.setDealState('xbox:gb:BX3M8L83BBRW', null)
 ```
+
+`exportState()` is the canonical library document. `exportBundle()` is the local backup object (`bobdavies.deals/client-export/v1`) containing library state, settings and aggregate data statistics; save it as JSON or zip it outside the public repo. `dataStats()` returns the same aggregate backend/browser/matching accounting shown in the homepage **Client data stats** panel: counts, bytes, provenance classes and match effects only, not raw game rows.
+
+`importState()` returns `catalogResolution` when title-only rows were checked against offline catalogues. Treat `catalogResolution.unresolvedRows` as private review material: write it to the user's private workspace, read it as the operator/LLM, add explicit `aliases` to the rows or to a private alias-transform step, and re-import. The resolver does not use fuzzy scores or prefix guesses.
 
 `window.dealsLibrary` remains a narrower compatibility API with import/export/clear/summary/match/set/toggle methods.
 
@@ -527,15 +556,7 @@ CDP contract:
 const expression = `window.dealsAgent.importState(${JSON.stringify(JSON.stringify(libraryDocument))}, { source: 'cdp', merge: true })`;
 ```
 
-Bob's local Brave helper, when present, is documented at `/home/bobbigmac/projects/toys/my-user-scripts/AGENTS.md` and normally uses localhost-only CDP port `127.0.0.1:9222`:
-
-```sh
-cd /home/bobbigmac/projects/toys/my-user-scripts
-node tools/brave-cdp.mjs tabs
-node tools/brave-cdp.mjs eval <tab-id-prefix-or-url-substring> '<javascript-expression>'
-```
-
-The helper is optional. Any CDP client can use the same page API. File upload/paste remains the fallback for users who do not enable CDP.
+For browser operation, ask the user which browser/profile/tab to use and keep the existing tab. Chromium-family browsers commonly expose CDP on localhost-only port `127.0.0.1:9222` when launched with `--remote-debugging-port=9222`; verify with `/json/version` or `/json/list`. Any CDP client can use the same page API. Do not assume a hard-coded helper path, expose the debugging port beyond localhost, copy cookies/tokens, or replay session-credentialed requests. File upload/paste remains the fallback for users who do not enable CDP.
 
 ## 15. Dashboard behaviour and UX contract
 
@@ -656,7 +677,7 @@ Important distinctions:
 - User-registered broad searches must stay client/local-agent controlled. A user may wire a local cron job or scripts around those searches; the shared server must not receive the subscriptions or results by default.
 - The public project deliberately avoids knowing whether users track mainstream, niche, adult, regulated or otherwise personal categories. No telemetry is needed for the client to be useful.
 
-Persistence direction: current `localStorage` is v1 only. Richer client-side datasets should move toward IndexedDB/OPFS/SQLite-style durable local storage with explicit schema versions and import/export bundles. The Gud.tools repo contains useful design references rather than mandatory dependencies:
+Persistence direction: the client now stores the canonical library in IndexedDB when available, migrates the old `deals-library/v1` localStorage key, and falls back to localStorage/memory only when IndexedDB is unavailable. Settings remain small localStorage state. Richer client-side datasets can move further toward OPFS/SQLite-style durable local storage with explicit schema versions and import/export bundles. The Gud.tools repo contains useful design references rather than mandatory dependencies:
 
 - `/home/bobbigmac/projects/gud-tools/src/platform/db.ts` — SQLite WASM worker + OPFS persistence pattern;
 - `/home/bobbigmac/projects/gud-tools/public/gud-db-worker.mjs` — worker protocol example;

@@ -89,6 +89,7 @@ Rules:
 - Every item needs \`store\`, \`state\`, and at least one of \`id\`, \`title\` or \`dealKey\`.
 - Valid states: \`owned\`, \`subscription\`, \`wishlist\`, \`ignored\`, \`watch\`.
 - Prefer exact storefront IDs. Use title-only entries when IDs are unavailable and mark confidence accordingly.
+- \`aliases\` are explicit operator/LLM-curated alternative names for the same ownership concept. They are name-to-name associations, not claims that two SKUs are identical and not a licence to guess IDs.
 - Do not include cookies, tokens, credentials, email addresses or unrelated personal data.
 - Installed software is evidence of installation, not always proof of purchase. Use \`evidence.type\` accurately.
 - Do not mark subscription access as permanent ownership. Use \`subscription\`.
@@ -110,16 +111,36 @@ The numeric \`appid\` in the filename/manifest is the Steam ID. The manifest als
 
 Useful evidence:
 
-- Xbox app / Microsoft Store library pages already open in the user's browser;
-- account order history the user explicitly opens or exports;
+- the Xbox web library already open in the user's browser at \`https://play.xbox.com/library?tab=fullLibrary\`;
+- Microsoft account order history the user explicitly opens at \`https://account.microsoft.com/billing/orders?period=SevenYears&type=All\`;
 - installed games under XboxGames or Microsoft Store package state;
 - title-only rows resolved against the offline Xbox catalogue in \`data/catalog/xbox.json\` or, for one as-needed detail lookup, the documented DisplayCatalog endpoint.
 
-Modern Xbox product IDs are the alphanumeric IDs in product URLs such as \`/games/store/<slug>/<PRODUCT_ID>\`. Installed package family names are not product IDs. If local evidence only gives a title/package name, emit title-only evidence or resolve it through the offline catalogue and say whether the result is exact or ambiguous. Do not bulk query live storefronts.
+The Xbox web library is an access/entitlement surface, not a complete console-owned-games export. Do not treat its **Owned** count as total account ownership: the web surface appears cloud/Play Anywhere/ROG-Ally oriented and can be much smaller than the console's owned-library count. Collect what is visible, mark the coverage gap, and use order history/TrueAchievements-style peer evidence only as supporting evidence.
+
+For the web library:
+
+1. Use the existing authenticated browser tab through CDP. Do not open a fresh tab or replay requests with copied cookies.
+2. Click the library's own catalog filters: All, Owned, Game Pass, EA Play, Ubisoft+, Games with Gold and Hidden. Record each count and membership rather than summing them; the catalogs overlap.
+3. Scroll the virtualized grid serially with short delays. React state on the rows exposes \`productId\`, entitlement/install flags and rich \`productInfo\` objects. Preserve exact IDs, titles, publisher/developer, subscription IDs/dates, SKU/package data, installable-on flags, action flags, cloud IDs, product kind/attributes and platform/variant evidence where present.
+4. GTA+ may not have a separate visible catalog filter even when it is active. Preserve subscription-product evidence in row metadata; the public GTA+ product ID observed for this surface is \`CFQ7TTC0HX8W\`.
+5. Capture network traffic for provenance, but do not treat zero API requests as failure: much of the SPA state may be preloaded or cached. Do not reconstruct/replay private service calls outside the page.
+6. Modern Xbox product IDs are the alphanumeric IDs in product URLs such as \`/games/store/<slug>/<PRODUCT_ID>\`. Installed package family names are not product IDs.
+7. Game Pass/EA Play/Ubisoft+/GTA+ access must become \`subscription\`, not \`owned\`. Games with Gold is an acquisition/entitlement layer rather than a current recurring-subscription label: preserve it explicitly in evidence and do not erase it by collapsing everything into a generic state. If Owned and subscription catalogs overlap, preserve both facts in evidence even though the canonical state chooses the stronger durable-owned state.
+
+Microsoft's public Game Pass detection documentation currently names these subscription IDs: \`CFQ7TTC0K6L8\` Game Pass for Console (retired), \`CFQ7TTC10QFD\` Game Pass Starter Edition, \`CFQ7TTC0KGQ8\` PC Game Pass, \`CFQ7TTC0K5DJ\` Game Pass Essential, \`CFQ7TTC0P85B\` Game Pass Premium and \`CFQ7TTC0KHS0\` Game Pass Ultimate. Source: \`https://docs.xbox.com/publishing/xstore-commerce/xstore-detecting-game-pass\`. Preserve unknown subscription IDs raw rather than inventing labels.
+
+For Microsoft account order history:
+
+1. Use the already open order-history tab and scroll the internal \`#main-content-landing\` container; the window itself may not scroll.
+2. The page loads continuation XHRs shaped like \`/billing/orders/list?period=SevenYears&orderTypeFilter=All&...&continuationToken=...\`. Observe these inside the browser session only.
+3. React \`orderModel\` objects expose order IDs, dates, totals, payment instrument labels and \`items[]\` with \`productId\`, title, item type/state, purchase/refund/subscription flags and bundle children.
+4. The web UI is limited to the selected seven-year window. Record that limit. Refunded/revoked rows are not ownership evidence until interpreted through \`itemState\`, \`isReturned\`, \`isCanceled\` and related flags.
+5. Order history is useful independent purchase/redemption evidence, but still not the complete Xbox console entitlement view.
 
 ### Google Play
 
-The intended export path is Google Takeout, limited to the Play Store purchases data:
+The intended repeatable export path is Google Takeout, limited to the Play Store purchases data:
 
 1. Ask the user to open \`https://takeout.google.com/\` themselves.
 2. Choose **Deselect all**.
@@ -141,13 +162,63 @@ Do not process Order History, Devices, Installs, Play Settings, payment-method d
 
 Important: Takeout purchase rows normally expose title/document type, not the Android package ID. Do not invent a package ID. Keep app/game rows as title evidence and, when the user wants exact IDs, resolve titles one at a time through the Play Store search/details page or an already available local inventory; package IDs are the \`id=\` values in Play Store URLs. In-app purchases and subscriptions are evidence about that item/plan, not automatic proof that the user owns the base game. Record ambiguous cases as \`uncertain\` rather than hiding valid deals incorrectly.
 
+If the user already has a saved Google Play library/order HTML capture, parse it offline rather than refetching it. Library cards link directly to \`https://play.google.com/store/apps/details?id=<package>\` and provide package ID/title/developer; order rows can add purchase date and price. Preserve free-install/library evidence separately from paid-order evidence.
+
 ### PlayStation
 
-Use evidence the user can see in their PSN account/library/transaction history, PlayStation console, PS App, or an explicitly user-approved browser session. Store IDs can be taken from product URLs when available. Offline \`data/catalog/playstation.json\` can resolve many title-only rows, but region and edition differences matter. If there are multiple plausible IDs/editions, use title-only + \`uncertain\` and report the ambiguity.
+Use the purchased-library surface the user can see at \`https://library.playstation.com/recently-purchased/1\` in an existing authenticated browser session.
+
+Observed browser behaviour:
+
+- native pagination uses 24 rows per page and URLs like \`/recently-purchased/<page>\`;
+- rows are React-rendered cards. Their props expose \`name\`, \`platform\` (\`PS4\`/\`PS5\`), \`productId\` such as \`EP....-PPSA.....\`, \`titleId\` such as \`PPSA....._00\`, membership (\`PS_PLUS\`/\`NONE\`), active/downloadable/pre-order flags, image URL and product URL;
+- product IDs can repeat across PS4/PS5 variants. Key rows by \`productId + titleId + platform\`, not by title;
+- network captures may show few or no API-like requests because data can be embedded, cached or client-navigated. Record that fact rather than guessing or replaying GraphQL.
+
+Interpretation: \`membership=NONE\` is stronger direct-purchase evidence. \`membership=PS_PLUS\` marks subscription-linked entitlement rows where Sony exposes that distinction and should normally import as \`subscription\`, even if the row is in the purchased library UI. Preserve the raw membership value in evidence.
+
+Offline \`data/catalog/playstation.json\` can resolve many title-only rows from other sources, but region and edition differences matter. If there are multiple plausible IDs/editions, use title-only + \`uncertain\` and report the ambiguity.
 
 ### Nintendo
 
-Use the user's account purchase/redownload history, console library, or user-approved manually confirmed list. Nintendo regional IDs and URL identifiers are not consistent enough to guess across regions. Prefer exact IDs when visible; otherwise use title-only rows and the offline Nintendo catalogue as a candidate resolver. Do not treat physical ownership or wishlist entries as digital ownership unless the user says so.
+Use the user's visible transaction history at \`https://ec.nintendo.com/my/transactions/1\` in an existing authenticated browser session.
+
+Observed browser behaviour:
+
+- the page reports transactions ten per page and warns that only the last two years of account activity are visible;
+- it is a Next.js/Turbopack server-rendered page. Pagination is a small client navigation for \`/my/transactions/<page>?_rsc=...\` plus \`/api/client-config\`;
+- an initial GraphQL request to Nintendo's service may carry an \`idToken\` in the URL. Never copy, persist or replay that URL/token. Use only the page's rendered state inside the browser;
+- React props expose \`transactionHistoryFragment\` records with \`transactionId\`, ISO datetime, transaction type (\`PURCHASE\`/\`REDEEM\`), platform label, item type (\`APPLICATION\`/\`BUNDLE\`/\`DLC\`/\`TICKET\`), title, formatted amount, ticket metadata and family-member/privilege fields;
+- \`HAC\` is Nintendo Switch and \`BEE\` is the Nintendo Switch 2 label observed in the current Nintendo UI. Keep raw platform codes as well as friendly labels;
+- rows do not expose storefront product IDs. Emit exact transaction IDs in evidence but use title-only storefront matching unless the user separately supplies IDs.
+
+Interpretation: application/bundle purchases and redeemed game codes are ownership evidence within the two-year visible window. DLC rows are evidence about that DLC, not automatic proof that the user owns the base game. Ticket purchases/redemptions are membership/service evidence and should use \`subscription\` or be kept out of owned-game imports. Do not treat physical ownership or wishlist entries as digital ownership unless the user says so.
+
+### Steam browser library cross-check
+
+When local Steam files are insufficient, use the signed-in community library at \`https://steamcommunity.com/id/<vanity>/games?tab=all\` in the user's existing browser tab.
+
+Observed browser behaviour:
+
+- the page reports \`All Games (<count>)\` and virtualizes a very long list;
+- despite virtualization, React state contains the full \`games\` array after normal page load. Entries expose exact numeric \`appid\`, title, playtime minutes, last-played epoch, capsule/icon identifiers and flags for DLC/workshop/market/community stats/leaderboards/family-sharing/change state;
+- scrolling windows validate rendering but are not required to page through data;
+- the client also polls protobuf-shaped \`ClientComm/GetClientAppList\` endpoints. Do not replay these outside the page or copy session context. Extract the already-loaded in-page array instead.
+
+Steam library entries prove presence in the account library surface, not purchase receipts. Free licenses, family sharing and removed licenses can create exceptions. Exact \`appid\` remains the correct canonical ID.
+
+### TrueAchievements peer validation data
+
+TrueAchievements can corroborate Xbox game presence and platform variants, but it is not proof of ownership. Use it only as peer/validation evidence unless the user explicitly marks rows themselves.
+
+Observed collection procedure:
+
+1. Use the existing authenticated tab at \`https://www.trueachievements.com/gamer/<gamertag>/gamecollection\`.
+2. The visible Export control may require a paid/pro account. Do not assume it is available.
+3. Paginate with the page's own controls. They call \`AJAXList.Buttons('oGameCollectionP','<page>')\` and issue POST XHRs to the same page with \`executeformfunction&function=AjaxList&params=...\`. Do not copy/replay those parameter strings outside the browser session.
+4. Extract the rendered table rows: TrueAchievements row/game ID where exposed, title, game URL, platform icon label, TA/GS/achievement counts, completion percent, rating, time played, started/completed/last-win text, ownership label, play status and notes/contest indicators.
+5. Ownership labels include values such as Owned, Xbox Game Pass, PC Game Pass, EA Play, Games with Gold and deprecated Game Pass states. These are TrueAchievements/user/site labels, not Microsoft entitlement records.
+6. Keep platform variants distinct. Compare with Xbox data by exact title only as lower-confidence corroboration unless a stronger shared identifier is separately available.
 
 ## Evidence quality rules
 
@@ -204,6 +275,8 @@ The primary API is \`window.dealsAgent\`:
 await window.dealsAgent.summary()
 await window.dealsAgent.importState(objectOrJsonText, { source: 'cdp', merge: true })
 await window.dealsAgent.exportState()
+await window.dealsAgent.exportBundle()
+await window.dealsAgent.dataStats()
 await window.dealsAgent.matchLibrary()
 await window.dealsAgent.setDealState('xbox:gb:<product-id>', 'owned')
 await window.dealsAgent.setDealState('steam:gb:<appid>', null)
@@ -227,34 +300,34 @@ When passing JSON as text through a CDP expression, stringify twice:
 const expression = \`window.dealsAgent.importState(\${JSON.stringify(JSON.stringify(libraryDocument))}, { source: 'cdp', merge: true })\`;
 \`\`\`
 
-Inspect the resolved return value. Report \`rejected\`, \`rejectionReasons\` and low-confidence matches to the user instead of assuming success.
+Inspect the resolved return value. Report \`rejected\`, \`rejectionReasons\` and low-confidence matches to the user instead of assuming success. If \`catalogResolution.unresolvedRows\` is non-empty, write that private dump in the user's private workspace, read it yourself as the operator/LLM, curate explicit name-to-name \`aliases\`, and re-import. Do not solve the dump with fuzzy scoring, prefix acceptance or ID-prefix inference.
 
-Bob's local Brave helper, when present on his machine, is documented in \`/home/bobbigmac/projects/toys/my-user-scripts/AGENTS.md\`. Relevant operational details:
+\`exportState()\` is the canonical library document. \`exportBundle()\` returns a \`bobdavies.deals/client-export/v1\` backup object containing library state, settings and aggregate data statistics. Save it locally as JSON or zip it outside any public repo. \`dataStats()\` returns only counts/bytes/provenance/matching effects, not raw library rows.
 
-- Brave is normally launched with \`--remote-debugging-port=9222\`; the endpoint is bound to localhost only.
-- Verify with \`curl http://127.0.0.1:9222/json/version\`. If it fails, ask the user to relaunch Brave with debugging enabled rather than working around it.
-- The helper's tab matcher accepts a tab-ID prefix, URL substring or title substring; \`eval\` executes in the page context and returns JSON-serializable values.
+For local CDP operation, use the user's existing browser and debugging endpoint rather than a fresh/contextless scrape:
 
-\`\`\`sh
-cd /home/bobbigmac/projects/toys/my-user-scripts
-node tools/brave-cdp.mjs tabs
-node tools/brave-cdp.mjs eval <tab-id-prefix-or-url-substring> '<javascript-expression>'
-\`\`\`
+- Ask the user which browser/profile and tab to use. If they already opened the storefront page, keep that tab.
+- Chromium-family browsers are commonly launched with \`--remote-debugging-port=9222\`; the endpoint should remain bound to localhost only.
+- Verify the endpoint with \`curl http://127.0.0.1:9222/json/version\` or \`/json/list\`. If it fails, ask the user to relaunch their browser with debugging enabled rather than working around it.
+- Any CDP client can evaluate JavaScript in the existing page context. If the user has their own helper/scripts, use those local tools; do not assume a hard-coded project path or copy one user's private tooling into the public workflow.
+- Prefer in-page state and the page's own controls. Capture network traffic for provenance, but never persist cookies, authorization headers, bearer/id tokens or replayable session URLs.
+- Use serial, human-plausible pacing. Back off or stop on HTTP 401/403/418/429, CAPTCHA/bot checks, unusual redirects or repeated network failure.
 
-That helper is a convenience, not a requirement. Any CDP client can use the same page API. Keep the browser tab the user already opened. Do not expose the debugging port beyond localhost. If a login/captcha/consent wall appears on a storefront evidence page, stop and ask the user to complete it; do not attempt bypasses.
+Do not expose the debugging port beyond localhost. If a login/captcha/consent wall appears on a storefront evidence page, stop and ask the user to complete it; do not attempt bypasses.
 
 ## Matching behaviour
 
 1. Exact \`store\` + \`id\` is the strongest match.
-2. Exact \`store\` + normalized title is next.
-3. Cross-store title matches are lower confidence and should not silently hide items.
-4. Manual actions in the browser outrank generated low-confidence matches.
+2. Exact \`store\` + normalized title is next, including explicit operator-supplied aliases.
+3. Exact cross-store normalized title/alias matching is intentional ownership suppression: if the user owns a game anywhere, the dashboard does not need to tell them it is on sale elsewhere. This is title-level ownership evidence, not a claim that two storefront SKUs are identical.
+4. Offline catalogue ID resolution accepts exact normalized titles and explicit aliases only. It never accepts prefix/fuzzy matches automatically because sequels, editions, bundles and DLC often share the start of a title.
+5. Manual actions in the browser outrank generated lower-confidence matches.
 `;
 
 export function renderMiscFiles(distRoot) {
   writeJsonAtomic(path.join(distRoot, 'ownership.schema.json'), ownershipSchema, { pretty: true });
   fs.writeFileSync(path.join(distRoot, 'agent-instructions.md'), agentInstructions);
-  fs.writeFileSync(path.join(distRoot, 'llms.txt'), `# Deals\n\n> Static games-deals dashboard. Deal data is public/generated; reader libraries and preferences remain client-side. User-controlled agents must not collect credentials, cookies, tokens or unrelated personal data.\n\n## Agent resources\n\n- [Agent instructions](./agent-instructions.md): evidence acquisition, storefront IDs, privacy boundaries, CDP and file-import workflow.\n- [Ownership schema](./ownership.schema.json): canonical bobdavies.deals/library/v1 import/export format.\n- [Data manifest](./data/manifest.json): generated market data files and lazy offline catalogue lookup files. Catalogue prices are stale reference data, never current sale prices.\n- [Library import](./library/): human-operated file/paste fallback when the user does not want CDP.\n\n## Browser API\n\nAfter the page boots, prefer \`window.dealsAgent\` in the user's existing page. Use \`summary\`, \`importState\`, \`exportState\`, \`matchLibrary\`, \`items\`, and deterministic \`setDealState\`. The page also embeds scoped machine instructions in \`script[type="text/llms.txt"][data-agent-scope]\` blocks beside the user-visible controls they describe.\n`);
+  fs.writeFileSync(path.join(distRoot, 'llms.txt'), `# Deals\n\n> Static games-deals dashboard. Deal data is public/generated; reader libraries and preferences remain client-side. User-controlled agents must not collect credentials, cookies, tokens or unrelated personal data.\n\n## Agent resources\n\n- [Agent instructions](./agent-instructions.md): evidence acquisition, storefront IDs, privacy boundaries, CDP and file-import workflow.\n- [Ownership schema](./ownership.schema.json): canonical bobdavies.deals/library/v1 import/export format.\n- [Data manifest](./data/manifest.json): generated market data files and lazy offline catalogue lookup files. Catalogue prices are stale reference data, never current sale prices.\n- [Library import](./library/): human-operated file/paste fallback when the user does not want CDP.\n\n## Browser API\n\nAfter the page boots, prefer \`window.dealsAgent\` in the user's existing page. Use \`summary\`, \`importState\`, \`exportState\`, \`exportBundle\`, \`dataStats\`, \`matchLibrary\`, \`items\`, and deterministic \`setDealState\`. The page also embeds scoped machine instructions in \`script[type="text/llms.txt"][data-agent-scope]\` blocks beside the user-visible controls they describe.\n`);
   fs.writeFileSync(path.join(distRoot, 'robots.txt'), `User-agent: *\nAllow: /\n`);
   fs.writeFileSync(path.join(distRoot, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://bobdavies.co.uk/deals/</loc></url>\n  <url><loc>https://bobdavies.co.uk/deals/library/</loc></url>\n</urlset>\n`);
 }

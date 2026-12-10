@@ -27,14 +27,14 @@ export function renderLibraryPage() {
     </div>
     <pre id="library-summary" tabindex="0">No library state loaded in this browser.</pre>
     <script type="text/llms.txt" data-agent-scope="library-import">
-This is the no-CDP fallback for a user-controlled agent. Generate bobdavies.deals/library/v1 JSON locally, write it somewhere the user can find, and tell them to choose it here. Do not ask the user to paste raw storefront exports: convert them first, strip credentials/payment/purchaser/gift/device data, and preserve only store,id/title,state,confidence,evidence,updatedAt. If CDP is available, prefer window.dealsAgent.importState in the user's existing Deals tab instead of this manual upload path.
+This is the no-CDP fallback for a user-controlled agent. Generate bobdavies.deals/library/v1 JSON locally, write it somewhere the user can find, and tell them to choose it here. Do not ask the user to paste raw storefront exports: convert them first, strip credentials/payment/purchaser/gift/device data, and preserve only store,id/title,state,confidence,aliases,evidence,updatedAt. Explicit aliases are operator-curated name-to-name ownership aliases; unresolved title-only rows belong in a private review dump, not in fuzzy guesses. If CDP is available, prefer window.dealsAgent.importState in the user's existing Deals tab instead of this manual upload path.
     </script>
   </section>
 
   <section class="schema-notes" aria-labelledby="schema-heading">
     <h2 id="schema-heading">Accepted formats</h2>
     <p>The canonical format is <code>bobdavies.deals/library/v1</code>. The importer also accepts JSON arrays, CSV with <code>store,id,title,state</code>, and newline entries such as <code>steam:1091500:Cyberpunk 2077</code>.</p>
-    <p>States are <code>owned</code>, <code>subscription</code>, <code>wishlist</code>, <code>ignored</code> or <code>watch</code>. Exact storefront IDs match best; titles can match too, but the dashboard labels lower-confidence matches.</p>
+    <p>States are <code>owned</code>, <code>subscription</code>, <code>wishlist</code>, <code>ignored</code> or <code>watch</code>. Exact storefront IDs match best. Exact titles and explicit aliases can also match, including across storefronts; uncertain names stay unresolved for operator review rather than being guessed.</p>
     <details class="format-details">
       <summary>Canonical JSON shape</summary>
       <pre><code>{

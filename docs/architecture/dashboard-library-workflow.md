@@ -44,7 +44,8 @@ src/
     agent-api.js               formal user-controlled-agent browser API
     library.js                 import/export/matching/compatibility API
     view.js                    rendering and filtering
-    state.js                   localStorage state
+    state.js                   IndexedDB/localStorage persistence
+    data-stats.js              aggregate backend/browser data accounting
     style.css
 test/
   fixtures/
@@ -78,7 +79,7 @@ The pre-rendered rows are deliberately duplicated into `data/featured.json` so b
 1. Read the server-rendered rows as the initial visible content.
 2. Fetch `data/manifest.json`.
 3. Load small/high-priority market JSON files immediately; lazy-load the rest when needed.
-4. Apply reader settings and library state from `localStorage`.
+4. Apply reader settings and library state from IndexedDB/localStorage.
 5. Re-render atomically rather than progressively shuffling rows.
 
 Default reader preferences are generic and never server-personalised. Initial settings:
@@ -94,7 +95,7 @@ Default reader preferences are generic and never server-personalised. Initial se
 | Minimum discount | 0% |
 | Search | empty |
 
-Settings live in `localStorage` under `deals-settings/v1`. Imported/manual library state lives under `deals-library/v1`. Neither key is read or written by the build.
+Settings live in `localStorage` under `deals-settings/v1`. Imported/manual library state is stored in IndexedDB when available and migrates the legacy `deals-library/v1` localStorage key; localStorage/memory are fallback paths only. Neither settings nor library state is read or written by the build.
 
 ## Dashboard behaviour
 
@@ -186,7 +187,7 @@ Exact manual actions on deal keys outrank imported title-level matches. When two
 2. store+title beats cross-store title;
 3. `manual` beats generated entries at the same confidence level;
 4. newer `updatedAt`/`importedAt` wins within the same class;
-5. the UI exposes conflicts rather than silently merging them away.
+5. exact cross-store title/alias ownership is intentional suppression evidence, not a claim that storefront SKUs are identical.
 
 This is necessary because user agents will not always be able to prove ownership cleanly. Installation is not the same thing as entitlement.
 
@@ -216,7 +217,7 @@ Different platforms provide different evidence quality:
 | PlayStation | account/export data where available; local console storage is not generally accessible | title match may be the only practical evidence |
 | Nintendo | account/export data where available; console-local data is not generally accessible | title match may be the only practical evidence |
 
-The format permits imperfect evidence because the alternative is pretending all matches are exact. Agents should set `confidence` and `evidence.type` accurately.
+The format permits imperfect evidence because the alternative is pretending all matches are exact. Agents should set `confidence` and `evidence.type` accurately. Offline catalogue resolution uses exact normalized titles plus explicit operator/LLM-curated aliases only. Do not use fuzzy scoring or automatic prefix acceptance; write unresolved rows to a private dump, read that dump, curate aliases, and re-import. Unknown names may remain unresolved.
 
 ## Machine-readable agent discovery
 
@@ -238,6 +239,8 @@ The primary client API after boot is `window.dealsAgent`:
 await window.dealsAgent.summary()
 await window.dealsAgent.importState(objectOrText, { source: 'cdp', merge: true })
 await window.dealsAgent.exportState()
+await window.dealsAgent.exportBundle()
+await window.dealsAgent.dataStats()
 await window.dealsAgent.matchLibrary()
 await window.dealsAgent.items()
 await window.dealsAgent.lookupCatalog('cyberpunk', { source: 'xbox', limit: 5 })
@@ -254,7 +257,7 @@ window.dealsLibrary.clearState()
 window.dealsLibrary.summary()
 ```
 
-`importState` returns a structured summary containing imported/merged/changed/rejected/matched counts plus rejection reasons. A CDP agent should call the API through `Runtime.evaluate` in the user's existing open Deals tab, inspect the resolved value, and report failures rather than assuming success. When passing JSON as text, stringify twice:
+`importState` returns a structured summary containing imported/merged/changed/rejected/matched counts plus rejection reasons and catalogue-resolution details. `exportBundle()` returns a `bobdavies.deals/client-export/v1` local backup object containing library state, settings and aggregate stats; `dataStats()` returns the aggregate-only accounting shown in the homepage data-stats panel. A CDP agent should call the API through `Runtime.evaluate` in the user's existing open Deals tab, inspect the resolved value, and report failures rather than assuming success. When passing JSON as text, stringify twice:
 
 ```js
 const expression = `window.dealsAgent.importState(${JSON.stringify(JSON.stringify(libraryDocument))}, { source: 'cdp', merge: true })`;

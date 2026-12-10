@@ -126,7 +126,7 @@ export function renderIndex({ featured, manifest, generatedAt }) {
     </div>
     <p id="result-count" role="status">Showing the pre-rendered featured slice. JavaScript can load the full market data.</p>
     <script type="text/llms.txt" data-agent-scope="dashboard-controls">
-These controls are the user-facing expression of the site's main task: surface deals the user does not own and has not rejected, especially lowest-seen prices. State semantics are owned (durable licence), subscription (temporary access), wishlist/watch (interest), ignored (explicit rejection). The default local-agent workflow should preserve ignored and owned state rather than overwriting it. Prefer window.dealsAgent.setDealState for individual user-confirmed decisions and importState for bulk generated evidence. Lowest-seen is derived only from this cache's observation window; do not describe it as guaranteed all-time-low unless independent evidence exists.
+These controls are the user-facing expression of the site's main task: surface deals the user does not own and has not rejected, especially lowest-seen prices. State semantics are owned (durable licence), subscription (temporary access), wishlist/watch (interest), ignored (explicit rejection). Exact same-title ownership in any storefront is intentional suppression evidence across storefronts. The default local-agent workflow should preserve ignored and owned state rather than overwriting it. Prefer window.dealsAgent.setDealState for individual user-confirmed decisions and importState for bulk generated evidence. Lowest-seen is derived only from this cache's observation window; do not describe it as guaranteed all-time-low unless independent evidence exists.
     </script>
   </section>
 
@@ -136,10 +136,22 @@ ${sectionHtml('Ending soon', 'Deals with a known expiry time, earliest first.', 
 ${perStoreSections}
   </div>
 
+  <section class="data-stats-panel" aria-labelledby="data-stats-heading">
+    <div class="section-heading">
+      <h2 id="data-stats-heading">Client data stats</h2>
+      <p>How much public backend data this page loaded, how much personal state this browser holds, and what that state is currently hiding or marking.</p>
+    </div>
+    <div id="data-stats">Data stats need JavaScript. No personal data is uploaded either way.</div>
+    <script type="text/llms.txt" data-agent-scope="data-stats">
+This panel is a counts/bytes/provenance surface only. Do not put game titles, account identifiers, credentials or raw library rows into it. The same aggregate data is available to a user-controlled agent through await window.dealsAgent.dataStats(); await window.dealsAgent.exportBundle() returns a client-export bundle containing library state, settings and aggregate stats for local backup.
+    </script>
+  </section>
+
 ${sourceStatusHtml(manifest)}
 
   <section class="library-callout" aria-labelledby="library-heading">
     <h2 id="library-heading">Your library stays yours</h2>
+    <p class="agent-callout">Tell your local/IDE's Agent to CDP into this page for MUCH more functionality.</p>
     <p>Import a state file or point your own local IDE/browser agent at this site. It can discover the machine-readable instructions and inject only your library state into this browser. Nothing is uploaded to this static site.</p>
     <p><a class="button-link" href="./library/">Import or export library state</a></p>
   </section>`;
