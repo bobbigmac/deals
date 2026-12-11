@@ -13,3 +13,11 @@
 - Update tests, validation, and machine-facing docs
 - Run `npm run check` plus syntax checks and inspect generated output
 - Remove the obsolete derived featured payload now that pre-rendered deal sections are gone
+
+## Google Play ingestion and ownership-filtering repair
+
+- Compare PlayStoreSales game-sale rows with the deployed Google Play cache and verify adapter v3 coverage with a real ingestion run
+- Add semantic adapter-version invalidation so parser/normalization corrections make logically stale cache data eligible without a force bypass
+- Centralize run-state updates so adapter versions, explicit cooldowns, HTTP health, cursors and backoff cannot diverge between planner and pipeline copies
+- Add regression coverage for exact ownership aliases so storefront packaging aliases do not suppress distinct sequels or series entries
+- Validate Google Play PlayStoreSales coverage: 77 of 78 upstream rows represented locally; the remaining upstream row is unavailable on the GB Google Play detail endpoint with HTTP 404

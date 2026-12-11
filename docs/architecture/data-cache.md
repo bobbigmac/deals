@@ -333,6 +333,7 @@ This is scheduler memory. It is small and human-readable.
       "consecutiveFailures": 0,
       "backoffUntil": null,
       "lastCoverageMode": "full",
+      "lastAdapterVersion": 1,
       "lastContentHash": "...",
       "runsSinceFull": 0
     }
@@ -419,13 +420,14 @@ Planning rules:
 
 1. `workflow_dispatch` with `source=xbox:gb` limits planning to that market only; it does not make a fresh or backed-off market eligible.
 2. Missing/corrupt cache means the block is due immediately.
-3. A block is due when `now - lastSuccessAt >= ttlMinutes`.
-4. An unfinished resumable cursor is due before ordinary TTL expiry because abandoning those rows would waste successful earlier fetches.
-5. Failures back off exponentially: 15 minutes, 1 hour, 4 hours, capped at 12 hours. Successful completion resets the count. Explicit adapter cooldowns for rate-limit/bot-filter responses can extend this.
-6. Partial coverage modes can refresh their own bounded slice, but a full sweep is required before absence retirement.
-7. Expensive/low-value blocks can be round-robin rather than every run. Steam is the first example because its long tail is huge and the user values it less.
-8. Push-triggered runs do not ingest at all; they restore existing cache and publish it. This mirrors the news site and prevents code pushes from causing endpoint traffic.
-9. There is no force/full scheduler bypass. If cache state is wrong, repair the state explicitly; do not refetch blindly and discard the value of earlier successful responses.
+3. An unfinished resumable cursor is due before ordinary TTL expiry because abandoning those rows would waste successful earlier fetches.
+4. The adapter semantic version in `scripts/sources/adapter-versions.js` is compared with the version recorded in run-state or the existing market manifest. A difference makes the block due as `adapter-version-changed`. This lets parser/normalization corrections invalidate logically stale output without creating a force bypass. Adapter versions are not data versions; increment them only when adapter extraction/normalization semantics change. Only successful or partial results advance the recorded version, so a failed first run cannot suppress the correction.
+5. A block is due when `now - lastSuccessAt >= ttlMinutes`.
+6. Failures back off exponentially: 15 minutes, 1 hour, 4 hours, capped at 12 hours. Successful completion resets the count. Explicit adapter cooldowns for rate-limit/bot-filter responses can extend this.
+7. Partial coverage modes can refresh their own bounded slice, but a full sweep is required before absence retirement.
+8. Expensive/low-value blocks can be round-robin rather than every run. Steam is the first example because its long tail is huge and the user values it less.
+9. Push-triggered runs do not ingest at all; they restore existing cache and publish it. This mirrors the news site and prevents code pushes from causing endpoint traffic.
+10. There is no force/full scheduler bypass. If cache state is wrong, repair the state explicitly; do not refetch blindly and discard the value of earlier successful responses.
 
 A sensible initial schedule is three or four runs per day at odd minutes. Exact times should be chosen around maintenance convenience rather than pretending these storefronts publish on a fixed clock.
 

@@ -174,6 +174,29 @@ test('library matching suppresses exact same title owned in another store', () =
   assert.equal(matchLibrary(items, aliasLibrary).get('playstation:example')?.state, 'owned');
 });
 
+test('ownership aliases are exact alternatives rather than series-wide matches', () => {
+  const library = {
+    items: [{
+      store: 'xbox',
+      id: 'collection',
+      title: 'Example Series: Complete Collection',
+      titleKey: 'example series complete collection',
+      aliases: ['Complete Collection'],
+      state: 'owned',
+      confidence: 'store-title'
+    }]
+  };
+  const rows = [
+    { key: 'google-play:exact', source: 'google-play', id: 'exact', title: 'Complete Collection' },
+    { key: 'google-play:sequel', source: 'google-play', id: 'sequel', title: 'Complete Collection II' },
+    { key: 'google-play:other', source: 'google-play', id: 'other', title: 'Example Series: Other Collection' }
+  ];
+  const matches = matchLibrary(rows, library);
+  assert.equal(matches.get('google-play:exact')?.state, 'owned');
+  assert.equal(matches.has('google-play:sequel'), false);
+  assert.equal(matches.has('google-play:other'), false);
+});
+
 test('ownership title keys strip only simple platform and edition packaging', () => {
   assert.equal(ownershipTitleKey('Fallout 76 (PC)'), 'fallout 76');
   assert.equal(ownershipTitleKey('Forza Horizon 5 Premium Edition'), 'forza horizon 5');

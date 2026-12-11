@@ -1,5 +1,6 @@
 import { fetchJson } from './http.js';
 import { isDiscountedOffer, makeItem, makeOffer, makePrice } from './normalize.js';
+import { ADAPTER_VERSIONS } from './adapter-versions.js';
 
 const ENDPOINT = 'https://searching.nintendo-europe.com/en/select';
 const PAGE_SIZE = 500;
@@ -105,7 +106,7 @@ export async function collectNintendo(block, context = {}) {
     market: block.market,
     source: block.source,
     status: complete ? 'success' : 'partial',
-    adapter: { name: 'nintendo-solr', version: 1, queryHash: 'type-game-discount-v1' },
+    adapter: { name: 'nintendo-solr', version: ADAPTER_VERSIONS['nintendo-solr'], queryHash: 'type-game-discount-v1' },
     coverage: {
       mode: 'full',
       complete,

@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import { mergeMarketBlock } from './cache/merge.js';
 import { appendRunLog, writeSourceStatus } from './cache/status.js';
 import { nowIso, readJson, writeJsonAtomic } from './cache/io.js';
-import { planBlocks } from './cache/planner.js';
+import { planBlocks, updateRunState } from './cache/planner.js';
 import { validateCache } from './cache/validate.js';
 import { readMarket } from './cache/shards.js';
 import { adapterFor } from './sources/registry.js';
@@ -94,38 +94,7 @@ function compactBlockLog(diagnostic) {
 }
 
 function updateAndWriteRunState(state, block, result, timestamp, http) {
-  const next = structuredClone(state || { schemaVersion: 1, sources: {} });
-  next.schemaVersion = 1;
-  next.sources = next.sources || {};
-  const previous = next.sources[block.market] || {};
-  const succeeded = result.status === 'success' || result.status === 'partial';
-  const failureCount = succeeded ? 0 : (previous.consecutiveFailures || 0) + 1;
-  const requestedCooldownMinutes = Number(result.retryAfterMinutes || 0);
-  const failureBackoffMinutes = failureCount ? Math.min(720, [15, 60, 240, 720][Math.min(failureCount - 1, 3)]) : 0;
-  const backoffMinutes = Math.max(failureBackoffMinutes, requestedCooldownMinutes);
-  next.sources[block.market] = {
-    ...previous,
-    lastPlannedAt: timestamp,
-    lastAttemptAt: timestamp,
-    lastSuccessAt: succeeded ? timestamp : previous.lastSuccessAt || null,
-    consecutiveFailures: failureCount,
-    backoffUntil: backoffMinutes ? new Date(new Date(timestamp).getTime() + backoffMinutes * 60000).toISOString() : null,
-    lastCoverageMode: result.coverage?.mode || previous.lastCoverageMode || null,
-    lastContentHash: result.contentHash || previous.lastContentHash || null,
-    runsSinceFull: result.coverage?.complete ? 0 : (previous.runsSinceFull || 0) + 1,
-    cursor: result.nextCursor !== undefined ? result.nextCursor : (previous.cursor || null),
-    lastError: succeeded ? null : (result.error || 'unknown failure'),
-    lastHttp: http ? {
-      requests: http.requests,
-      bytes: http.bytes,
-      statusCounts: http.statusCounts,
-      rateLimited: http.rateLimited,
-      botBlockSuspected: http.botBlockSuspected,
-      clientErrors: http.clientErrors,
-      serverErrors: http.serverErrors,
-      networkErrors: http.networkErrors
-    } : (previous.lastHttp || null)
-  };
+  const next = updateRunState(state, block, result, timestamp, { http });
   writeJsonAtomic(`${CACHE_ROOT}/run-state.json`, next, { pretty: true });
   return next;
 }
@@ -168,7 +137,8 @@ async function main() {
     plan = planBlocks({
       runState,
       now: startedAt,
-      source: source || null
+      source: source || null,
+      cacheRoot: CACHE_ROOT
     });
 
     console.log(`Planned ${plan.blocks.length} ingest block(s); skipped ${plan.skipped.length}.`);

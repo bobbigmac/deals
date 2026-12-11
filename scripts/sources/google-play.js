@@ -1,6 +1,7 @@
 import { calculateDiscountPercent, decodeEntities, isoDate, moneyMinor, parseDiscountPercent, readJson, stripTags, writeJsonAtomic } from '../cache/io.js';
 import { fetchJson, fetchText, sleep } from './http.js';
 import { isDiscountedOffer, makeItem, makeOffer, makePrice } from './normalize.js';
+import { ADAPTER_VERSIONS } from './adapter-versions.js';
 
 const COLLECTION_URL = 'https://play.google.com/store/apps/collection/promotion_3002a18_gamesonsale?hl=en_GB&gl=GB';
 const CLUSTER_TEST_URL = 'https://play.google.com/store/apps/collection/promotion_3002a18_onsaleclustertest?hl=en_GB&gl=GB';
@@ -760,7 +761,7 @@ export async function collectGooglePlay(block, context = {}) {
     status: complete ? 'success' : 'partial',
     adapter: {
       name: 'google-play-sales',
-      version: 3,
+      version: ADAPTER_VERSIONS['google-play-sales'],
       collection: 'promotion_3002a18_gamesonsale',
       cluster: 'promotion_3002a18_onsaleclustertest',
       discovery: 'google-play-collections+playstoresales-wc-store-api+google-play-detail-verification+observed-price-drops'

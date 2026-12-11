@@ -1,5 +1,6 @@
 import { fetchJson } from './http.js';
 import { isDiscountedOffer, makeItem, makeOffer, makePrice } from './normalize.js';
+import { ADAPTER_VERSIONS } from './adapter-versions.js';
 
 const ENDPOINT = 'https://web.np.playstation.com/api/graphql/v1/op';
 const CATEGORY_ID = '803cee19-e5a1-4d59-a463-0b6b2701bf7c';
@@ -140,7 +141,7 @@ export async function collectPlayStation(block, context = {}) {
     market: block.market,
     source: block.source,
     status: complete ? 'success' : 'partial',
-    adapter: { name: 'playstation-graphql', version: 1, categoryId: CATEGORY_ID, persistedHash: PERSISTED_HASH },
+    adapter: { name: 'playstation-graphql', version: ADAPTER_VERSIONS['playstation-graphql'], categoryId: CATEGORY_ID, persistedHash: PERSISTED_HASH },
     coverage: {
       mode: 'full',
       complete,

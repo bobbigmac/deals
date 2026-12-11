@@ -92,6 +92,7 @@ scripts/
     http.js                       fetch helpers, user agent, timeout/retry/metrics
     normalize.js                  canonical item/offer constructors
     registry.js                   adapter registry
+    adapter-versions.js           semantic adapter versions used for cache invalidation
     nintendo.js
     playstation.js
     xbox.js
@@ -261,13 +262,14 @@ Planner rules:
 - `source=<market>` limits planning to that source, but does not make a fresh or backed-off source eligible;
 - no successful run means due immediately;
 - an unfinished cursor causes `resume-partial-sweep` before ordinary TTL expiry;
+- the semantic adapter version in `scripts/sources/adapter-versions.js` differing from run-state or the existing market manifest causes `adapter-version-changed`; increment that version only when adapter extraction/normalization semantics change, and only successful/partial results advance the recorded version;
 - TTL expiry schedules the source;
 - failures back off 15 minutes, 1 hour, 4 hours, then 12 hours maximum;
 - an explicit adapter cooldown can raise that backoff: HTTP 429 uses at least 60 minutes and 401/403/418 bot-filter-style failures use at least 240 minutes;
 - success or partial success resets failure count;
 - Steam rate-limit cooldown can be carried through `retryAfterMinutes`.
 
-`run-state.json` stores `lastPlannedAt`, `lastAttemptAt`, `lastSuccessAt`, `consecutiveFailures`, `backoffUntil`, `lastCoverageMode`, `lastContentHash`, `runsSinceFull`, `cursor`, `lastError`, and compact `lastHttp` health (`requests`, `bytes`, `statusCounts`, rate-limit/bot-filter flags and transport error counts).
+`run-state.json` stores `lastPlannedAt`, `lastAttemptAt`, `lastSuccessAt`, `consecutiveFailures`, `backoffUntil`, `lastCoverageMode`, `lastAdapterVersion`, `lastContentHash`, `runsSinceFull`, `cursor`, `lastError`, and compact `lastHttp` health (`requests`, `bytes`, `statusCounts`, rate-limit/bot-filter flags and transport error counts).
 
 ### Ingestion observability and responsible HTTP behaviour
 

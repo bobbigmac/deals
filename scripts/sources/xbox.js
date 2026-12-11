@@ -1,5 +1,6 @@
 import { fetchJson, fetchText } from './http.js';
 import { isDiscountedOffer, makeItem, makeOffer, makePrice } from './normalize.js';
+import { ADAPTER_VERSIONS } from './adapter-versions.js';
 
 const RECO_URL = 'https://reco-public.rec.mp.microsoft.com/channels/Reco/V8.0/Lists/Computed/Deal?market=GB&language=en-GB&itemTypes=Game&deviceFamily=Windows.Xbox&count=2000&skipItems=0';
 const SALES_PAGE = 'https://www.xbox.com/en-GB/promotions/sales/sales-and-specials';
@@ -358,7 +359,7 @@ export async function collectXbox(block, context = {}) {
     market: block.market,
     source: block.source,
     status: complete ? 'success' : 'partial',
-    adapter: { name: 'xbox-catalog', version: 2, discovery: discovery.mode, detailRows: detailResult.products.length, priceRows: priceResult.products.length },
+    adapter: { name: 'xbox-catalog', version: ADAPTER_VERSIONS['xbox-catalog'], discovery: discovery.mode, detailRows: detailResult.products.length, priceRows: priceResult.products.length },
     coverage: {
       mode: discovery.mode,
       complete,

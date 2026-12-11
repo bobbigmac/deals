@@ -2,6 +2,7 @@ import path from 'node:path';
 import { decodeEntities, nowIso, readJson, writeJsonAtomic } from '../cache/io.js';
 import { fetchJson, sleep } from './http.js';
 import { isDiscountedOffer, makeItem, makeOffer, makePrice } from './normalize.js';
+import { ADAPTER_VERSIONS } from './adapter-versions.js';
 
 function firstMatch(text, regex) {
   const match = text.match(regex);
@@ -179,7 +180,7 @@ export async function collectSteam(block, { cacheRoot = 'cache', metrics: shared
     market: block.market,
     source: block.source,
     status: complete ? 'success' : 'partial',
-    adapter: { name: 'steam-specials', version: 3, sortBy, resumableSweep: true },
+    adapter: { name: 'steam-specials', version: ADAPTER_VERSIONS['steam-specials'], sortBy, resumableSweep: true },
     coverage: {
       mode: complete ? 'full' : 'partial-sweep',
       complete,

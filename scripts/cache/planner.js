@@ -1,5 +1,5 @@
-import fs from 'node:fs';
 import { readJson } from './io.js';
+import { adapterVersionFor } from '../sources/adapter-versions.js';
 
 function minutesBetween(later, earlier) {
   return (new Date(later).getTime() - new Date(earlier).getTime()) / 60000;
@@ -16,7 +16,13 @@ export function loadSourceConfig(file = 'config/sources.json') {
   return config.sources;
 }
 
-export function planBlocks({ configFile = 'config/sources.json', runState = {}, now = new Date().toISOString(), source = null } = {}) {
+function cachedAdapterVersion(cacheRoot, market) {
+  if (!cacheRoot) return null;
+  const directory = market.replace(/:/g, '-').toLowerCase();
+  return readJson(`${cacheRoot}/markets/${directory}/manifest.json`, null)?.adapter?.version ?? null;
+}
+
+export function planBlocks({ configFile = 'config/sources.json', runState = {}, now = new Date().toISOString(), source = null, cacheRoot = null, adapterVersions = null } = {}) {
   const sources = loadSourceConfig(configFile)
     .filter((entry) => entry.enabled)
     .filter((entry) => !source || entry.id === source)
@@ -31,8 +37,11 @@ export function planBlocks({ configFile = 'config/sources.json', runState = {}, 
     const backoffUntil = state.backoffUntil || (failures ? new Date(new Date(state.lastAttemptAt || now).getTime() + backoffMinutes(failures) * 60000).toISOString() : null);
     let reason = null;
 
+    const expectedAdapterVersion = adapterVersions?.[entry.adapter] ?? adapterVersionFor(entry.adapter);
+    const lastAdapterVersion = state.lastAdapterVersion ?? cachedAdapterVersion(cacheRoot, entry.id);
     if (!state.lastSuccessAt) reason = 'no-successful-run';
     else if (state.cursor && Number.isFinite(state.cursor.nextStart) && state.cursor.nextStart > 0) reason = 'resume-partial-sweep';
+    else if (expectedAdapterVersion && lastAdapterVersion !== expectedAdapterVersion) reason = 'adapter-version-changed';
     else if (minutesBetween(now, state.lastSuccessAt) >= (entry.ttlMinutes || 360)) reason = 'ttl-expired';
 
     if (!reason) {
@@ -65,24 +74,39 @@ export function planBlocks({ configFile = 'config/sources.json', runState = {}, 
   return { generatedAt: now, blocks, skipped };
 }
 
-export function updateRunState(runState, block, result, timestamp) {
+export function updateRunState(runState, block, result, timestamp, { http = null } = {}) {
   const next = structuredClone(runState || { schemaVersion: 1, sources: {} });
   next.schemaVersion = 1;
   next.sources = next.sources || {};
   const previous = next.sources[block.market] || {};
   const succeeded = result.status === 'success' || result.status === 'partial';
+  const failureCount = succeeded ? 0 : (previous.consecutiveFailures || 0) + 1;
+  const requestedCooldownMinutes = Number(result.retryAfterMinutes || 0);
+  const failureBackoffMinutes = failureCount ? backoffMinutes(failureCount) : 0;
+  const backoffMinutesTotal = Math.max(failureBackoffMinutes, requestedCooldownMinutes);
   next.sources[block.market] = {
     ...previous,
     lastPlannedAt: timestamp,
     lastAttemptAt: timestamp,
     lastSuccessAt: succeeded ? timestamp : previous.lastSuccessAt || null,
-    consecutiveFailures: succeeded ? 0 : (previous.consecutiveFailures || 0) + 1,
-    backoffUntil: succeeded ? null : new Date(new Date(timestamp).getTime() + backoffMinutes((previous.consecutiveFailures || 0) + 1) * 60000).toISOString(),
+    consecutiveFailures: failureCount,
+    backoffUntil: backoffMinutesTotal ? new Date(new Date(timestamp).getTime() + backoffMinutesTotal * 60000).toISOString() : null,
     lastCoverageMode: result.coverage?.mode || previous.lastCoverageMode || null,
+    lastAdapterVersion: succeeded ? (result.adapter?.version ?? previous.lastAdapterVersion ?? null) : (previous.lastAdapterVersion ?? null),
     lastContentHash: result.contentHash || previous.lastContentHash || null,
     runsSinceFull: result.coverage?.complete ? 0 : (previous.runsSinceFull || 0) + 1,
     cursor: result.nextCursor !== undefined ? result.nextCursor : (previous.cursor || null),
-    lastError: succeeded ? null : (result.error || 'unknown failure')
+    lastError: succeeded ? null : (result.error || 'unknown failure'),
+    lastHttp: http ? {
+      requests: http.requests,
+      bytes: http.bytes,
+      statusCounts: http.statusCounts,
+      rateLimited: http.rateLimited,
+      botBlockSuspected: http.botBlockSuspected,
+      clientErrors: http.clientErrors,
+      serverErrors: http.serverErrors,
+      networkErrors: http.networkErrors
+    } : (previous.lastHttp || null)
   };
   return next;
 }
