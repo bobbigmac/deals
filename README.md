@@ -6,11 +6,12 @@ It is an information hub, not a game store. Nothing is sold here, there are no a
 
 ## What it includes
 
-- A clean, browseable dashboard of current game deals.
+- A clean, browseable Deals route for current game deals.
 - Coverage from a small set of storefronts, currently including Nintendo, PlayStation, Xbox, Steam and Google Play.
 - Deal cards with current prices, discounts, platforms, expiry where known, and lowest-seen-price signals.
 - Quick **Own**, **Reject** and **Watch** controls on each deal.
-- Inventory/import support, so the dashboard can hide things you already own or have decided you do not want.
+- A Library route for browsing games marked owned in this browser, grouped by storefront.
+- A Settings route for inventory import/export, data accounting, source status and format/provenance notes.
 - A local-agent-friendly machine layer, so your own IDE or browser agent can help maintain your library state for you.
 
 ## How it works

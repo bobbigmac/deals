@@ -1,17 +1,22 @@
 // Boot note for agents: the formal interface is window.dealsAgent, installed
-// before dashboard initialisation. The visible page remains usable without an
+// before route initialisation. The visible page remains usable without an
 // agent; API state never leaves this browser's IndexedDB/local storage.
 import { importState, installLibraryApi, summary, exportState, clearState } from './library.js';
-import { initDashboard } from './view.js';
 import { installAgentApi } from './agent-api.js';
-import { initDataStatsPanel } from './data-stats.js';
 import { initLibraryStore } from './state.js';
 
 await initLibraryStore();
 installLibraryApi();
 installAgentApi();
-initDashboard();
-initDataStatsPanel();
+
+function bootRouteModule(selector, start, label) {
+  if (!document.querySelector(selector)) return;
+  start().catch((error) => console.error(`Unable to initialise ${label}`, error));
+}
+
+bootRouteModule('#deal-controls', async () => (await import('./view.js')).initDashboard(), 'deals view');
+bootRouteModule('#library-controls', async () => (await import('./library-view.js')).initLibraryView(), 'library view');
+bootRouteModule('#data-stats', async () => (await import('./data-stats.js')).initDataStatsPanel(), 'data stats');
 
 function writeSummary(note = null) {
   const target = document.querySelector('#library-summary');
@@ -28,7 +33,7 @@ function importText(text, source) {
   }
 }
 
-function initLibraryPage() {
+function initSettingsTools() {
   const fileInput = document.querySelector('#library-file');
   if (!fileInput) return;
   writeSummary();
@@ -70,4 +75,4 @@ function initLibraryPage() {
   window.addEventListener('deals-library-change', () => writeSummary());
 }
 
-initLibraryPage();
+initSettingsTools();

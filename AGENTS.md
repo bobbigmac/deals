@@ -53,7 +53,7 @@ dist/ static HTML + JSON artifacts + agent machine layer
 browser IndexedDB/localStorage/file/CDP state owned by the reader
 ```
 
-There is no application server. GitHub Pages serves static files. GitHub Actions is the only scheduled collector. Build scripts never fetch storefront data. Runtime market/catalogue JSON uses browser `cache: 'no-cache'` fetches because GitHub Pages otherwise permits unchanged deployment URLs to be reused for up to ten minutes.
+There is no application server. GitHub Pages serves static files. GitHub Actions is the only scheduled collector. Build scripts never fetch storefront data. Small discovery files such as `data/manifest.json` use browser `cache: 'no-cache'` fetches because their URLs are stable. Large market/catalogue/thumbnail JSON payloads are content-addressed (`data/<name>.<hash>.json`) and are fetched through manifest-listed filenames with ordinary browser caching: unchanged bytes keep the same URL, while changed bytes naturally appear under a new URL. Stable shell assets such as CSS and self-hosted fonts use normal browser caching.
 
 ## 4. Repository map
 
@@ -68,9 +68,13 @@ scripts/
   build/
     files.js                      output copying/size helpers
     layout.js                     shared HTML shell and machine-discovery head
-    render-index.js               pre-rendered dashboard/cards/controls
-    render-library-page.js        library import/export page and scoped guidance
-    render-data.js                publish JSON artifacts from cache
+    render-index.js               Deals route shell/controls/loading state
+    render-library-page.js        owned-library browser route and scoped guidance
+    render-settings-page.js       import/export, data accounting, source/schema Settings route
+    render-shared.js              shared server-rendered fragments
+    render-data.js                publish content-addressed JSON artifacts from cache
+    publish-file.js               content-addressed JSON filename/hash helper
+    thumbnails.js                 compact cross-source thumbnail digest publisher
     render-misc.js                llms.txt, agent instructions, schema, sitemap
     site-metadata.js              canonical/OpenGraph/Twitter/JSON-LD head metadata
     og-images.js                  static 1200x630 OpenGraph JPEG renderer
@@ -94,13 +98,19 @@ scripts/
     google-play.js
     steam.js
 src/assets/
-  app.js                          browser boot, library-page wiring
+  app.js                          browser boot and route-aware module loading
   agent-api.js                    formal window.dealsAgent API
   library.js                      import parsing, state matching, compatibility API
+  library-view.js                 owned-library grouping/filtering/thumbnail resolution
+  market-data.js                  manifest-aware shared market/catalogue data loader
   state.js                        IndexedDB/localStorage settings/library persistence
   data-stats.js                   aggregate client/backend data accounting panel and API stats
-  view.js                         dashboard loading/filtering/rendering
+  view.js                         Deals-route loading/filtering/rendering
+  deal-card.js                    shared deal/library card rendering
+  source-labels.js                storefront label constants shared by client and build
+  title-key.js                    exact/ownership title normalization helpers
   style.css                       visual layer
+  fonts/                          self-hosted variable fonts plus OFL licence text
 test/
   *.test.js                       node:test unit tests
 docs/
@@ -359,7 +369,7 @@ Upstream is `Ephellon/game-store-catalog` raw JSON. The importer keeps only:
 
 It intentionally drops upstream prices and images. Catalogue prices are stale reference data, never current sale evidence. The catalogues support exact-ID resolution, offline title lookup and “exists but not currently in sale data” search results. They do not prove ownership.
 
-Catalogues are stored in `cache/catalogs/<source>/` using the same 16-shard pattern and are lazily published to `dist/data/catalog/<source>.json`.
+Catalogues are stored in `cache/catalogs/<source>/` using the same 16-shard pattern and are lazily published as content-addressed `dist/data/catalog/<source>.<hash>.json` files listed in `data/manifest.json`.
 
 ## 12. Static output contract
 
@@ -367,18 +377,22 @@ Catalogues are stored in `cache/catalogs/<source>/` using the same 16-shard patt
 
 ```text
 dist/
-  index.html
-  library/index.html
+  index.html                         Deals route
+  library/index.html                 local owned-library route
+  settings/index.html                import/export/data-management route
   assets/app.js
   assets/agent-api.js
   assets/library.js
+  assets/library-view.js
+  assets/market-data.js
   assets/state.js
   assets/view.js
   assets/style.css
-  data/manifest.json
-  data/featured.json
-  data/<source>.json
-  data/catalog/<source>.json
+  assets/fonts/*.woff2
+  data/manifest.json                 small fresh discovery file
+  data/thumbnails.<hash>.json
+  data/<source>.<hash>.json
+  data/catalog/<source>.<hash>.json
   ownership.schema.json
   agent-instructions.md
   llms.txt
@@ -386,21 +400,22 @@ dist/
   sitemap.xml
   og/index.jpg
   og/library.jpg
+  og/settings.jpg
 ```
 
-Root HTML must be meaningful without JavaScript. It contains generic pre-rendered deal rows, source status, filters and library explanation. JSON hydration then expands the full market data client-side.
+Root HTML contains the Deals explanatory shell, real filter controls and a single explicit loading state. It deliberately does not pre-render deal cards: those rows would trigger unnecessary thumbnail downloads and then be replaced after hydration anyway. The old derived featured payload is omitted too; clients and machine consumers can derive highlights from canonical market payloads without downloading duplicate data. `/library/` is a browser-local owned-library browser grouped by storefront; `/settings/` owns import/export, data accounting, source status, schema/provenance and privacy explanations. JSON hydration renders the Deals route client-side after the manifest-addressed market payloads arrive.
 
-`render-data.js` publishes compact item records with current price/offers, flags, `priceObservation`, first/last changed timestamps and manifest coverage/degradation data. It normalises `kind` for DLC/add-on filtering from storefront metadata where available plus conservative explicit DLC/pass/add-on title phrases; this is a noise filter, not a complete taxonomy. Cache internals and lifecycle shards are not copied into `dist`.
+`render-data.js` publishes compact item records with current price/offers, flags, `priceObservation`, first/last changed timestamps and manifest coverage/degradation data. Large payloads are byte-stable when substantive data is unchanged and are written to content-addressed filenames by `publish-file.js`; volatile build timestamps stay in the small manifest rather than in those payloads. `thumbnails.js` publishes a separate compact digest of observed image URLs, with repeated endpoint prefixes interned. The digest indexes exact storefront IDs plus the existing conservative ownership title keys strictly for presentation; it is not ownership, deduplication, availability or sale evidence. `render-data.js` normalises `kind` for DLC/add-on filtering from storefront metadata where available plus conservative explicit DLC/pass/add-on title phrases; this is a noise filter, not a complete taxonomy. Cache internals and lifecycle shards are not copied into `dist`.
 
 `validate.js` currently checks, at minimum:
 
-- pre-rendered deal cards in root HTML;
+- the Deals loading state in root HTML, without pre-rendered interactive deal cards;
 - generic heading;
 - machine-discovery meta/bootstrap;
-- canonical/OpenGraph/Twitter/JSON-LD metadata and substantive generated JPEG cards;
-- scoped dashboard instructions;
-- Own/Reject controls;
-- required JSON/HTML/asset files;
+- canonical/OpenGraph/Twitter/JSON-LD metadata and substantive generated JPEG cards for Deals/Library/Settings;
+- scoped dashboard, library-view and import/data-stats instructions;
+- required JSON/HTML/asset files, including self-hosted fonts and manifest-addressed data payloads;
+- no render-blocking third-party font CSS;
 - machine instructions include required storefront/CDP guidance;
 - ownership schema contains `dealKey`;
 - all JSON parses;
@@ -528,8 +543,8 @@ There is no settled universal standard for page-level agent instructions. This p
 3. inline `<script type="text/llms.txt">` bootstrap in the page head;
 4. generated `llms.txt` and `agent-instructions.md`;
 5. `ownership.schema.json`;
-6. scoped `<script type="text/llms.txt" data-agent-scope="...">` blocks beside relevant dashboard/library controls;
-7. comments in `assets/library.js`, `assets/view.js`, `assets/agent-api.js`;
+6. scoped `<script type="text/llms.txt" data-agent-scope="...">` blocks beside relevant route controls;
+7. comments in `assets/library.js`, `assets/view.js`, `assets/library-view.js`, `assets/agent-api.js`;
 8. formal browser API `window.dealsAgent`.
 
 The human UI should not expose a wall of machine instructions. It only needs to tell humans that they can point a local IDE/browser agent at the site. Machine consumers can discover details from source HTML.
@@ -553,7 +568,7 @@ await window.dealsAgent.setDealState('xbox:gb:BX3M8L83BBRW', 'owned')
 await window.dealsAgent.setDealState('xbox:gb:BX3M8L83BBRW', null)
 ```
 
-`exportState()` is the canonical library document. `exportBundle()` is the local backup object (`bobdavies.deals/client-export/v1`) containing library state, settings and aggregate data statistics; save it as JSON or zip it outside the public repo. `dataStats()` returns the same aggregate backend/browser/matching accounting shown in the homepage **Client data stats** panel: counts, bytes, provenance classes and match effects only, not raw game rows.
+`exportState()` is the canonical library document. `exportBundle()` is the local backup object (`bobdavies.deals/client-export/v1`) containing library state, settings and aggregate data statistics; save it as JSON or zip it outside the public repo. `dataStats()` returns the same aggregate backend/browser/matching accounting shown in the Settings **Client data stats** panel: counts, bytes, provenance classes and match effects only, not raw game rows.
 
 `importState()` returns `catalogResolution` when title-only rows were checked against offline catalogues. Treat `catalogResolution.unresolvedRows` as private review material: write it to the user's private workspace, read it as the operator/LLM, add explicit `aliases` to the rows or to a private alias-transform step, and re-import. The resolver does not use fuzzy scores or prefix guesses.
 
@@ -675,8 +690,8 @@ Pages output currently uses the bobdavies custom-domain path `http://bobdavies.c
 
 These counts are operational observations, not permanent expectations:
 
-- `npm run check` passes: 38/38 tests and static build.
-- Build output recently measured 29 files, 24.07 MiB, 5 market shards.
+- `npm run check` passes: 44/44 tests and static build.
+- Build output recently measured 38 files, 25.16 MiB, 5 market shards.
 - Nintendo: 3,004 published items, full coverage.
 - PlayStation: 341 published ordinary discounted offers from 1,705 category rows, full category coverage but filtered content.
 - Xbox: 780 published items from the latest cache-data baseline; advertised/exposed ID mismatch remains documented.

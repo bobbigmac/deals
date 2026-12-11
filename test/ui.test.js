@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCrossStorePriceIndex } from '../src/assets/cross-store.js';
-import { dealCardHtml } from '../src/assets/deal-card.js';
+import { dealCardHtml, libraryCardHtml } from '../src/assets/deal-card.js';
 import { isDlcLikeTitle, publishContentKind } from '../scripts/build/render-data.js';
 import { renderIndex } from '../scripts/build/render-index.js';
+import { renderLibraryPage } from '../scripts/build/render-library-page.js';
+import { renderSettingsPage } from '../scripts/build/render-settings-page.js';
+import { loadLibraryViewSettings, loadSettings, saveLibraryViewSettings, saveSettings } from '../src/assets/state.js';
 
 function deal(key, source, title, current, extra = {}) {
   return {
@@ -86,14 +89,95 @@ test('cross-store chips appear only when exact same title is on sale in multiple
 });
 
 test('server-rendered controls default DLC hiding on and use compact percent input', () => {
-  const item = deal('xbox:gb:1', 'xbox', 'Example Game', 200);
   const html = renderIndex({
     generatedAt: '2026-01-10T12:00:00Z',
-    items: [item],
-    manifest: { markets: [{ source: 'xbox', count: 1, degraded: false, updatedAt: '2026-01-10T12:00:00Z' }] },
-    featured: { sections: { largestDiscount: [item], endingSoon: [], perStore: { xbox: [item] } } }
+    manifest: { markets: [{ source: 'xbox', count: 1, degraded: false, updatedAt: '2026-01-10T12:00:00Z' }] }
   });
   assert.ok(html.includes('id="filter-hide-dlc" checked'));
   assert.ok(html.includes('input-with-suffix'));
   assert.equal(html.includes('cross-store-prices'), false);
+});
+
+test('routes expose Deals Library and right-placed Settings navigation without homepage secondary panels', () => {
+  const manifest = { markets: [{ source: 'xbox', count: 1, degraded: false, updatedAt: '2026-01-10T12:00:00Z' }] };
+  const html = renderIndex({
+    generatedAt: '2026-01-10T12:00:00Z',
+    manifest
+  });
+  assert.ok(html.includes('href="./library/"'));
+  assert.ok(html.includes('class="nav-settings" href="./settings/"'));
+  assert.equal(html.includes('Dashboard'), false);
+  assert.equal(html.includes('Library import'), false);
+  assert.equal(html.includes('data-stats-panel'), false);
+  assert.equal(html.includes('source-status'), false);
+  assert.equal(html.includes('library-callout'), false);
+  assert.ok(html.includes('id="all-deals-heading"'));
+  assert.ok(html.includes('deal-loading-state'));
+  assert.equal(html.includes('data-library-action='), false);
+  assert.equal(html.includes('deal-card'), false);
+  assert.equal(html.includes('deal-card-skeleton'), false);
+  assert.equal(html.includes('loading-grid'), false);
+});
+
+test('library and settings routes separate browsing from data management', () => {
+  const manifest = { markets: [{ source: 'xbox', count: 1, degraded: false, updatedAt: '2026-01-10T12:00:00Z' }] };
+  const library = renderLibraryPage({ manifest });
+  const settings = renderSettingsPage({ manifest });
+  assert.ok(library.includes('id="library-controls"'));
+  assert.ok(library.includes('id="library-filter-store"'));
+  assert.ok(library.includes('data-agent-scope="library-view"'));
+  assert.ok(library.includes('../settings/'));
+  assert.ok(settings.includes('id="library-file"'));
+  assert.ok(settings.includes('id="data-stats"'));
+  assert.ok(settings.includes('source-status'));
+  assert.ok(settings.includes('Your library stays yours'));
+});
+
+test('library cards reuse the card shell without deal actions or thumbnail clutter', () => {
+  const html = libraryCardHtml({
+    source: 'steam',
+    id: '1091500',
+    title: 'Cyberpunk 2077',
+    confidence: 'exact-id',
+    image: 'https://images.example.com/xbox/cyberpunk.jpg',
+    imageSource: 'xbox'
+  });
+  assert.ok(html.includes('deal-card library-card'));
+  assert.ok(html.includes('Steam'));
+  assert.equal(html.includes('image via'), false);
+  assert.equal(html.includes('data-library-action'), false);
+  assert.equal(html.includes('deal-price'), false);
+
+  const canonical = libraryCardHtml({
+    store: 'xbox',
+    id: 'BX3M8L83BBRW',
+    title: 'Canonical store entry',
+    confidence: 'exact-id'
+  });
+  assert.ok(canonical.includes('Xbox'));
+  assert.ok(canonical.includes('store-xbox'));
+});
+
+test('deals and library filter settings persist independently', () => {
+  const backing = new Map();
+  const original = globalThis.localStorage;
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (key) => backing.get(key) ?? null,
+      setItem: (key, value) => backing.set(key, String(value))
+    }
+  });
+  try {
+    saveSettings({ ...loadSettings(), search: 'deal search', sort: 'price' });
+    saveLibraryViewSettings({ search: 'library search', store: 'xbox', sort: 'updated' });
+    assert.equal(loadSettings().search, 'deal search');
+    assert.equal(loadSettings().sort, 'price');
+    assert.equal(loadLibraryViewSettings().search, 'library search');
+    assert.equal(loadLibraryViewSettings().store, 'xbox');
+    assert.equal(loadLibraryViewSettings().sort, 'updated');
+  } finally {
+    if (original === undefined) delete globalThis.localStorage;
+    else Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: original });
+  }
 });

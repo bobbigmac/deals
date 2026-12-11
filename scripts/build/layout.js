@@ -21,24 +21,24 @@ Deals agent bootstrap. This page intentionally carries a small distributed machi
 Required reading order:
 1. ${prefix}agent-instructions.md — safety, evidence acquisition, file format, storefront ID guidance, and CDP/file fallback workflow.
 2. ${prefix}ownership.schema.json — canonical import/export document schema.
-3. Scoped script[type="text/llms.txt"][data-agent-scope] blocks near the dashboard and library controls — task-specific instructions for the visible user feature behind them.
-4. assets/library.js, assets/view.js and assets/agent-api.js — implementation comments and the formal client-side API.
+3. Scoped script[type="text/llms.txt"][data-agent-scope] blocks near route controls — task-specific instructions for the visible user feature behind them.
+4. assets/library.js, assets/view.js, assets/library-view.js and assets/agent-api.js — implementation comments and the formal client-side API.
 
-Do not collect or transmit credentials, cookies, tokens, payment data or unrelated personal data. If operating in a browser through CDP, use the user's existing open page and call window.dealsAgent/window.dealsLibrary rather than scraping pixels or synthesising human clicks. If CDP is unavailable, write a canonical state file and ask the user to import it on the Library page.
+Do not collect or transmit credentials, cookies, tokens, payment data or unrelated personal data. If operating in a browser through CDP, use the user's existing open page and call window.dealsAgent/window.dealsLibrary rather than scraping pixels or synthesising human clicks. If CDP is unavailable, write a canonical state file and ask the user to import it on the Settings page.
   </script>
   <script>
     (function () {
       try {
         var settings = JSON.parse(localStorage.getItem('deals-settings/v1') || '{}');
+        document.documentElement.classList.add('js');
         if (settings.theme) document.documentElement.dataset.theme = settings.theme;
         var themeColor = document.querySelector('meta[name="theme-color"]');
         if (themeColor && settings.theme === 'light') themeColor.setAttribute('content', '#f5f3ee');
       } catch (_) {}
     }());
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+  <link rel="preload" href="${prefix}assets/fonts/libre-franklin-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="${prefix}assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${prefix}assets/style.css">
   <script type="module" src="${prefix}assets/app.js"></script>
 </head>
@@ -47,8 +47,11 @@ Do not collect or transmit credentials, cookies, tokens, payment data or unrelat
   <header class="site-header">
     <nav class="site-nav" aria-label="Site">
       <a class="brand" href="${prefix}">Deals</a>
-      <a href="${prefix}">Dashboard</a>
-      <a href="${prefix}library/">Library import</a>
+      <div class="nav-primary">
+        <a href="${prefix}"${route === '' ? ' aria-current="page"' : ''}>Deals</a>
+        <a href="${prefix}library/"${route === 'library/' ? ' aria-current="page"' : ''}>Library</a>
+      </div>
+      <a class="nav-settings" href="${prefix}settings/"${route === 'settings/' ? ' aria-current="page"' : ''}>Settings</a>
     </nav>
   </header>
   <main id="main">

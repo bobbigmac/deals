@@ -1,4 +1,5 @@
 const SETTINGS_KEY = 'deals-settings/v1';
+const LIBRARY_VIEW_SETTINGS_KEY = 'deals-library-view-settings/v1';
 const LEGACY_LIBRARY_KEY = 'deals-library/v1';
 const DB_NAME = 'bobdavies-deals';
 const DB_STORE = 'client-data';
@@ -49,6 +50,19 @@ export function loadSettings() {
 
 export function saveSettings(settings) {
   localStore()?.setItem(SETTINGS_KEY, JSON.stringify(settings));
+}
+
+export function loadLibraryViewSettings() {
+  const defaults = { search: '', store: '', sort: 'title' };
+  try {
+    return { ...defaults, ...JSON.parse(localStore()?.getItem(LIBRARY_VIEW_SETTINGS_KEY) || '{}') };
+  } catch (_) {
+    return defaults;
+  }
+}
+
+export function saveLibraryViewSettings(settings) {
+  localStore()?.setItem(LIBRARY_VIEW_SETTINGS_KEY, JSON.stringify(settings));
 }
 
 export function emptyLibrary() {

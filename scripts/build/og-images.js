@@ -118,10 +118,20 @@ export async function writeOpenGraphImages(distRoot) {
       rightBody: 'Exact-title cross-store ownership suppression'
     }),
     writeCard(distRoot, 'og/library.jpg', {
-      eyebrow: 'DEALS / LIBRARY IMPORT',
+      eyebrow: 'DEALS / OWNED LIBRARY',
+      badge: 'LOCAL ONLY',
+      titleLines: ['Your owned games,', 'grouped by storefront.'],
+      bodyLines: ['A local browser view of games marked as owned.', 'Nothing is uploaded to the static deals server.'],
+      footnote: 'STOREFRONT GROUPING · LOCAL STATE · THUMBNAIL DIGEST',
+      rightEyebrow: 'READER-OWNED STATE',
+      rightTitle: 'No account system.',
+      rightBody: 'Library state never leaves the browser'
+    }),
+    writeCard(distRoot, 'og/settings.jpg', {
+      eyebrow: 'DEALS / SETTINGS',
       badge: 'LOCAL ONLY',
       titleLines: ['Your library', 'stays yours.'],
-      bodyLines: ['Import owned, rejected, subscription and watch state locally.', 'Nothing is uploaded to the static deals server.'],
+      bodyLines: ['Import owned, rejected, subscription and watch state locally.', 'Inspect data use without uploading personal state.'],
       footnote: 'JSON · CSV · LOCAL AGENT · CDP OR FILE IMPORT',
       rightEyebrow: 'READER-OWNED STATE',
       rightTitle: 'No account system.',

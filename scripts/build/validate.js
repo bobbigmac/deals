@@ -19,25 +19,44 @@ export function validateDist(distRoot, manifest) {
   if (!fs.existsSync(indexPath)) errors.push('dist/index.html missing');
   else {
     const html = fs.readFileSync(indexPath, 'utf8');
-    if (!html.includes('deal-card')) errors.push('root HTML does not contain pre-rendered deal cards');
+    if (!html.includes('deal-loading-state')) errors.push('root HTML does not contain the Deals loading state');
+    if (html.includes('data-library-action=')) errors.push('root HTML should not pre-render interactive deal cards');
+    if (html.includes('deal-card-skeleton') || html.includes('loading-grid')) errors.push('root HTML should use a simple loading state, not filler cards');
     if (!html.includes('What is on sale right now?')) errors.push('root HTML missing generic heading');
     if (!html.includes('name="llms:instructions"')) errors.push('root HTML missing llms instructions meta discovery');
     if (!html.includes('type="text/llms.txt"')) errors.push('root HTML missing inline agent bootstrap');
     if (!html.includes('data-agent-scope="dashboard-controls"')) errors.push('root HTML missing scoped dashboard agent instructions');
-    if (!html.includes('data-library-action="owned"') || !html.includes('data-library-action="ignored"')) errors.push('pre-rendered cards missing Own/Reject state controls');
+    if (html.includes('fonts.googleapis.com') || html.includes('fonts.gstatic.com')) errors.push('root HTML depends on render-blocking third-party font CSS');
+    if (!html.includes('rel="preload"') || !html.includes('assets/fonts/libre-franklin-latin.woff2')) errors.push('root HTML missing local font preload');
     for (const needle of ['rel="canonical"', 'property="og:image"', 'property="og:image:width" content="1200"', 'property="og:image:height" content="630"', 'name="twitter:card" content="summary_large_image"', 'type="application/ld+json"']) {
       if (!html.includes(needle)) errors.push(`root HTML missing metadata: ${needle}`);
     }
     if (/deals-library\/v1["']\s*[:=]/i.test(html)) warnings.push('root HTML appears to embed reader library state key');
   }
 
-  for (const market of manifest.markets || []) {
-    if (!files.includes(market.file)) errors.push(`manifest target missing: ${market.file}`);
+  const manifestTargets = [
+    ...(manifest.markets || []).map((market) => market.file),
+    ...(manifest.catalogs || []).map((catalog) => catalog.file),
+    manifest.thumbnails?.file
+  ].filter(Boolean);
+  for (const file of manifestTargets) {
+    if (!files.includes(file)) errors.push(`manifest target missing: ${file}`);
+    if (!/\.[0-9a-f]{16}\.json$/.test(file)) errors.push(`manifest target is not content-addressed: ${file}`);
   }
-  for (const required of ['data/manifest.json', 'data/featured.json', 'ownership.schema.json', 'agent-instructions.md', 'llms.txt', 'assets/app.js', 'assets/agent-api.js', 'assets/style.css', 'og/index.jpg', 'og/library.jpg']) {
+  for (const required of ['data/manifest.json', 'ownership.schema.json', 'agent-instructions.md', 'llms.txt', 'assets/app.js', 'assets/agent-api.js', 'assets/library-view.js', 'assets/style.css', 'assets/fonts/libre-franklin-latin.woff2', 'assets/fonts/bricolage-grotesque-latin.woff2', 'library/index.html', 'settings/index.html', 'og/index.jpg', 'og/library.jpg', 'og/settings.jpg']) {
     if (!files.includes(required)) errors.push(`required output missing: ${required}`);
   }
-  for (const image of ['og/index.jpg', 'og/library.jpg']) {
+  if (files.includes('library/index.html')) {
+    const html = fs.readFileSync(path.join(distRoot, 'library/index.html'), 'utf8');
+    if (!html.includes('id="library-controls"')) errors.push('library HTML missing independent library controls');
+    if (!html.includes('data-agent-scope="library-view"')) errors.push('library HTML missing scoped library-view agent instructions');
+  }
+  if (files.includes('settings/index.html')) {
+    const html = fs.readFileSync(path.join(distRoot, 'settings/index.html'), 'utf8');
+    if (!html.includes('data-agent-scope="library-import"')) errors.push('settings HTML missing scoped import agent instructions');
+    if (!html.includes('id="data-stats"')) errors.push('settings HTML missing data stats panel');
+  }
+  for (const image of ['og/index.jpg', 'og/library.jpg', 'og/settings.jpg']) {
     const imagePath = path.join(distRoot, image);
     if (fs.existsSync(imagePath)) {
       const bytes = fs.readFileSync(imagePath);

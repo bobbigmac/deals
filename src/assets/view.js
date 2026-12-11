@@ -7,11 +7,10 @@
 import { matchLibrary, titleKey, toggleDealState } from './library.js';
 import { loadSettings, saveSettings } from './state.js';
 import { dealCardHtml, formatMoney } from './deal-card.js';
-import { buildCrossStorePriceIndex } from './cross-store.js';
+import { sourceLabel } from './source-labels.js';
+import { fetchDataJson, loadDealData as loadMarketData } from './market-data.js';
 
-const DATA_BASE = new URL('../data/', import.meta.url);
 const PAGE_SIZE = 200;
-let dataPromise = null;
 let allItems = [];
 let itemByKey = new Map();
 let sourceOrder = new Map();
@@ -41,36 +40,14 @@ function isLowestSeen(item) {
   return ['new-low', 'matches-low'].includes(item.priceObservation?.signal);
 }
 
-function sourceLabel(source) {
-  return {
-    nintendo: 'Nintendo',
-    playstation: 'PlayStation',
-    xbox: 'Xbox',
-    'google-play': 'Google Play',
-    steam: 'Steam'
-  }[source] || source.replace(/-/g, ' ');
-}
-
-async function fetchJson(file) {
-  const response = await fetch(new URL(file, DATA_BASE), { cache: 'no-cache' });
-  if (!response.ok) throw new Error(`Unable to load ${file}: HTTP ${response.status}`);
-  return response.json();
-}
-
-export async function loadDealData() {
-  if (dataPromise) return dataPromise;
-  dataPromise = (async () => {
-    const manifest = await fetchJson('manifest.json');
-    dataManifest = manifest;
-    const payloads = await Promise.all(manifest.markets.map((market) => fetchJson(market.file.replace(/^data\//, ''))));
-    sourceOrder = new Map(manifest.markets.map((market, index) => [market.source, index]));
-    allItems = payloads.flatMap((payload) => payload.items || []);
-    itemByKey = new Map(allItems.map((item) => [item.key, item]));
-    crossStorePriceIndex = buildCrossStorePriceIndex(allItems);
-    window.dealsDataItems = allItems;
-    return { manifest, items: allItems };
-  })();
-  return dataPromise;
+async function hydrateDealData() {
+  const data = await loadMarketData();
+  dataManifest = data.manifest;
+  allItems = data.items;
+  itemByKey = data.itemByKey;
+  sourceOrder = data.sourceOrder;
+  crossStorePriceIndex = data.crossStorePriceIndex;
+  return data;
 }
 
 function wantedCatalogs(controls) {
@@ -84,7 +61,7 @@ function ensureCatalogData(controls) {
   const missing = wanted.filter((catalog) => !catalogLoadPromise || !catalogEntriesLoadedFor(catalog.catalog));
   if (!missing.length) return catalogLoadPromise;
   catalogLoadPromise = (async () => {
-    const payloads = await Promise.all(wanted.map((catalog) => fetchJson(catalog.file.replace(/^data\//, ''))));
+    const payloads = await Promise.all(wanted.map((catalog) => fetchDataJson(catalog.file.replace(/^data\//, ''))));
     for (const payload of payloads) {
       for (const entry of payload.items || []) {
         catalogEntries.set(`${payload.catalog}:${entry.id}`, { ...entry, catalog: payload.catalog });
@@ -340,13 +317,6 @@ export async function initDashboard() {
   if (!controls) return;
   applyStoredSettings();
   const status = document.querySelector('#result-count');
-  try {
-    if (status) status.textContent = 'Loading market data…';
-    await loadDealData();
-    renderDashboard();
-  } catch (error) {
-    if (status) status.textContent = `Unable to load live market JSON: ${error.message}. The pre-rendered deal sections remain available.`;
-  }
 
   controls.addEventListener('input', () => {
     visibleLimit = PAGE_SIZE;
@@ -400,4 +370,23 @@ export async function initDashboard() {
   });
 
   window.addEventListener('deals-library-change', () => renderDashboard());
+
+  try {
+    if (status) status.textContent = 'Loading market data…';
+    await hydrateDealData();
+    renderDashboard();
+  } catch (error) {
+    const message = `Unable to load live market JSON: ${error.message}.`;
+    if (status) status.textContent = message;
+    const container = document.querySelector('#deal-results');
+    if (container) {
+      container.innerHTML = `<section class="all-deals deal-loading-state" aria-labelledby="all-deals-heading">
+  <div class="section-heading">
+    <h2 id="all-deals-heading">All matching deals</h2>
+    <p>Market data could not be loaded.</p>
+  </div>
+  <p class="loading-message">${escapeHtml(message)}</p>
+</section>`;
+    }
+  }
 }

@@ -3,7 +3,7 @@
 // rows belong in this panel.
 import { exportState, libraryBreakdown, matchLibrary } from './library.js';
 import { flushLibraryStore, libraryPersistenceInfo, loadSettings, settingsPersistenceInfo } from './state.js';
-import { loadDealData } from './view.js';
+import { loadDealData } from './market-data.js';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -73,7 +73,9 @@ export async function collectDataStats() {
       catalogCount: catalogs.length,
       catalogEntryCount: sum(catalogs, 'count'),
       catalogBytes: sum(catalogs, 'bytes'),
-      publishedBytes: sum(markets, 'bytes') + sum(catalogs, 'bytes'),
+      thumbnailCount: manifest?.thumbnails?.count || 0,
+      thumbnailBytes: manifest?.thumbnails?.bytes || 0,
+      publishedBytes: sum(markets, 'bytes') + sum(catalogs, 'bytes') + (manifest?.thumbnails?.bytes || 0),
       markets: markets.map((market) => ({
         source: market.source,
         count: market.count,
@@ -161,6 +163,7 @@ export function dataStatsHtml(stats) {
       ${metric('Deal payload', formatBytes(backend.marketBytes))}
       ${metric('Catalogue rows', formatCount(backend.catalogEntryCount), `${backend.catalogCount} offline catalogues`)}
       ${metric('Catalogue payload', formatBytes(backend.catalogBytes))}
+      ${metric('Thumbnail digest', formatBytes(backend.thumbnailBytes), `${formatCount(backend.thumbnailCount)} observed images`)}
       ${metric('Generated', backend.generatedAt ? new Date(backend.generatedAt).toLocaleString('en-GB') : 'unknown')}
     </div>
     <details>
@@ -206,6 +209,7 @@ export async function initDataStatsPanel() {
   const target = document.querySelector('#data-stats');
   if (!target) return;
   let queued = false;
+  let started = false;
   async function refresh() {
     if (queued) return;
     queued = true;
@@ -219,10 +223,24 @@ export async function initDataStatsPanel() {
       queued = false;
     }
   }
-  await refresh();
-  let timer = null;
-  window.addEventListener('deals-library-change', () => {
-    clearTimeout(timer);
-    timer = setTimeout(refresh, 250);
-  });
+  function start() {
+    if (started) return;
+    started = true;
+    refresh();
+    let timer = null;
+    window.addEventListener('deals-library-change', () => {
+      clearTimeout(timer);
+      timer = setTimeout(refresh, 250);
+    });
+  }
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      start();
+    }, { rootMargin: '320px' });
+    observer.observe(target);
+  } else {
+    start();
+  }
 }

@@ -17,8 +17,14 @@
 
 import { importState as importLibraryState, matchLibrary, setDealState as setLibraryDealState, summary as librarySummary, exportState, clearState, titleKey, parseLibraryInput } from './library.js';
 import { flushLibraryStore, loadSettings } from './state.js';
-import { collectDataStats } from './data-stats.js';
-import { loadDealData } from './view.js';
+
+async function loadDealData() {
+  return (await import('./market-data.js')).loadDealData();
+}
+
+async function collectStats() {
+  return (await import('./data-stats.js')).collectDataStats();
+}
 
 const catalogCache = new Map();
 
@@ -26,15 +32,20 @@ function clone(value) {
   return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 }
 
-async function fetchJson(url) {
-  const response = await fetch(url, { cache: 'no-cache' });
+async function fetchJson(url, options = {}) {
+  const response = await fetch(url, options);
   if (!response.ok) throw new Error(`Unable to load ${url}: HTTP ${response.status}`);
   return response.json();
 }
 
 async function catalogPayload(source) {
   if (!catalogCache.has(source)) {
-    catalogCache.set(source, fetchJson(new URL(`../data/catalog/${encodeURIComponent(source)}.json`, import.meta.url)).catch((error) => {
+    catalogCache.set(source, (async () => {
+      const data = await loadDealData();
+      const entry = (data.manifest.catalogs || []).find((catalog) => catalog.catalog === source);
+      if (!entry) throw new Error(`Unknown catalogue: ${source}`);
+      return fetchJson(new URL(`../data/${entry.file.replace(/^data\//, '')}`, import.meta.url));
+    })().catch((error) => {
       catalogCache.delete(source);
       throw error;
     }));
@@ -198,11 +209,11 @@ async function instructions() {
 }
 
 async function schema() {
-  return fetchJson(new URL('../ownership.schema.json', import.meta.url));
+  return fetchJson(new URL('../ownership.schema.json', import.meta.url), { cache: 'no-cache' });
 }
 
 async function dataStats() {
-  return clone(await collectDataStats());
+  return clone(await collectStats());
 }
 
 async function exportBundle() {
@@ -213,7 +224,7 @@ async function exportBundle() {
     apiVersion: 'bobdavies.deals/agent-api/v1',
     library: exportState(),
     settings: loadSettings(),
-    dataStats: await collectDataStats()
+    dataStats: await collectStats()
   });
 }
 

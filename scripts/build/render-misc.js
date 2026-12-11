@@ -116,7 +116,7 @@ Useful evidence:
 - the Xbox web library already open in the user's browser at \`https://play.xbox.com/library?tab=fullLibrary\`;
 - Microsoft account order history the user explicitly opens at \`https://account.microsoft.com/billing/orders?period=SevenYears&type=All\`;
 - installed games under XboxGames or Microsoft Store package state;
-- title-only rows resolved against the offline Xbox catalogue in \`data/catalog/xbox.json\` or, for one as-needed detail lookup, the documented DisplayCatalog endpoint.
+- title-only rows resolved against the manifest-listed offline Xbox catalogue artifact or, for one as-needed detail lookup, the documented DisplayCatalog endpoint.
 
 The Xbox web library is an access/entitlement surface, not a complete console-owned-games export. Do not treat its **Owned** count as total account ownership: the web surface appears cloud/Play Anywhere/ROG-Ally oriented and can be much smaller than the console's owned-library count. Collect what is visible, mark the coverage gap, and use order history plus TrueAchievements-style title-level evidence to fill labelled gaps without pretending either is a complete entitlement export.
 
@@ -179,7 +179,7 @@ Observed browser behaviour:
 
 Interpretation: \`membership=NONE\` is stronger direct-purchase evidence. \`membership=PS_PLUS\` marks subscription-linked entitlement rows where Sony exposes that distinction and should normally import as \`subscription\`, even if the row is in the purchased library UI. Preserve the raw membership value in evidence.
 
-Offline \`data/catalog/playstation.json\` can resolve many title-only rows from other sources, but region and edition differences matter. If there are multiple plausible IDs/editions, use title-only + \`uncertain\` and report the ambiguity.
+The manifest-listed offline PlayStation catalogue artifact can resolve many title-only rows from other sources, but region and edition differences matter. If there are multiple plausible IDs/editions, use title-only + \`uncertain\` and report the ambiguity.
 
 ### Nintendo
 
@@ -265,7 +265,7 @@ Pagination uses response header \`x-ms-ct\`; send that value back as the \`x-ms-
 
 ### File import
 
-Tell the user where you wrote the canonical JSON file. They can import it at the site's Library import page.
+Tell the user where you wrote the canonical JSON file. They can import it at the site's Settings page.
 
 ### CDP injection through the formal page API
 
@@ -341,7 +341,7 @@ Do not expose the debugging port beyond localhost. If a login/captcha/consent wa
 export function renderMiscFiles(distRoot) {
   writeJsonAtomic(path.join(distRoot, 'ownership.schema.json'), ownershipSchema, { pretty: true });
   fs.writeFileSync(path.join(distRoot, 'agent-instructions.md'), agentInstructions);
-  fs.writeFileSync(path.join(distRoot, 'llms.txt'), `# Deals\n\n> Static games-deals dashboard. Deal data is public/generated; reader libraries and preferences remain client-side. User-controlled agents must not collect credentials, cookies, tokens or unrelated personal data.\n\n## Agent resources\n\n- [Agent instructions](./agent-instructions.md): evidence acquisition, storefront IDs, privacy boundaries, CDP and file-import workflow.\n- [Ownership schema](./ownership.schema.json): canonical bobdavies.deals/library/v1 import/export format.\n- [Data manifest](./data/manifest.json): generated market data files and lazy offline catalogue lookup files. Catalogue prices are stale reference data, never current sale prices.\n- [Library import](./library/): human-operated file/paste fallback when the user does not want CDP.\n\n## Browser API\n\nAfter the page boots, prefer \`window.dealsAgent\` in the user's existing page. Use \`summary\`, \`importState\`, \`exportState\`, \`exportBundle\`, \`dataStats\`, \`matchLibrary\`, \`items\`, and deterministic \`setDealState\`. The page also embeds scoped machine instructions in \`script[type="text/llms.txt"][data-agent-scope]\` blocks beside the user-visible controls they describe.\n`);
+  fs.writeFileSync(path.join(distRoot, 'llms.txt'), `# Deals\n\n> Static games-deals dashboard. Deal data is public/generated; reader libraries and preferences remain client-side. User-controlled agents must not collect credentials, cookies, tokens or unrelated personal data.\n\n## Agent resources\n\n- [Agent instructions](./agent-instructions.md): evidence acquisition, storefront IDs, privacy boundaries, CDP and file-import workflow.\n- [Ownership schema](./ownership.schema.json): canonical bobdavies.deals/library/v1 import/export format.\n- [Data manifest](./data/manifest.json): generated content-addressed market data files, lazy offline catalogue lookup files and the thumbnail digest. Catalogue prices are stale reference data, never current sale prices.\n- [Owned library](./library/): local browser view of rows marked owned, grouped by storefront.\n- [Settings](./settings/): human-operated file/paste import fallback, export/clear tools, source status and aggregate data accounting.\n\n## Browser API\n\nAfter the page boots, prefer \`window.dealsAgent\` in the user's existing page. Use \`summary\`, \`importState\`, \`exportState\`, \`exportBundle\`, \`dataStats\`, \`matchLibrary\`, \`items\`, and deterministic \`setDealState\`. The page also embeds scoped machine instructions in \`script[type="text/llms.txt"][data-agent-scope]\` blocks beside the user-visible controls they describe.\n`);
   fs.writeFileSync(path.join(distRoot, 'robots.txt'), `User-agent: *\nAllow: /\n`);
-  fs.writeFileSync(path.join(distRoot, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://bobdavies.co.uk/deals/</loc></url>\n  <url><loc>https://bobdavies.co.uk/deals/library/</loc></url>\n</urlset>\n`);
+  fs.writeFileSync(path.join(distRoot, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://bobdavies.co.uk/deals/</loc></url>\n  <url><loc>https://bobdavies.co.uk/deals/library/</loc></url>\n  <url><loc>https://bobdavies.co.uk/deals/settings/</loc></url>\n</urlset>\n`);
 }

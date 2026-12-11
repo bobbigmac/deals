@@ -1,4 +1,4 @@
-# Dashboard, library import, and workflow architecture
+# Dashboard, library, and workflow architecture
 
 This document is the implementation contract for the first version. It combines the static-site behaviour borrowed from the blog/news projects with the data/cache design in `data-cache.md`.
 
@@ -16,7 +16,11 @@ scripts/
     layout.js
     render-index.js
     render-library-page.js
+    render-settings-page.js
+    render-shared.js
     render-data.js
+    publish-file.js
+    thumbnails.js
     render-misc.js
     validate.js
   cache/
@@ -36,17 +40,20 @@ scripts/
     xbox.js
     google-play.js
     steam.js                   optional/bounded
-  library/
-    schema.js                  shared ownership schema helpers
 src/
   assets/
-    app.js                     browser boot/orchestration
+    app.js                     browser boot/route-aware orchestration
     agent-api.js               formal user-controlled-agent browser API
     library.js                 import/export/matching/compatibility API
-    view.js                    rendering and filtering
+    library-view.js            owned-library grouping/filtering/thumbnails
+    market-data.js             manifest-aware market/catalogue loading
+    view.js                    Deals rendering and filtering
     state.js                   IndexedDB/localStorage persistence
     data-stats.js              aggregate backend/browser data accounting
+    deal-card.js               shared deal/library card rendering
+    source-labels.js           storefront labels shared by client/build
     style.css
+    fonts/                     self-hosted fonts and OFL licences
 test/
   fixtures/
   *.test.js
@@ -61,26 +68,25 @@ No runtime framework is needed. Node 22 built-ins cover fetch, crypto, tests and
 
 ## Static publishing contract
 
-### Root page
+### Routes
 
-`dist/index.html` must be meaningful before JavaScript:
+The application has real routes rather than homepage tabs:
 
-- generic title and explanatory text;
-- source freshness/coverage summary;
-- server-rendered deal rows for every enabled market;
-- transparent sections such as storefront order, largest discount and ending soon when expiry exists;
-- a noscript-readable link to `data/manifest.json` and market JSON files;
-- no reader-owned state.
+- `/` is the Deals browser. `dist/index.html` is a lightweight shell with generic explanatory text, real filter controls and one explicit loading state. It deliberately does not pre-render deal rows because those rows would download thumbnails and then be replaced after hydration.
+- `/library/` is a read-only browser-local view of rows whose state is `owned`, grouped by storefront/source. It has independent persisted and URL-reflected filter state because it filters different things from Deals.
+- `/settings/` contains file/paste import, export/clear tools, aggregate data accounting, source freshness/coverage status, schema/provenance and the privacy explanation. Future user preferences belong there.
 
-The pre-rendered rows are deliberately duplicated into `data/featured.json` so browser code can hydrate/enhance the same slice without waiting for every market shard.
+No route contains reader-owned state in server-generated HTML. `/library/` cannot be meaningfully pre-rendered with user rows because those rows exist only in the reader's browser; its loading and empty states must be stable and explicit.
 
-### Client boot
+### Client boot and asset loading
 
-1. Read the server-rendered rows as the initial visible content.
-2. Fetch `data/manifest.json`.
-3. Load small/high-priority market JSON files immediately; lazy-load the rest when needed.
-4. Apply reader settings and library state from IndexedDB/localStorage.
-5. Re-render atomically rather than progressively shuffling rows.
+1. Serve one stable external stylesheet and self-hosted variable fonts; do not inline the whole stylesheet or depend on render-blocking third-party font CSS.
+2. Install the local library/agent APIs, then dynamically import only the route module whose controls exist.
+3. On Deals, keep the single loading state visible while `data/manifest.json` and the active market payloads load; render once they are ready rather than showing a stale temporary set of cards.
+4. On Library, render local rows as soon as browser storage is available and enhance stable image placeholders when the thumbnail digest arrives.
+5. Lazy-load reference catalogues only for substantive catalogue searches or explicit agent lookups, never during initial boot.
+
+`data/manifest.json` is the small fresh discovery file. Market/catalogue/thumbnail payloads are content-addressed and must be resolved through the manifest rather than hard-coded. Large payloads omit volatile build timestamps so unchanged bytes keep unchanged filenames.
 
 Default reader preferences are generic and never server-personalised. Initial settings:
 
@@ -96,7 +102,7 @@ Default reader preferences are generic and never server-personalised. Initial se
 | Minimum discount | 0% |
 | Search | empty |
 
-Settings live in `localStorage` under `deals-settings/v1`. Imported/manual library state is stored in IndexedDB when available and migrates the legacy `deals-library/v1` localStorage key; localStorage/memory are fallback paths only. Neither settings nor library state is read or written by the build.
+Deals settings live in `localStorage` under `deals-settings/v1`; Library route filter settings live separately under `deals-library-view-settings/v1` so the two routes do not overwrite each other. Imported/manual library state is stored in IndexedDB when available and migrates the legacy `deals-library/v1` localStorage key; localStorage/memory are fallback paths only. Neither settings nor library state is read or written by the build.
 
 ## Dashboard behaviour
 
@@ -114,13 +120,23 @@ The first version needs these features, not a toy table:
 - compact deal cards that do not repeat the image discount badge in the price line, omit RRP/absolute-saving noise, and show expiry only as a red-flag day count inside the final week;
 - exact same-title cross-store sale detection, with colour-coded per-store price chips only when multiple stores actually have the same title on sale and the cheapest same-currency price marked;
 - active-filter summary, clear-filter control and shareable URL query state;
-- import, paste, export and clear library controls;
+- square thumbnail presentation even when a source image is wider, with fixed aspect boxes to avoid image layout shift;
+- dense narrow-viewport grids (normally three columns on small tablets/large phones and two on very narrow screens) rather than collapsing to one wide tile;
 - match-confidence display for title-only matches;
-- source degradation/freshness warnings;
 - lazy catalogue-only search results for substantive queries, clearly separated from current deals and labelled as reference lookups rather than prices;
 - accessible semantic rows/cards, keyboard-operable controls and visible focus states.
 
+Import, paste, export, clear, source degradation/freshness and aggregate data accounting controls are Settings-route responsibilities rather than bottom-of-homepage panels.
+
 The UI can be compact, but controls must be real controls rather than click-handled decorative divs.
+
+## Owned-library route behaviour
+
+`/library/` shows only canonical rows whose state is `owned`; subscription, wishlist, watch and ignored rows remain state evidence but do not appear in this owned view. Rows are grouped by storefront/source (`xbox`, `playstation`, `nintendo`, `steam`, `google-play`), not by hardware/build target. The route reuses the compact card shell but omits deal prices and deal-state actions because it is a library browser, not a sale list.
+
+Library search/storefront/sort controls persist under their own key and reflect to the Library URL independently of Deals filters. Unknown storefront IDs from imported state must still appear as groups/options rather than being discarded.
+
+The thumbnail digest is optional presentation enhancement. Resolution uses exact storefront ID first, then the existing conservative ownership title key across observed market rows. Missing thumbnails are acceptable and must reserve stable square space; the digest must never become ownership, deduplication, availability or sale evidence.
 
 ## Ownership/library format
 
@@ -234,7 +250,7 @@ There is no settled web standard for page-level agent instructions. The closest 
 - Vercel's proposed inline `<script type="text/llms.txt">` blocks, which browsers ignore but agents can read directly from fetched HTML;
 - proposed `llms:description` / `llms:instructions` meta tags, which are not a finished web standard but are harmless discovery hints.
 
-This project deliberately layers all three rather than inventing a single undocumented mechanism. The page head contains only a small bootstrap. Task-specific machine instructions are distributed beside the user-visible feature they describe as scoped `script[type="text/llms.txt"][data-agent-scope]` blocks. Full details live in generated `agent-instructions.md`; exact input shape lives in `ownership.schema.json`; implementation-specific notes live as comments in `assets/library.js`, `assets/view.js` and `assets/agent-api.js`. This avoids one giant hidden wall of text while letting an agent that downloads the HTML discover the next layer without executing JavaScript.
+This project deliberately layers all three rather than inventing a single undocumented mechanism. The page head contains only a small bootstrap. Task-specific machine instructions are distributed beside the user-visible feature they describe as scoped `script[type="text/llms.txt"][data-agent-scope]` blocks. Full details live in generated `agent-instructions.md`; exact input shape lives in `ownership.schema.json`; implementation-specific notes live as comments in `assets/library.js`, `assets/view.js`, `assets/library-view.js` and `assets/agent-api.js`. This avoids one giant hidden wall of text while letting an agent that downloads the HTML discover the next layer without executing JavaScript.
 
 Human users should only need to know that they can point a local IDE/browser agent at the site. The machine layer tells that agent how to acquire evidence, produce a file, or use CDP.
 
@@ -264,7 +280,7 @@ window.dealsLibrary.clearState()
 window.dealsLibrary.summary()
 ```
 
-`importState` returns a structured summary containing imported/merged/changed/rejected/matched counts plus rejection reasons and catalogue-resolution details. `exportBundle()` returns a `bobdavies.deals/client-export/v1` local backup object containing library state, settings and aggregate stats; `dataStats()` returns the aggregate-only accounting shown in the homepage data-stats panel. A CDP agent should call the API through `Runtime.evaluate` in the user's existing open Deals tab, inspect the resolved value, and report failures rather than assuming success. When passing JSON as text, stringify twice:
+`importState` returns a structured summary containing imported/merged/changed/rejected/matched counts plus rejection reasons and catalogue-resolution details. `exportBundle()` returns a `bobdavies.deals/client-export/v1` local backup object containing library state, settings and aggregate stats; `dataStats()` returns the aggregate-only accounting shown in the Settings data-stats panel. A CDP agent should call the API through `Runtime.evaluate` in the user's existing open Deals tab, inspect the resolved value, and report failures rather than assuming success. When passing JSON as text, stringify twice:
 
 ```js
 const expression = `window.dealsAgent.importState(${JSON.stringify(JSON.stringify(libraryDocument))}, { source: 'cdp', merge: true })`;
@@ -388,7 +404,7 @@ The first implementation is complete only when all of these are true:
 - at least Nintendo, PlayStation, Xbox and Google Play adapters conform to the adapter contract;
 - partial/degraded source states cannot wipe previous good data;
 - `npm run build` works offline from cache/fixtures;
-- root HTML contains generic deal rows before JavaScript;
+- root HTML contains the Deals shell and loading state without pre-rendered interactive deal cards;
 - market JSON artifacts and `data/manifest.json` are emitted;
 - ownership import accepts canonical JSON and at least CSV/newline forgiving formats;
 - manual per-item state controls persist locally;

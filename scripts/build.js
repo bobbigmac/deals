@@ -3,6 +3,7 @@ import path from 'node:path';
 import { copyAssets, prepareDist, writeText } from './build/files.js';
 import { renderIndex } from './build/render-index.js';
 import { renderLibraryPage } from './build/render-library-page.js';
+import { renderSettingsPage } from './build/render-settings-page.js';
 import { renderMiscFiles } from './build/render-misc.js';
 import { writePublishData } from './build/render-data.js';
 import { validateDist } from './build/validate.js';
@@ -24,12 +25,11 @@ async function main() {
   }
 
   writeText(path.join(DIST_ROOT, 'index.html'), renderIndex({
-    featured: publish.featured,
     manifest: publish.manifest,
-    generatedAt,
-    items: publish.markets.flatMap((market) => market.items)
+    generatedAt
   }));
-  writeText(path.join(DIST_ROOT, 'library', 'index.html'), renderLibraryPage());
+  writeText(path.join(DIST_ROOT, 'library', 'index.html'), renderLibraryPage({ manifest: publish.manifest }));
+  writeText(path.join(DIST_ROOT, 'settings', 'index.html'), renderSettingsPage({ manifest: publish.manifest }));
   renderMiscFiles(DIST_ROOT);
   await writeOpenGraphImages(DIST_ROOT);
 

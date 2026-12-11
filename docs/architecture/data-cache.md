@@ -34,10 +34,10 @@ normalized cache            cache/  (lives on cache-data branch)
 publish artifacts           dist/data/*
         │  static build, no network
         ▼
-pre-rendered dashboard      dist/index.html + assets
-        │
+static route shells           dist/index.html + route/assets
+        │  client hydration, no network collection
         ▼
-reader-owned state          localStorage/imported file/CDP injection
+reader-owned state            IndexedDB/localStorage/imported file/CDP injection
 ```
 
 There is no server-side user state. GitHub Pages is just static file hosting.
@@ -468,28 +468,36 @@ Failure handling is part of the data model, not an afterthought.
 
 ## Publish artifacts
 
-Build output is static and cache-derived. Proposed layout:
+Build output is static and cache-derived. Current layout:
 
 ```text
 dist/
-  index.html
+  index.html                         Deals route
   library/
-    index.html
+    index.html                       browser-local owned-library route
+  settings/
+    index.html                       import/export/data-management route
   assets/
     app.js
+    market-data.js
+    library-view.js
+    view.js
     style.css
+    fonts/
+      *.woff2
+      *-OFL.txt
   data/
-    manifest.json
-    featured.json
-    google-play.json
-    xbox.json
-    playstation.json
-    nintendo.json
-    steam.json       (when enabled)
+    manifest.json                    small fresh discovery file
+    thumbnails.<hash>.json
+    google-play.<hash>.json
+    xbox.<hash>.json
+    playstation.<hash>.json
+    nintendo.<hash>.json
+    steam.<hash>.json
     catalog/
-      xbox.json
-      playstation.json
-      nintendo.json
+      xbox.<hash>.json
+      playstation.<hash>.json
+      nintendo.<hash>.json
   ownership.schema.json
   agent-instructions.md
   sitemap.xml
@@ -497,22 +505,23 @@ dist/
   og/
     index.jpg
     library.jpg
+    settings.jpg
 ```
 
 ### Metadata and OpenGraph cards
 
-HTML pages carry canonical URLs, author/description metadata, OpenGraph/Twitter card tags and small JSON-LD documents. `og/index.jpg` and `og/library.jpg` are deterministic 1200×630 JPEG cards rendered at build time with `sharp`; they use stable site positioning rather than volatile deal counts/prices because social platforms cache cards aggressively. Validation requires both metadata tags and substantive JPEG outputs.
+HTML pages carry canonical URLs, author/description metadata, OpenGraph/Twitter card tags and small JSON-LD documents. `og/index.jpg`, `og/library.jpg` and `og/settings.jpg` are deterministic 1200×630 JPEG cards rendered at build time with `sharp`; they use stable site positioning rather than volatile deal counts/prices because social platforms cache cards aggressively. Validation requires both metadata tags and substantive JPEG outputs.
 
 ### `index.html`
 
-The root page is pre-rendered with generic content inside the HTML:
+The root Deals page is a lightweight application shell inside the HTML:
 
-- source status summary;
-- transparent sections such as "largest discounts", "ending soon", and per-storefront store-order samples;
-- enough rows to be useful with JavaScript disabled;
-- controls that are real HTML where practical, enhanced client-side.
+- generic explanatory content and real filter controls;
+- one explicit loading state while the manifest-addressed market payloads download;
+- a clear noscript explanation;
+- no pre-rendered deal cards.
 
-It must not be an empty shell waiting for JSON. The JSON duplication is deliberate: `featured.json` describes the same server-rendered slice for hydration, while market shards support expansion and filtering.
+Pre-rendered deal rows are deliberately omitted. They trigger avoidable thumbnail downloads and are then replaced after hydration anyway, so they cost bandwidth and produce a misleading intermediate view rather than improving first use. The old derived featured payload is omitted for the same reason: clients and machine consumers can derive ordering or highlights from the canonical market payloads without downloading duplicate data. Source status, import/export, schema/provenance and data accounting live on `/settings/`; `/library/` is the browser-local owned-game browser.
 
 ### `data/manifest.json`
 
@@ -522,18 +531,37 @@ It must not be an empty shell waiting for JSON. The JSON duplication is delibera
   "generatedAt": "2026-12-10T04:00:00.000Z",
   "markets": [
     {
+      "market": "nintendo:gb",
       "source": "nintendo",
       "region": "GB",
-      "file": "data/nintendo.json",
-      "activeCount": 3022,
+      "file": "data/nintendo.34bc354dd8d32001.json",
+      "count": 3022,
+      "bytes": 4200000,
+      "sha256": "...",
       "updatedAt": "2026-12-10T04:00:00.000Z",
-      "coverage": "full",
-      "degraded": false,
+      "coverage": { "mode": "full", "complete": true },
+      "degraded": false
+    }
+  ],
+  "catalogs": [
+    {
+      "catalog": "nintendo",
+      "file": "data/catalog/nintendo.34bc354dd8d32001.json",
+      "count": 13150,
+      "bytes": 3310000,
       "sha256": "..."
     }
-  ]
+  ],
+  "thumbnails": {
+    "file": "data/thumbnails.37d20099ed5155eb.json",
+    "count": 8972,
+    "bytes": 1012840,
+    "sha256": "..."
+  }
 }
 ```
+
+The manifest is the small mutable discovery document. Clients must resolve market, catalogue and thumbnail payload filenames through it rather than hard-coding data filenames.
 
 ### Market data files
 
@@ -544,7 +572,6 @@ Market files are compact publish records, not the entire cache lifecycle. They i
   "schemaVersion": 1,
   "source": "nintendo",
   "region": "GB",
-  "generatedAt": "2026-12-10T04:00:00.000Z",
   "items": [
     {
       "key": "nintendo:gb:70070000032229",
@@ -568,17 +595,21 @@ Market files are compact publish records, not the entire cache lifecycle. They i
 }
 ```
 
+Large payload files deliberately omit volatile build timestamps. Their canonical JSON bytes are hashed into the filename, so an unchanged dataset keeps the same URL and a substantively changed dataset naturally cache-busts. Volatile generation metadata belongs in `manifest.json`, not in the content-addressed payload.
+
 Cache-only lifecycle and adapter diagnostics do not belong in the boot payload. Published `kind` is a display/filter classification, not a complete product taxonomy: storefront metadata is used where reliable, with conservative explicit DLC/add-on/pass title phrases as a fallback because several feeds either omit kind data or use inconsistent product-type labels. The client hides `kind:"dlc"` rows by default as noise reduction; users can show them, and unknown/ambiguous rows remain `game` rather than being guessed away.
 
-### Split loading
+### Route-aware loading
 
-The client fetches `data/manifest.json` first. It can then:
+The shell uses one stable external stylesheet and self-hosted variable fonts. Route modules are dynamically imported only when their controls exist:
 
-- render the server-provided featured rows immediately;
-- lazy-load market shards when a storefront is enabled or expanded;
-- lazy-load reference catalogues only for substantive catalogue searches, never during initial boot;
-- preload small/high-priority shards in idle time;
-- avoid downloading future retail datasets the reader has disabled.
+- `/` keeps one lightweight loading state visible, then fetches the manifest and active market payloads needed for full filtering;
+- `/library/` reads only browser-owned state plus the thumbnail digest; it does not download market or catalogue payloads;
+- `/settings/` lazily initialises aggregate data accounting when the panel approaches view; market payloads are needed there only for matching-effect statistics;
+- reference catalogues load only for substantive catalogue searches or explicit agent lookups, never during initial boot;
+- future retail datasets can be added as manifest entries without changing route boot code.
+
+The thumbnail digest is presentation data only. It interns repeated endpoint URL prefixes and indexes exact storefront IDs plus the existing conservative ownership title keys so an owned row can reuse an available image from another storefront variant. Cross-store thumbnails must be disclosed in the card; they are not ownership, deduplication, availability or sale evidence.
 
 This structure also lets one market update without changing unrelated market artifact files.
 
@@ -643,15 +674,17 @@ The importer should accept the canonical JSON plus forgiving agent-friendly inpu
 
 ### CDP interface
 
-The page should expose a stable global API for agent-driven import:
+The page exposes a stable global API for agent-driven state operations:
 
 ```js
-window.dealsLibrary.importState(objectOrText, { source: 'cdp', merge: true })
-window.dealsLibrary.exportState()
-window.dealsLibrary.clearState()
+await window.dealsAgent.importState(objectOrText, { source: 'cdp', merge: true })
+await window.dealsAgent.exportState()
+await window.dealsAgent.exportBundle()
+await window.dealsAgent.dataStats()
+await window.dealsAgent.setDealState('steam:gb:1091500', 'owned')
 ```
 
-A CDP client can use `Runtime.evaluate` on the already open Deals tab. This avoids brittle DOM automation and does not require the user to click hundreds of ownership toggles. The exact CDP recipe belongs in the public agent instructions page; it must not include any credentials or account cookies.
+`window.dealsLibrary` remains a narrower compatibility API. A CDP client can use `Runtime.evaluate` on the already open Deals tab. This avoids brittle DOM automation and does not require the user to click hundreds of ownership toggles. The exact CDP recipe belongs in the public agent instructions page; it must not include any credentials or account cookies.
 
 ## GitHub Pages/Actions/cache constraints
 
@@ -679,14 +712,14 @@ The deployment workflow should be one pipeline with cache save before final Page
 4. for schedule/manual runs, plan and execute due ingest blocks;
 5. validate cache and publish input;
 6. build `dist/` from cache;
-7. validate output size, links, schema and generic pre-rendered content;
+7. validate output size, links, schema, route shells and loading states;
 8. upload Pages artifact;
 9. save `cache/` back to the one-commit `cache-data` branch even when ingestion partially failed;
 10. deploy Pages.
 
 Push-triggered runs skip step 4. They exist to deploy code/template changes against existing data.
 
-GitHub Pages currently serves unchanged URLs with `Cache-Control: max-age=600`. Market/catalogue JSON is mutable deployment data rather than fingerprinted static application code, so browser fetches for those files use `cache: 'no-cache'`. That forces revalidation instead of rendering a prior deployment for up to ten minutes while retaining normal ETag/304 caching when the bytes have not changed.
+GitHub Pages currently serves unchanged URLs with `Cache-Control: max-age=600`. The cache contract therefore splits discovery from payloads: `data/manifest.json` is small and fetched with `cache: 'no-cache'`, forcing revalidation rather than rendering a prior deployment for up to ten minutes. Manifest-listed market/catalogue/thumbnail payloads are content-addressed and use ordinary browser caching. Unchanged bytes keep their filename and may be reused; changed bytes produce a new filename, so no manual query-string cache-busting or large-file revalidation is needed. Stable CSS/font shell assets also use ordinary browser caching.
 
 ## Validation
 
@@ -714,7 +747,7 @@ Validation is a pipeline stage with executable checks, not a vague intention.
 
 ### Publish validation
 
-- root HTML contains generic deal content before JavaScript runs;
+- root HTML contains the Deals shell and loading state without pre-rendered interactive deal cards;
 - no user-library data is present in HTML or data files;
 - all manifest targets exist;
 - JSON parses and matches schema;

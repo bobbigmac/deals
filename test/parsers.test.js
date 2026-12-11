@@ -137,11 +137,12 @@ test('Steam parser extracts sale rows from results_html', () => {
   assert.deepEqual(items[0].platforms, ['Windows']);
 });
 
-test('mutable deployment JSON fetches revalidate instead of reusing stale Pages responses', () => {
-  const viewSource = fs.readFileSync(new URL('../src/assets/view.js', import.meta.url), 'utf8');
+test('only small discovery JSON revalidates while content-addressed payloads use normal cache', () => {
+  const dataSource = fs.readFileSync(new URL('../src/assets/market-data.js', import.meta.url), 'utf8');
   const agentSource = fs.readFileSync(new URL('../src/assets/agent-api.js', import.meta.url), 'utf8');
-  assert.match(viewSource, /fetch\(new URL\(file, DATA_BASE\), \{ cache: 'no-cache' \}\)/);
-  assert.match(agentSource, /fetch\(url, \{ cache: 'no-cache' \}\)/);
+  assert.match(dataSource, /fetchDataJson\('manifest\.json', \{ cache: 'no-cache' \}\)/);
+  assert.match(dataSource, /fetch\(new URL\(file, DATA_BASE\), options\)/);
+  assert.match(agentSource, /fetch\(url, options\)/);
 });
 
 test('library input accepts canonical JSON arrays, CSV and newline text', () => {

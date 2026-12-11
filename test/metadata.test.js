@@ -26,7 +26,7 @@ test('metadata tags include canonical social image and JSON-LD', () => {
 test('opengraph writer emits substantive 1200x630 JPEG cards', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'deals-og-'));
   const written = await writeOpenGraphImages(dir);
-  assert.deepEqual(written.map((row) => row.file).sort(), ['og/index.jpg', 'og/library.jpg']);
+  assert.deepEqual(written.map((row) => row.file).sort(), ['og/index.jpg', 'og/library.jpg', 'og/settings.jpg']);
   for (const row of written) {
     const file = path.join(dir, row.file);
     const meta = await sharp(file).metadata();

@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { contentHash, readJson, sha256, titleKey, writeJsonAtomic } from '../cache/io.js';
+import { readJson, titleKey, writeJsonAtomic } from '../cache/io.js';
 import { listMarketKeys, readMarket } from '../cache/shards.js';
 import { readCatalog } from '../catalog/ephellon.js';
+import { writeThumbnailDigest } from './thumbnails.js';
+import { contentAddressedJsonFile } from './publish-file.js';
 
 function primaryOffer(item) {
   const offers = Array.isArray(item.offers) ? item.offers : [];
@@ -135,11 +137,6 @@ export function loadPublishCatalogs(cacheRoot) {
     .sort((a, b) => a.source.localeCompare(b.source));
 }
 
-function jsonBytesAndHash(payload) {
-  const body = JSON.stringify(payload) + '\n';
-  return { bytes: Buffer.byteLength(body), sha256: sha256(body) };
-}
-
 export function writePublishData(cacheRoot, distRoot, generatedAt) {
   const markets = loadPublishMarkets(cacheRoot);
   const catalogs = loadPublishCatalogs(cacheRoot);
@@ -155,14 +152,13 @@ export function writePublishData(cacheRoot, distRoot, generatedAt) {
       market: market.market,
       source: market.source,
       region: market.region,
-      generatedAt,
       coverage: market.cacheManifest?.coverage || null,
       count: market.items.length,
       items: market.items
     };
-    const file = `data/${market.source}.json`;
+    const addressed = contentAddressedJsonFile(`data/${market.source}.json`, payload);
+    const file = addressed.file;
     writeJsonAtomic(path.join(distRoot, file), payload);
-    const info = jsonBytesAndHash(payload);
     files[file] = payload;
     const status = sourceStatus.sources?.[market.market] || {};
     manifestMarkets.push({
@@ -171,8 +167,8 @@ export function writePublishData(cacheRoot, distRoot, generatedAt) {
       region: market.region,
       file,
       count: market.items.length,
-      bytes: info.bytes,
-      sha256: info.sha256,
+      bytes: addressed.bytes,
+      sha256: addressed.sha256,
       updatedAt: market.cacheManifest?.generatedAt || generatedAt,
       coverage: market.cacheManifest?.coverage || null,
       degraded: status.degraded === true || market.cacheManifest?.coverage?.complete === false,
@@ -185,58 +181,40 @@ export function writePublishData(cacheRoot, distRoot, generatedAt) {
     const payload = {
       schemaVersion: 1,
       catalog: catalog.source,
-      generatedAt,
       upstream: catalog.manifest.upstream || null,
       upstreamUpdatedAt: catalog.manifest.upstreamUpdatedAt || null,
       count: catalog.items.length,
       items: catalog.items
     };
-    const file = `data/catalog/${catalog.source}.json`;
+    const addressed = contentAddressedJsonFile(`data/catalog/${catalog.source}.json`, payload);
+    const file = addressed.file;
     writeJsonAtomic(path.join(distRoot, file), payload);
-    const info = jsonBytesAndHash(payload);
     files[file] = payload;
     manifestCatalogs.push({
       catalog: catalog.source,
       file,
       count: catalog.items.length,
-      bytes: info.bytes,
-      sha256: info.sha256,
+      bytes: addressed.bytes,
+      sha256: addressed.sha256,
       upstreamUpdatedAt: catalog.manifest.upstreamUpdatedAt || null,
       fetchedAt: catalog.manifest.fetchedAt || null
     });
   }
 
-  const flat = markets.flatMap((market) => market.items);
-  const featurePool = flat.filter((item) => item.kind !== 'dlc');
-  const byDiscount = [...featurePool].sort((a, b) => (b.price.discount || 0) - (a.price.discount || 0) || a.price.current - b.price.current).slice(0, 24);
-  const endingSoon = [...featurePool]
-    .filter((item) => item.price.endsAt)
-    .sort((a, b) => a.price.endsAt.localeCompare(b.price.endsAt))
-    .slice(0, 24);
-  const perStore = Object.fromEntries(markets.map((market) => [market.source, market.items.filter((item) => item.kind !== 'dlc').slice(0, 12)]));
-  const featured = {
-    schemaVersion: 1,
-    generatedAt,
-    sections: {
-      perStore,
-      largestDiscount: byDiscount,
-      endingSoon
-    }
-  };
-  writeJsonAtomic(path.join(dataDir, 'featured.json'), featured);
-  files['data/featured.json'] = featured;
+  const thumbnails = writeThumbnailDigest(cacheRoot, distRoot, generatedAt);
+  files[thumbnails.manifestEntry.file] = thumbnails.digest;
 
   const manifest = {
     schemaVersion: 1,
     generatedAt,
     markets: manifestMarkets,
     catalogs: manifestCatalogs,
-    featured: 'data/featured.json',
+    thumbnails: thumbnails.manifestEntry,
     ownershipSchema: 'ownership.schema.json',
     agentInstructions: 'agent-instructions.md'
   };
   writeJsonAtomic(path.join(dataDir, 'manifest.json'), manifest, { pretty: true });
   files['data/manifest.json'] = manifest;
 
-  return { markets, catalogs, featured, manifest, files };
+  return { markets, catalogs, manifest, files };
 }

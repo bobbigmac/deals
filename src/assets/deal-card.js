@@ -1,18 +1,4 @@
-const SOURCE_LABELS = {
-  nintendo: 'Nintendo',
-  playstation: 'PlayStation',
-  xbox: 'Xbox',
-  'google-play': 'Google Play',
-  steam: 'Steam'
-};
-
-const SHORT_SOURCE_LABELS = {
-  nintendo: 'Nintendo',
-  playstation: 'PS',
-  xbox: 'Xbox',
-  'google-play': 'Play',
-  steam: 'Steam'
-};
+import { shortSourceLabel, sourceLabel } from './source-labels.js';
 
 export function escapeHtml(value) {
   return String(value ?? '')
@@ -26,14 +12,6 @@ export function escapeHtml(value) {
 export function formatMoney(minor, currency = 'GBP') {
   if (!Number.isFinite(minor)) return '';
   return new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(minor / 100);
-}
-
-export function sourceLabel(source) {
-  return SOURCE_LABELS[source] || String(source || '').replace(/-/g, ' ');
-}
-
-function shortSourceLabel(source) {
-  return SHORT_SOURCE_LABELS[source] || sourceLabel(source);
 }
 
 function sourceClass(source) {
@@ -102,6 +80,40 @@ export function dealCardHtml(item, { match = null, crossPrices = [], now = new D
       <button type="button" data-library-action="ignored" data-key="${escapeHtml(item.key)}"${active === 'ignored' ? ' aria-pressed="true"' : ''}>Reject</button>
       <button type="button" data-library-action="watch" data-key="${escapeHtml(item.key)}"${active === 'watch' ? ' aria-pressed="true"' : ''}>Watch</button>
     </div>
+  </div>
+</article>`;
+}
+
+function safeHttpUrl(value) {
+  try {
+    const url = new URL(value);
+    return ['https:', 'http:'].includes(url.protocol) ? url.href : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+export function libraryCardHtml(entry) {
+  const title = entry.title || entry.id || 'Untitled library item';
+  const store = entry.store || entry.source || 'unknown';
+  const url = safeHttpUrl(entry.url);
+  const image = entry.image
+    ? `<img src="${escapeHtml(entry.image)}" alt="" loading="lazy" decoding="async">`
+    : '<span class="image-placeholder" aria-hidden="true">No image</span>';
+  const imageHtml = url
+    ? `<a class="deal-image" href="${escapeHtml(url)}" rel="noopener noreferrer">${image}</a>`
+    : `<div class="deal-image is-static">${image}</div>`;
+  const titleHtml = url
+    ? `<a href="${escapeHtml(url)}" rel="noopener noreferrer">${escapeHtml(title)}</a>`
+    : `<span>${escapeHtml(title)}</span>`;
+  const details = [`<span class="library-badge state-owned">Owned</span>`];
+  if (entry.confidence) details.push(`<span>${escapeHtml(entry.confidence)}</span>`);
+  return `<article class="deal-card library-card state-owned" data-source="${escapeHtml(store)}">
+  ${imageHtml}
+  <div class="deal-body">
+    <p class="deal-store"><span class="platform-chip ${sourceClass(store)}">${escapeHtml(sourceLabel(store))}</span></p>
+    <h3>${titleHtml}</h3>
+    <p class="deal-meta">${details.join('')}</p>
   </div>
 </article>`;
 }
