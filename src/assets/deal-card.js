@@ -1,4 +1,4 @@
-import { shortSourceLabel, sourceLabel } from './source-labels.js';
+import { shortSourceLabel } from './source-labels.js';
 
 export function escapeHtml(value) {
   return String(value ?? '')
@@ -9,9 +9,12 @@ export function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+const moneyFormatters = new Map();
+
 export function formatMoney(minor, currency = 'GBP') {
   if (!Number.isFinite(minor)) return '';
-  return new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(minor / 100);
+  if (!moneyFormatters.has(currency)) moneyFormatters.set(currency, new Intl.NumberFormat('en-GB', { style: 'currency', currency }));
+  return moneyFormatters.get(currency).format(minor / 100);
 }
 
 function sourceClass(source) {
@@ -93,12 +96,45 @@ function safeHttpUrl(value) {
   }
 }
 
+function uniqueDisplayValues(values) {
+  const byKey = new Map();
+  for (const value of values.map((item) => String(item || '').trim()).filter(Boolean)) {
+    if (!byKey.has(value.toLowerCase())) byKey.set(value.toLowerCase(), value);
+  }
+  return [...byKey.values()];
+}
+
+const libraryDateFormatter = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+export function formatLibraryDate(value) {
+  const time = new Date(value).getTime();
+  if (!Number.isFinite(time)) return '';
+  return libraryDateFormatter.format(time);
+}
+
+function entryUrl(entry) {
+  return safeHttpUrl(entry?.url || entry?.storeUrl || entry?.projectUrl || entry?.gameUrl || '');
+}
+
+function entryImage(entry) {
+  return entry?.image || entry?.imageUrl || entry?.platform?.image || entry?.platform?.imageUrl || '';
+}
+
+function chipOverflow(values, limit) {
+  return values.length > limit ? `<span class="platform-chip">+${values.length - limit}</span>` : '';
+}
+
 export function libraryCardHtml(entry) {
-  const title = entry.title || entry.id || 'Untitled library item';
-  const store = entry.store || entry.source || 'unknown';
-  const url = safeHttpUrl(entry.url);
-  const image = entry.image
-    ? `<img src="${escapeHtml(entry.image)}" alt="" loading="lazy" decoding="async">`
+  const entries = Array.isArray(entry.entries) && entry.entries.length ? entry.entries : [entry];
+  const title = entry.title || entries[0]?.title || entries[0]?.id || 'Untitled library item';
+  const stores = uniqueDisplayValues(Array.isArray(entry.stores) && entry.stores.length ? entry.stores : entries.map((row) => row.store || row.source || 'unknown'));
+  const primaryStore = stores[0] || 'unknown';
+  const platforms = uniqueDisplayValues(entry.platforms || []);
+  const preferredEntry = entries.find((row) => entryUrl(row)) || entries[0] || {};
+  const url = entryUrl(preferredEntry);
+  const imageValue = entryImage(entry) || entries.map(entryImage).find(Boolean) || '';
+  const image = imageValue
+    ? `<img src="${escapeHtml(imageValue)}" alt="" loading="lazy" decoding="async">`
     : '<span class="image-placeholder" aria-hidden="true">No image</span>';
   const imageHtml = url
     ? `<a class="deal-image" href="${escapeHtml(url)}" rel="noopener noreferrer">${image}</a>`
@@ -106,12 +142,28 @@ export function libraryCardHtml(entry) {
   const titleHtml = url
     ? `<a href="${escapeHtml(url)}" rel="noopener noreferrer">${escapeHtml(title)}</a>`
     : `<span>${escapeHtml(title)}</span>`;
+  const storeChips = stores.slice(0, 5).map((store) => {
+    const linked = entries.find((row) => (row.store || row.source || 'unknown') === store && entryUrl(row));
+    const label = shortSourceLabel(store);
+    const className = `platform-chip ${sourceClass(store)}`;
+    return linked
+      ? `<a class="${className}" href="${escapeHtml(entryUrl(linked))}" rel="noopener noreferrer">${escapeHtml(label)}</a>`
+      : `<span class="${className}">${escapeHtml(label)}</span>`;
+  }).join('') + chipOverflow(stores, 5);
+  const platformChips = platforms.slice(0, 4).map((platform) => `<span class="platform-chip">${escapeHtml(platform)}</span>`).join('') + chipOverflow(platforms, 4);
   const details = [`<span class="library-badge state-owned">Owned</span>`];
-  if (entry.confidence) details.push(`<span>${escapeHtml(entry.confidence)}</span>`);
-  return `<article class="deal-card library-card state-owned" data-source="${escapeHtml(store)}">
+  if (stores.length > 1) details.push(`<span>${stores.length} owned platforms</span>`);
+  else if (entry.confidence) details.push(`<span>${escapeHtml(entry.confidence)}</span>`);
+  if (platformChips) details.push(platformChips);
+  const recencyDate = Number.isFinite(entry.recencyTime) ? entry.recencyTime : entry.recencyAt || entry.acquiredAt || entry.updatedAt;
+  const recency = recencyDate
+    ? `${entry.recencyKind === 'acquired' || (!entry.recencyKind && entry.acquiredAt) ? 'Acquired' : 'Ingested'} ${formatLibraryDate(recencyDate)}`
+    : '';
+  if (recency) details.push(`<span>${escapeHtml(recency)}</span>`);
+  return `<article class="deal-card library-card state-owned" data-key="${escapeHtml(entry.key || '')}" data-source="${escapeHtml(primaryStore)}">
   ${imageHtml}
   <div class="deal-body">
-    <p class="deal-store"><span class="platform-chip ${sourceClass(store)}">${escapeHtml(sourceLabel(store))}</span></p>
+    <p class="deal-store">${storeChips}</p>
     <h3>${titleHtml}</h3>
     <p class="deal-meta">${details.join('')}</p>
   </div>

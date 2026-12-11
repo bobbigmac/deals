@@ -127,6 +127,16 @@
           },
           "additionalProperties": true
         },
+        "acquiredAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Best evidenced acquisition/claim/purchase time when the source establishes one. Do not guess it from import time."
+        },
+        "importedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Time this row was first ingested into local canonical state, when known."
+        },
         "updatedAt": {
           "type": "string",
           "format": "date-time"

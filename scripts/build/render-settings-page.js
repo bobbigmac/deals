@@ -4,37 +4,24 @@ import { sourceStatusHtml } from './render-shared.js';
 export function renderSettingsPage({ manifest }) {
   const body = `  <section class="hero narrow">
     <h1>Settings</h1>
-    <p>Import, export, inspect and manage the data this browser holds. The static site never receives or stores personal library state server-side.</p>
+    <p>Inspect, export and manage the data this browser holds. The static site never receives or stores personal library state server-side.</p>
   </section>
 
   <section class="library-callout" aria-labelledby="library-heading">
-    <h2 id="library-heading">Your library stays yours</h2>
-    <p class="agent-callout">Tell your local/IDE's Agent to CDP into this page for MUCH more functionality.</p>
-    <p>Import a state file or point your own local IDE/browser agent at this site. It can discover the machine-readable instructions and inject only your library state into this browser. Nothing is uploaded to this static site.</p>
+    <h2 id="library-heading">Operate through a local agent</h2>
+    <p class="agent-callout">Chrome DevTools Protocol (CDP) control by your own local agent is the expected path for library management.</p>
+    <p>Open this site in a browser your local IDE/browser agent can inspect, then ask that agent to read the machine instructions and use <code>window.dealsAgent</code>. Without CDP, this site can browse existing local state but it is not a practical library manager. Manual paste and upload controls are deliberately absent: they do not scale to large libraries and they encourage handling raw exports instead of canonical state.</p>
   </section>
 
-  <section class="library-tools" aria-labelledby="import-heading">
-    <h2 id="import-heading">Import state</h2>
-    <div class="import-grid">
-      <div>
-        <h3>Choose a file</h3>
-        <input type="file" id="library-file" accept=".json,.csv,.txt,application/json,text/plain,text/csv">
-        <p class="fine-print">Use this when your local agent has written a state file but is not driving your browser through CDP.</p>
-      </div>
-      <div>
-        <h3>Paste state</h3>
-        <textarea id="library-paste" rows="12" spellcheck="false" placeholder='{"schema":"bobdavies.deals/library/v1","items":[]}'></textarea>
-        <p><button type="button" id="library-import-paste">Import pasted state</button></p>
-      </div>
-    </div>
+  <section class="library-tools" aria-labelledby="local-state-heading">
+    <h2 id="local-state-heading">Local library state</h2>
+    <p id="library-summary" class="fine-print">No library state loaded in this browser.</p>
     <div class="library-buttons" role="group" aria-label="Library state actions">
-      <button type="button" id="library-export">Export canonical JSON</button>
       <button type="button" id="library-download">Download state file</button>
       <button type="button" id="library-clear">Clear browser state</button>
     </div>
-    <pre id="library-summary" tabindex="0">No library state loaded in this browser.</pre>
     <script type="text/llms.txt" data-agent-scope="library-import">
-This is the no-CDP fallback for a user-controlled agent. Generate bobdavies.deals/library/v1 JSON locally, write it somewhere the user can find, and tell them to choose it here. Do not ask the user to paste raw storefront exports: convert them first, strip credentials/payment/purchaser/gift/device data, and preserve only store,id/title,state,confidence,aliases,evidence,updatedAt. Explicit aliases are operator-curated name-to-name ownership aliases; unresolved title-only rows belong in a private review dump, not in fuzzy guesses. If CDP is available, prefer window.dealsAgent.importState in the user's existing Deals tab instead of this manual upload path.
+This page intentionally exposes no paste or file-upload import path. Generate bobdavies.deals/library/v1 JSON locally, then import it through CDP with window.dealsAgent.importState in the user's existing Deals tab. A canonical JSON file is a handoff artifact for the local agent, not a form upload. Do not use raw storefront exports directly: convert them first, strip credentials/payment/purchaser/gift/device data, and preserve only canonical fields such as store, id/title/dealKey, state, confidence, aliases, evidence, acquiredAt when evidenced, importedAt and updatedAt. Explicit aliases are operator-curated name-to-name ownership aliases; unresolved title-only rows belong in a private review dump, not in fuzzy guesses. Inspect the structured import result and report rejected or unresolved rows.
     </script>
   </section>
 
@@ -53,33 +40,16 @@ ${sourceStatusHtml(manifest)}
 
   <section class="schema-notes" aria-labelledby="schema-heading">
     <h2 id="schema-heading">Accepted formats</h2>
-    <p>The canonical format is <code>bobdavies.deals/library/v1</code>. The importer also accepts JSON arrays, CSV with <code>store,id,title,state</code>, and newline entries such as <code>steam:1091500:Cyberpunk 2077</code>.</p>
+    <p>The canonical format is <code>bobdavies.deals/library/v1</code>. The agent-facing importer also accepts JSON arrays, CSV with <code>store,id,title,state</code>, and newline entries such as <code>steam:1091500:Cyberpunk 2077</code>.</p>
     <p>States are <code>owned</code>, <code>subscription</code>, <code>wishlist</code>, <code>ignored</code> or <code>watch</code>. Exact storefront IDs match best. Exact titles and explicit aliases can also match, including across storefronts; uncertain names stay unresolved for operator review rather than being guessed.</p>
-    <details class="format-details">
-      <summary>Canonical JSON shape</summary>
-      <pre><code>{
-  "schema": "bobdavies.deals/library/v1",
-  "generatedAt": "2026-12-10T04:00:00.000Z",
-  "items": [
-    {
-      "store": "steam",
-      "id": "1091500",
-      "title": "Cyberpunk 2077",
-      "state": "owned",
-      "confidence": "exact-id",
-      "evidence": { "type": "local-steamapps" }
-    }
-  ]
-}</code></pre>
-    </details>
-    <p><a href="../ownership.schema.json">Machine-readable ownership schema</a> · <a href="../agent-instructions.md">Agent task router</a> · <a href="../agent/index.json">Agent resource index</a> · <a href="../agent/local-agent/index.json">Local collector reference index</a></p>
+    <p><a href="../ownership.schema.json">Machine-readable ownership schema</a> · <a href="../ownership.example.json">Minimal canonical example</a> · <a href="../agent-instructions.md">Agent task router</a> · <a href="../agent/index.json">Agent resource index</a> · <a href="../agent/local-agent/index.json">Local collector reference index</a></p>
     <script type="text/llms.txt" data-agent-scope="ownership-acquisition">
 Storefront evidence acquisition is source-specific. Do not use this scoped note as a combined recipe. Read ../agent/local-agent/index.json, choose the relevant storefront collector entry, then follow its linked guide and exact implementation. Scan one storefront at a time and honour that entry's incrementalSupport contract where present; do not invent ordering when it says full-scan-required. Canonical import shape and evidence-quality rules are in ../agent/library-import.md and ../ownership.schema.json. Do not treat in-app purchases, subscriptions, installs, physical copies, gift-recipient rows or family-sharing access as proof of durable ownership.
     </script>
   </section>`;
   return pageLayout({
     title: 'Settings — Deals',
-    description: 'Import, export and inspect local library state for the static deals dashboard.',
+    description: 'Inspect and export local library state for the static deals dashboard; library import is agent/CDP-driven.',
     body,
     depth: 1,
     pageClass: 'settings-page',

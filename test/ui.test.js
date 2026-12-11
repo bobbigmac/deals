@@ -8,6 +8,7 @@ import { renderIndex } from '../scripts/build/render-index.js';
 import { renderLibraryPage } from '../scripts/build/render-library-page.js';
 import { renderSettingsPage } from '../scripts/build/render-settings-page.js';
 import { loadLibraryViewSettings, loadSettings, saveLibraryViewSettings, saveSettings } from '../src/assets/state.js';
+import { entryAcquiredAt, groupOwnedEntries, libraryPaginationHtml, sortLibraryGames } from '../src/assets/library-view.js';
 
 function deal(key, source, title, current, extra = {}) {
   return {
@@ -125,13 +126,67 @@ test('library and settings routes separate browsing from data management', () =>
   const library = renderLibraryPage({ manifest });
   const settings = renderSettingsPage({ manifest });
   assert.ok(library.includes('id="library-controls"'));
-  assert.ok(library.includes('id="library-filter-store"'));
+  assert.ok(library.includes('id="library-store-filters"'));
+  assert.ok(library.includes('value="acquired"'));
+  assert.ok(library.includes('value="platforms"'));
+  assert.equal(library.includes('id="library-filter-store"'), false);
   assert.ok(library.includes('data-agent-scope="library-view"'));
   assert.ok(library.includes('../settings/'));
-  assert.ok(settings.includes('id="library-file"'));
+  assert.equal(settings.includes('id="library-file"'), false);
+  assert.equal(settings.includes('id="library-paste"'), false);
+  assert.equal(settings.includes('id="library-export"'), false);
+  assert.ok(settings.includes('CDP) control by your own local agent is the expected path'));
+  assert.ok(settings.includes('id="library-download"'));
+  assert.ok(settings.includes('ownership.example.json'));
   assert.ok(settings.includes('id="data-stats"'));
   assert.ok(settings.includes('source-status'));
-  assert.ok(settings.includes('Your library stays yours'));
+});
+
+test('owned entries dedupe into cross-store games with acquisition fallback recency', () => {
+  const groups = groupOwnedEntries([
+    { store: 'steam', id: '1', title: 'The Witcher 3: Wild Hunt', state: 'owned', updatedAt: '2025-01-01T00:00:00Z' },
+    { store: 'gog', id: '2', title: 'The Witcher 3: Wild Hunt Game of the Year Edition', state: 'owned', updatedAt: '2025-02-01T00:00:00Z' },
+    { store: 'xbox', id: '3', title: '911 Operator', state: 'owned', acquiredAt: '2024-05-01T00:00:00Z', updatedAt: '2025-03-01T00:00:00Z' },
+    { store: 'playstation', id: '4', title: '911 Operator', state: 'owned', updatedAt: '2025-04-01T00:00:00Z' },
+    { store: 'steam', id: '5', title: 'Rejected Game', state: 'ignored', updatedAt: '2025-05-01T00:00:00Z' },
+    { store: 'steam', id: '6', title: 'Alias Game', aliases: ['Shared Alias'], state: 'owned', updatedAt: '2025-01-01T00:00:00Z' },
+    { store: 'gog', id: '7', title: 'Shared Alias', state: 'owned', updatedAt: '2025-01-02T00:00:00Z' }
+  ]);
+  assert.equal(groups.length, 3);
+  assert.equal(groups.find((group) => group.title === 'Alias Game').storeCount, 2);
+  const witcher = groups.find((group) => group.title === 'The Witcher 3: Wild Hunt');
+  assert.deepEqual(witcher.stores, ['gog', 'steam']);
+  assert.equal(witcher.storeCount, 2);
+  assert.equal(witcher.recencyAt, '2025-02-01T00:00:00.000Z');
+  const operator = groups.find((group) => group.title === '911 Operator');
+  assert.equal(operator.storeCount, 2);
+  assert.equal(operator.recencyAt, '2024-05-01T00:00:00.000Z');
+  assert.equal(operator.recencyKind, 'acquired');
+});
+
+test('library platform sort puts games owned in more storefronts first', () => {
+  const groups = groupOwnedEntries([
+    { store: 'steam', id: '1', title: 'Single Store Game', state: 'owned', updatedAt: '2025-01-01T00:00:00Z' },
+    { store: 'steam', id: '2', title: 'No Man\'s Sky', state: 'owned', updatedAt: '2024-01-01T00:00:00Z' },
+    { store: 'gog', id: '3', title: 'No Man\'s Sky', state: 'owned', updatedAt: '2024-01-02T00:00:00Z' },
+    { store: 'xbox', id: '4', title: 'No Man\'s Sky', state: 'owned', updatedAt: '2024-01-03T00:00:00Z' }
+  ]);
+  assert.equal(sortLibraryGames(groups, 'platforms')[0].title, 'No Man\'s Sky');
+});
+
+test('library pagination exposes bounded numbered controls', () => {
+  const html = libraryPaginationHtml(1000, 5);
+  assert.ok(html.includes('data-library-page="4"'));
+  assert.ok(html.includes('data-library-page="5" aria-current="page"'));
+  assert.ok(html.includes('data-library-page="10"'));
+  assert.equal(libraryPaginationHtml(100, 1), '');
+});
+
+test('acquisition evidence accepts common collector date fields without inventing dates', () => {
+  assert.equal(entryAcquiredAt({ acquiredOn: '2024-05-18' }), '2024-05-18T00:00:00.000Z');
+  assert.equal(entryAcquiredAt({ platform: { acquisitionDates: ['2023-01-01', '2024-01-01'] } }), '2024-01-01T00:00:00.000Z');
+  assert.equal(entryAcquiredAt({ platform: { lastClaimedAt: '2024-02-01T00:00:00.000Z' } }), '2024-02-01T00:00:00.000Z');
+  assert.equal(entryAcquiredAt({ updatedAt: '2025-01-01T00:00:00Z' }), null);
 });
 
 test('library cards reuse the card shell without deal actions or thumbnail clutter', () => {
@@ -157,6 +212,21 @@ test('library cards reuse the card shell without deal actions or thumbnail clutt
   });
   assert.ok(canonical.includes('Xbox'));
   assert.ok(canonical.includes('store-xbox'));
+
+  const grouped = libraryCardHtml(groupOwnedEntries([
+    { store: 'steam', id: '1', title: 'The Witcher 3: Wild Hunt', state: 'owned', url: 'https://store.steampowered.com/app/1', updatedAt: '2025-01-01T00:00:00Z' },
+    { store: 'gog', id: '2', title: 'The Witcher 3: Wild Hunt Game of the Year Edition', state: 'owned', url: 'https://www.gog.com/game/witcher', updatedAt: '2025-02-01T00:00:00Z' }
+  ])[0]);
+  assert.ok(grouped.includes('store-steam'));
+  assert.ok(grouped.includes('store-gog'));
+  assert.ok(grouped.includes('2 owned platforms'));
+  assert.ok(grouped.includes('Ingested 1 Feb 2025'));
+});
+
+test('card actions are pinned and cards use deferred offscreen rendering', () => {
+  const css = fs.readFileSync(new URL('../src/assets/style.css', import.meta.url), 'utf8');
+  assert.match(css, /\.deal-card\s*{[^}]*content-visibility:\s*auto/);
+  assert.match(css, /\.library-actions\s*{[^}]*margin-block-start:\s*auto/);
 });
 
 test('deals and library filter settings persist independently', () => {

@@ -70,7 +70,7 @@ scripts/
     layout.js                     shared HTML shell and machine-discovery head
     render-index.js               Deals route shell/controls/loading state
     render-library-page.js        owned-library browser route and scoped guidance
-    render-settings-page.js       import/export, data accounting, source/schema Settings route
+    render-settings-page.js       CDP/state/data accounting, source/schema Settings route
     render-shared.js              shared server-rendered fragments
     render-data.js                publish content-addressed JSON artifacts from cache
     publish-file.js               content-addressed JSON filename/hash helper
@@ -108,7 +108,7 @@ src/assets/
   app.js                          browser boot and route-aware module loading
   agent-api.js                    formal window.dealsAgent API
   library.js                      import parsing, state matching, compatibility API
-  library-view.js                 owned-library grouping/filtering/thumbnail resolution
+  library-view.js                 owned-game dedupe/filtering/paging/thumbnail resolution
   market-data.js                  manifest-aware shared market/catalogue data loader
   state.js                        IndexedDB/localStorage settings/library persistence
   data-stats.js                   aggregate client/backend data accounting panel and API stats
@@ -129,6 +129,7 @@ docs/
   provenance/psprices-ux.md
 schema/
   ownership.schema.json           canonical library import/export schema source
+  ownership.example.json          minimal canonical state-file example
 .github/workflows/deploy.yml      Actions ingestion/build/cache/Pages pipeline
 ```
 
@@ -405,6 +406,7 @@ dist/
   data/<source>.<hash>.json
   data/catalog/<source>.<hash>.json
   ownership.schema.json
+  ownership.example.json
   agent-instructions.md             concise task router, not a monolithic prompt
   agent/index.json                  machine-readable agent-resource graph
   agent/*.md                        task-specific browser/import/matching/lookup documents
@@ -419,7 +421,7 @@ dist/
   og/settings.jpg
 ```
 
-Root HTML contains the Deals explanatory shell, real filter controls and a single explicit loading state. It deliberately does not pre-render deal cards: those rows would trigger unnecessary thumbnail downloads and then be replaced after hydration anyway. The old derived featured payload is omitted too; clients and machine consumers can derive highlights from canonical market payloads without downloading duplicate data. `/library/` is a browser-local owned-library browser grouped by storefront; `/settings/` owns import/export, data accounting, source status, schema/provenance and privacy explanations. JSON hydration renders the Deals route client-side after the manifest-addressed market payloads arrive.
+Root HTML contains the Deals explanatory shell, real filter controls and a single explicit loading state. It deliberately does not pre-render deal cards: those rows would trigger unnecessary thumbnail downloads and then be replaced after hydration anyway. The old derived featured payload is omitted too; clients and machine consumers can derive highlights from canonical market payloads without downloading duplicate data. `/library/` is a browser-local owned-library browser that deduplicates owned rows into game cards across storefronts and paginates them rather than mounting the whole library at once; `/settings/` owns CDP operating guidance, state download/clear, data accounting, source status, schema/provenance and privacy explanations. Library import is intentionally agent/CDP-driven; the Settings route does not expose paste or file-upload forms. JSON hydration renders the Deals route client-side after the manifest-addressed market payloads arrive.
 
 `render-data.js` publishes compact item records with current price/offers, flags, `priceObservation`, first/last changed timestamps and manifest coverage/degradation data. Large payloads are byte-stable when substantive data is unchanged and are written to content-addressed filenames by `publish-file.js`; volatile build timestamps stay in the small manifest rather than in those payloads. `thumbnails.js` publishes a separate compact digest of observed image URLs, with repeated endpoint prefixes interned. The digest indexes exact storefront IDs plus the existing conservative ownership title keys strictly for presentation; it is not ownership, deduplication, availability or sale evidence. `render-data.js` normalises `kind` for DLC/add-on filtering from storefront metadata where available plus conservative explicit DLC/pass/add-on title phrases; this is a noise filter, not a complete taxonomy. Cache internals and lifecycle shards are not copied into `dist`.
 
@@ -480,7 +482,7 @@ States:
 - `watch` — stronger monitoring intent;
 - `ignored` — explicit rejection/disinterest.
 
-Confidence values: `exact-id`, `store-title`, `cross-title`, `manual`, `uncertain`.
+Confidence values: `exact-id`, `store-title`, `cross-title`, `manual`, `uncertain`. Optional `acquiredAt` records source-evidenced acquisition/claim/purchase time; `importedAt`/`updatedAt` are ingestion bookkeeping and must not be presented as acquisition evidence.
 
 Matching precedence:
 

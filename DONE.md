@@ -43,3 +43,15 @@
 - Navigate Nintendo/PlayStation tabs back to their first acquisition page before scanning and reset Microsoft order history before using its internal continuation scroller
 - Document scan-mode semantics, periodic full-scan requirements and per-source checkpoint strength in AGENTS.md, collector guides, local-agent README, machine reference metadata and library-import instructions
 - Validate with 58/58 tests, clean syntax checks, static build and zero build-validation errors/warnings; live-validated PlayStation incremental overlap against a temporary private baseline and hardened Nintendo expired-session detection
+
+## Owned-library UI and CDP-first state workflow
+
+- Rework `/library/` from one-row-per-storefront-record rendering into deduplicated game cards across storefronts, using conservative ownership-title keys and curated aliases without treating distinct SKUs as identical
+- Add Deals-style checkbox storefront filters, independent persisted/URL-reflected library controls, default acquisition-or-ingestion recency ordering, ingestion-only ordering, title/store ordering and a multi-storefront/platform-count ordering
+- Paginate owned games at 100 cards with numbered previous/next controls and URL-reflected pages; cache grouped state until the library object changes, render thumbnails only for visible cards and use card-level `content-visibility` to avoid mounting/rendering the whole library at once
+- Reuse the compact deal-card shell for library cards without prices or deal-state actions; show linked storefront chips, hardware/platform evidence where present, ownership count and acquired/ingested recency
+- Pin Own/Reject/Watch actions to the bottom of deal cards and reuse cached currency/date formatters for card rendering
+- Remove paste, file-upload and export-to-page import noise from Settings; keep only local-state summary, download and clear controls while stating plainly that CDP-controlled local-agent operation is the expected library-management path
+- Publish `ownership.example.json`, link it through Settings, `llms.txt`, the agent resource index and agent instructions, and extend schema/docs with evidence-backed `acquiredAt` plus ingestion bookkeeping `importedAt`/`updatedAt`
+- Preserve first ingestion time when canonical rows are reimported, share one ingestion timestamp across a batch, and recognise collector acquisition fields such as purchase/claim dates and acquisition-date arrays
+- Validate with 64/64 tests, clean syntax checks, static build and generated-output inspection; a 14,500-row synthetic library grouped into 7,500 games in roughly 190-290 ms once, with cached filter/sort passes around 4 ms

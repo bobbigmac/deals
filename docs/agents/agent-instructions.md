@@ -9,7 +9,7 @@ Deals is a static UK/GB, `en-GB`, GBP-oriented games-deals dashboard. Public dea
 | Task | Resource |
 | --- | --- |
 | Discover the machine-resource graph programmatically | [Agent layer index](./agent/index.json) |
-| Produce or inspect canonical library JSON | [Library import format and workflow](./agent/library-import.md), then [ownership.schema.json](./ownership.schema.json) |
+| Produce or inspect canonical library JSON | [Library import format and workflow](./agent/library-import.md), then [ownership.schema.json](./ownership.schema.json) and [ownership.example.json](./ownership.example.json) |
 | Operate an already-open Deals page | [Browser API](./agent/browser-api.md) |
 | Use Chrome DevTools Protocol safely | [Browser/CDP operating rules](./agent/browser-cdp.md) |
 | Understand exact/title/alias ownership matching | [Library matching rules](./agent/matching.md) |

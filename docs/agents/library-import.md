@@ -1,6 +1,6 @@
 # Library import format and workflow
 
-The canonical state document is `bobdavies.deals/library/v1`. The machine-readable schema is published at `../ownership.schema.json` when this file is deployed under `/deals/agent/`.
+The canonical state document is `bobdavies.deals/library/v1`. The machine-readable schema is published at `../ownership.schema.json` when this file is deployed under `/deals/agent/`; a minimal downloadable canonical file is at `../ownership.example.json`.
 
 ```json
 {
@@ -30,6 +30,7 @@ The canonical state document is `bobdavies.deals/library/v1`. The machine-readab
 - Do not include cookies, tokens, credentials, email addresses, payment information or unrelated personal data.
 - Installed software is evidence of installation, not always proof of purchase. Use `evidence.type` accurately.
 - Do not mark subscription access as permanent ownership. Use `subscription`.
+- `acquiredAt` is evidence-backed acquisition/claim/purchase time. `updatedAt` or `importedAt` is ingestion bookkeeping; never present ingestion time as acquisition evidence.
 
 ## Evidence quality rules
 
@@ -49,10 +50,10 @@ For supported storefront/account surfaces, use the standalone local-agent collec
 
 Operate one storefront at a time. Where that collector's guide/index entry advertises incremental support, let the collector use its private checkpoint instead of re-ingesting every page; use `--scan-mode=full` only when a reconciliation scan is justified or the guide says no acquisition checkpoint exists. Incremental scans merge additions/overlap into the prior baseline and must never be used as evidence that absent older rows were revoked. Weak-overlap storefronts such as GOG and PlayStation still require periodic full scans; mutable current-access surfaces such as the Xbox web library are full-scan reconciliation surfaces rather than purchase ledgers.
 
-## File import
+## File handoff
 
-When CDP is unavailable or undesirable, write the canonical JSON somewhere the user can find and tell them to import it on the site's Settings page. Do not ask the user to paste raw storefront exports. Convert them first, strip credentials/payment/purchaser/gift/device data, and preserve only the canonical fields.
+A canonical JSON file is a useful local handoff artifact for an agent. It is not a human upload workflow: the site deliberately has no paste box or file-picker import form. Do not ask the user to paste raw storefront exports. Convert evidence first, strip credentials/payment/purchaser/gift/device data, and preserve only the canonical fields. Include `acquiredAt` only when the source establishes an acquisition/claim/purchase time; use `importedAt`/`updatedAt` for ingestion bookkeeping instead of guessing acquisition time.
 
 ## CDP import
 
-When the user already has a Deals page open in a CDP-enabled browser, prefer the formal browser API documented in `./browser-api.md`. Inspect the return value and report rejected rows, rejection reasons, low-confidence matches and unresolved catalogue rows instead of assuming success.
+When the user already has a Deals page open in a CDP-enabled browser, use the formal browser API documented in `./browser-api.md`. If evidence was written to a local canonical JSON file, read that file locally and pass its object/text to `window.dealsAgent.importState` through CDP. Inspect the return value and report rejected rows, rejection reasons, low-confidence matches and unresolved catalogue rows instead of assuming success.

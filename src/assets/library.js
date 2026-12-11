@@ -17,7 +17,7 @@ const CONFIDENCE_RANK = {
   uncertain: 1
 };
 
-function normalizeEntry(raw, index, source = 'import') {
+function normalizeEntry(raw, index, source = 'import', batchImportedAt = new Date().toISOString()) {
   if (!raw || typeof raw !== 'object') return { error: `row ${index + 1}: not an object` };
   const entry = { ...raw };
   entry.store = String(entry.store || entry.source || '').trim().toLowerCase();
@@ -29,7 +29,8 @@ function normalizeEntry(raw, index, source = 'import') {
   if (!entry.id && !entry.title && !entry.dealKey) return { error: `row ${index + 1}: needs id, title or dealKey` };
   entry.confidence = entry.confidence || (entry.id ? 'exact-id' : entry.store ? 'store-title' : 'uncertain');
   entry.evidence = entry.evidence || { type: source };
-  entry.updatedAt = entry.updatedAt || new Date().toISOString();
+  entry.importedAt = entry.importedAt || batchImportedAt;
+  entry.updatedAt = entry.updatedAt || entry.importedAt;
   if (!entry.titleKey && entry.title) entry.titleKey = titleKey(entry.title);
   return { entry };
 }
@@ -106,8 +107,13 @@ function chooseEntry(existing, incoming) {
   if (!existing) return incoming;
   const existingRank = CONFIDENCE_RANK[existing.confidence] || 0;
   const incomingRank = CONFIDENCE_RANK[incoming.confidence] || 0;
-  if (existingRank !== incomingRank) return existingRank > incomingRank ? existing : incoming;
-  return new Date(incoming.updatedAt || 0) >= new Date(existing.updatedAt || 0) ? incoming : existing;
+  const winner = existingRank !== incomingRank
+    ? (existingRank > incomingRank ? existing : incoming)
+    : (new Date(incoming.updatedAt || 0) >= new Date(existing.updatedAt || 0) ? incoming : existing);
+  if (winner === incoming && existing.importedAt && (!incoming.importedAt || new Date(existing.importedAt) < new Date(incoming.importedAt))) {
+    return { ...incoming, importedAt: existing.importedAt };
+  }
+  return winner;
 }
 
 export function mergeEntries(existingEntries, importedEntries) {
@@ -128,8 +134,9 @@ export function importState(input, { source = 'import', merge = true } = {}) {
   const rows = parseLibraryInput(input);
   const normalized = [];
   const rejected = [];
+  const batchImportedAt = new Date().toISOString();
   rows.forEach((row, index) => {
-    const result = normalizeEntry(row, index, source);
+    const result = normalizeEntry(row, index, source, batchImportedAt);
     if (result.entry) normalized.push(result.entry);
     else rejected.push(result.error);
   });
@@ -282,6 +289,7 @@ export function clearState() {
 }
 
 function manualDealEntry(item, state) {
+  const now = new Date().toISOString();
   return {
     store: item.source,
     id: item.id,
@@ -291,7 +299,8 @@ function manualDealEntry(item, state) {
     state,
     confidence: 'manual',
     evidence: { type: 'manual' },
-    updatedAt: new Date().toISOString()
+    importedAt: now,
+    updatedAt: now
   };
 }
 

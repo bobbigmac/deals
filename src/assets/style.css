@@ -354,7 +354,8 @@ textarea {
   transform: translateY(-50%);
 }
 
-#deal-controls fieldset {
+#deal-controls fieldset,
+#library-controls fieldset {
   border: 0;
   display: flex;
   gap: 0.7rem;
@@ -363,7 +364,8 @@ textarea {
   padding: 0;
 }
 
-#deal-controls legend {
+#deal-controls legend,
+#library-controls legend {
   color: var(--muted);
   font-size: 0.76rem;
   font-weight: 600;
@@ -374,7 +376,8 @@ textarea {
 }
 
 #deal-controls fieldset label,
-#deal-controls > label:has(input[type="checkbox"]) {
+#deal-controls > label:has(input[type="checkbox"]),
+#library-controls fieldset label {
   background: var(--panel-strong);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -391,13 +394,15 @@ textarea {
 }
 
 #deal-controls fieldset label:has(input:checked),
-#deal-controls > label:has(input[type="checkbox"]:checked) {
+#deal-controls > label:has(input[type="checkbox"]:checked),
+#library-controls fieldset label:has(input:checked) {
   background: color-mix(in srgb, var(--accent) 16%, var(--panel-strong));
   border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
   color: var(--text);
 }
 
-#deal-controls input[type="checkbox"] {
+#deal-controls input[type="checkbox"],
+#library-controls input[type="checkbox"] {
   accent-color: var(--accent);
 }
 
@@ -605,6 +610,8 @@ textarea {
   display: grid;
   grid-template-rows: auto 1fr;
   min-width: 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 300px;
 }
 
 .deal-card.has-state {
@@ -662,9 +669,9 @@ textarea {
 
 .deal-body {
   padding: 0.65rem;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 0.35rem;
-  align-content: start;
 }
 
 .deal-store,
@@ -793,6 +800,10 @@ textarea {
   padding: 0.12rem 0.35rem;
 }
 
+a.platform-chip {
+  text-decoration: none;
+}
+
 .cross-store-prices {
   display: flex;
   flex-wrap: wrap;
@@ -863,7 +874,7 @@ textarea {
   display: grid;
   gap: 0.25rem;
   grid-template-columns: repeat(3, 1fr);
-  margin-block-start: 0.35rem;
+  margin-block-start: auto;
   padding-block-start: 0.45rem;
 }
 
@@ -926,6 +937,49 @@ textarea {
   margin-block: 1.5rem;
 }
 
+#library-results-heading {
+  scroll-margin-block-start: 4.5rem;
+}
+
+.pagination-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-block: 1.5rem;
+}
+
+.pagination-pages {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  justify-content: center;
+}
+
+.pagination-row button {
+  font-size: 0.82rem;
+  min-width: 2rem;
+  padding-block: 0.32rem;
+}
+
+.pagination-row button[aria-current="page"] {
+  background: color-mix(in srgb, var(--accent) 20%, var(--panel-strong));
+  border-color: var(--accent);
+}
+
+.pagination-gap,
+.pagination-status {
+  color: var(--muted);
+  padding-inline: 0.2rem;
+}
+
+.pagination-status {
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
 .import-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -945,14 +999,7 @@ textarea {
 }
 
 #library-summary {
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 1rem;
-  max-height: 32rem;
-  overflow: auto;
 }
 
 code {

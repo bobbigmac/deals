@@ -58,6 +58,8 @@ export function renderAgentLayer(root, distRoot) {
   const schemaPath = path.join(root, 'schema', 'ownership.schema.json');
   const schemaSource = fs.readFileSync(schemaPath, 'utf8');
   writeText(path.join(distRoot, 'ownership.schema.json'), schemaSource);
+  const exampleSource = fs.readFileSync(path.join(root, 'schema', 'ownership.example.json'), 'utf8');
+  writeText(path.join(distRoot, 'ownership.example.json'), exampleSource);
   const schemaEntry = {
     file: 'ownership.schema.json',
     sourcePath: 'schema/ownership.schema.json',
@@ -65,6 +67,14 @@ export function renderAgentLayer(root, distRoot) {
     title: JSON.parse(schemaSource).title || 'Ownership schema',
     bytes: Buffer.byteLength(schemaSource),
     sha256: sha256(schemaSource)
+  };
+  const exampleEntry = {
+    file: 'ownership.example.json',
+    sourcePath: 'schema/ownership.example.json',
+    concern: 'ownership-example',
+    title: 'Minimal ownership state example',
+    bytes: Buffer.byteLength(exampleSource),
+    sha256: sha256(exampleSource)
   };
 
   writeJsonAtomic(path.join(distRoot, 'agent', 'index.json'), {
@@ -74,11 +84,13 @@ export function renderAgentLayer(root, distRoot) {
     entrypoints: {
       instructions: 'agent-instructions.md',
       schema: 'ownership.schema.json',
+      example: 'ownership.example.json',
       localAgentReference: 'agent/local-agent/index.json',
       llms: 'llms.txt'
     },
     documents,
-    schema: schemaEntry
+    schema: schemaEntry,
+    example: exampleEntry
   }, { pretty: true });
 
   writeText(path.join(distRoot, 'llms.txt'), `# Deals
@@ -90,14 +102,15 @@ export function renderAgentLayer(root, distRoot) {
 - [Agent layer index](./agent/index.json): machine-readable resource graph for this deployment.
 - [Agent instructions](./agent-instructions.md): concise task router for user-controlled agents.
 - [Ownership schema](./ownership.schema.json): canonical bobdavies.deals/library/v1 import/export format.
+- [Ownership example](./ownership.example.json): minimal canonical state-file shape for a local agent.
 - [Local-agent reference index](./agent/local-agent/index.json): standalone Node/CDP ownership collectors, paired source-specific guides, hashes and usage constraints. These are text artifacts for local agents, not Deals browser runtime modules.
 - [Data manifest](./data/manifest.json): generated content-addressed market data files, lazy offline catalogue lookup files and the thumbnail digest. Catalogue prices are stale reference data, never current sale prices.
 
 ## Browser surfaces
 
 - [Deals](./): public deals browser; reader state is applied locally.
-- [Owned library](./library/): local browser view of rows marked owned, grouped by storefront.
-- [Settings](./settings/): human-operated file/paste import fallback, export/clear tools, source status and aggregate data accounting.
+- [Owned library](./library/): paginated local browser view of rows marked owned, deduplicated across storefronts.
+- [Settings](./settings/): CDP operating guidance, state download/clear tools, source status and aggregate data accounting. Library import is intentionally agent/CDP-driven rather than paste/upload UI.
 
 After the page boots, prefer the formal \`window.dealsAgent\` API documented in [Browser API](./agent/browser-api.md). The page also embeds small scoped machine instructions in \`script[type="text/llms.txt"][data-agent-scope]\` blocks beside the user-visible controls they describe.
 `);

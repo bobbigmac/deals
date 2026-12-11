@@ -10,8 +10,8 @@ It is an information hub, not a game store. Nothing is sold here, there are no a
 - Coverage from a small set of storefronts, currently including Nintendo, PlayStation, Xbox, Steam and Google Play.
 - Deal cards with current prices, discounts, platforms, expiry where known, and lowest-seen-price signals.
 - Quick **Own**, **Reject** and **Watch** controls on each deal.
-- A Library route for browsing games marked owned in this browser, grouped by storefront.
-- A Settings route for inventory import/export, data accounting, source status and format/provenance notes.
+- A paginated Library route for browsing games marked owned in this browser, deduplicated across storefronts.
+- A Settings route for CDP operating guidance, local-state download/clear controls, data accounting, source status and format/provenance notes.
 - A local-agent-friendly machine layer, so your own IDE or browser agent can help maintain your library state for you.
 
 ## How it works
@@ -22,7 +22,7 @@ The public implementation is written for UK/GB storefronts, `en-GB` locale data 
 
 Everything personal happens in your browser. Your owned games, rejected games, watch list, preferences and imported inventory stay on your own machine unless you choose to export them.
 
-The site is designed to be read and browsed by a human, but maintained in the client by a local operator agent acting for that human. You can point your own IDE or browser agent at the site and it can discover instructions for producing or injecting a library state file, plus standalone reference collectors for account-library evidence on supported storefronts. Those collectors run locally under the user's control; they are not browser-client runtime code. File import remains available if you do not want browser automation.
+The site is designed to be read and browsed by a human, but maintained in the client by a local operator agent acting for that human. Library management expects that agent to drive an existing browser tab through CDP and use the documented `window.dealsAgent` API. The agent can discover instructions plus standalone reference collectors for account-library evidence on supported storefronts. Those collectors run locally under the user's control; they are not browser-client runtime code. Canonical state files are local handoff artifacts for the agent, not paste/upload forms in the site.
 
 You can also fork the project and let your own agent adapt or maintain it however you want. Later extensions are expected to include optional recipes for bundle sites, wishlists, price-history lookups, retail searches and other personal interests — without turning the shared server into a database of what individual users want.
 

@@ -53,7 +53,7 @@ export function saveSettings(settings) {
 }
 
 export function loadLibraryViewSettings() {
-  const defaults = { search: '', store: '', sort: 'title' };
+  const defaults = { search: '', stores: null, sort: 'acquired' };
   try {
     return { ...defaults, ...JSON.parse(localStore()?.getItem(LIBRARY_VIEW_SETTINGS_KEY) || '{}') };
   } catch (_) {

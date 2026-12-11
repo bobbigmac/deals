@@ -1,32 +1,28 @@
-import { escapeHtml } from '../cache/io.js';
 import { pageLayout } from './layout.js';
-import { sourceLabel } from '../../src/assets/source-labels.js';
 
-export function renderLibraryPage({ manifest } = {}) {
-  const storeOptions = (manifest?.markets || []).map((market) => `<option value="${escapeHtml(market.source)}">${escapeHtml(sourceLabel(market.source))}</option>`).join('\n          ');
+export function renderLibraryPage() {
   const body = `  <section class="hero narrow">
     <h1>Your owned library</h1>
-    <p>Games marked as owned in this browser, grouped by storefront. This route reads only local browser state and the public thumbnail digest; nothing is uploaded.</p>
-    <p><a class="button-link" href="../settings/">Import or manage library state in Settings</a></p>
+    <p>Games marked as owned in this browser, deduplicated across storefronts. This route reads only local browser state and the public thumbnail digest; nothing is uploaded.</p>
+    <p><a class="button-link" href="../settings/">Inspect local state and CDP guidance in Settings</a></p>
   </section>
 
   <section class="controls-panel" aria-labelledby="library-controls-heading">
     <h2 id="library-controls-heading">Filter library</h2>
     <form id="library-controls" action="./" method="get">
       <label>Search <input type="search" name="q" id="library-filter-search" autocomplete="off"></label>
-      <label>Storefront
-        <select name="store" id="library-filter-store">
-          <option value="">All storefronts</option>
-          ${storeOptions}
-        </select>
-      </label>
       <label>Sort
         <select name="sort" id="library-filter-sort">
+          <option value="acquired">Recently acquired or ingested</option>
+          <option value="platforms">Most owned platforms</option>
+          <option value="ingested">Recently ingested</option>
           <option value="title">Title</option>
           <option value="store">Storefront, then title</option>
-          <option value="updated">Recently updated</option>
         </select>
       </label>
+      <fieldset id="library-store-filters">
+        <legend>Stores</legend>
+      </fieldset>
     </form>
     <div class="active-filter-row">
       <p id="library-active-filters">No library filters active.</p>
@@ -34,7 +30,7 @@ export function renderLibraryPage({ manifest } = {}) {
     </div>
     <p id="library-count" role="status">Library rendering needs JavaScript because ownership state exists only in this browser.</p>
     <script type="text/llms.txt" data-agent-scope="library-view">
-This route is a read-only view of local rows whose state is owned, grouped by storefront/source rather than hardware build target. It must not upload or publish user state. Thumbnail resolution may use exact storefront IDs first and then conservative ownership-title matching across storefront variants; a cross-storefront thumbnail is presentation only, never ownership or sale evidence. Rows with subscription, wishlist, watch or ignored states do not belong in this owned-library view. Use window.dealsAgent.importState or the Settings route for state changes.
+This route is a read-only, paginated view of local rows whose state is owned. Rows are deduplicated into games across storefronts using the same conservative ownership-title and curated-alias boundary used for deal matching; cross-store grouping is presentation of ownership evidence, not a claim that SKUs are identical. Hardware/platform chips are shown only when source/catalogue evidence provides them; storefront chips are the ownership locations. Thumbnail resolution may use exact storefront IDs first and then conservative ownership-title matching across storefront variants; a cross-storefront thumbnail is presentation only, never ownership or sale evidence. Rows with subscription, wishlist, watch or ignored states do not belong in this owned-library view. Use window.dealsAgent.importState for state changes.
     </script>
   </section>
 
@@ -49,7 +45,7 @@ This route is a read-only view of local rows whose state is owned, grouped by st
 
   return pageLayout({
     title: 'Owned library — Deals',
-    description: 'A local browser view of owned games grouped by storefront.',
+    description: 'A local browser view of owned games deduplicated across storefronts.',
     body,
     depth: 1,
     pageClass: 'library-page',

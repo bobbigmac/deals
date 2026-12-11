@@ -120,9 +120,9 @@ export async function writeOpenGraphImages(distRoot) {
     writeCard(distRoot, 'og/library.jpg', {
       eyebrow: 'DEALS / OWNED LIBRARY',
       badge: 'LOCAL ONLY',
-      titleLines: ['Your owned games,', 'grouped by storefront.'],
-      bodyLines: ['A local browser view of games marked as owned.', 'Nothing is uploaded to the static deals server.'],
-      footnote: 'STOREFRONT GROUPING · LOCAL STATE · THUMBNAIL DIGEST',
+      titleLines: ['Your owned games,', 'deduplicated locally.'],
+      bodyLines: ['A paginated local browser view of games marked as owned.', 'Nothing is uploaded to the static deals server.'],
+      footnote: 'DEDUPLICATED LIBRARY · LOCAL STATE · THUMBNAIL DIGEST',
       rightEyebrow: 'READER-OWNED STATE',
       rightTitle: 'No account system.',
       rightBody: 'Library state never leaves the browser'
@@ -131,8 +131,8 @@ export async function writeOpenGraphImages(distRoot) {
       eyebrow: 'DEALS / SETTINGS',
       badge: 'LOCAL ONLY',
       titleLines: ['Your library', 'stays yours.'],
-      bodyLines: ['Import owned, rejected, subscription and watch state locally.', 'Inspect data use without uploading personal state.'],
-      footnote: 'JSON · CSV · LOCAL AGENT · CDP OR FILE IMPORT',
+      bodyLines: ['Maintain owned, rejected, subscription and watch state through CDP.', 'Inspect data use without uploading personal state.'],
+      footnote: 'JSON · LOCAL AGENT · CDP-NATIVE STATE CONTROL',
       rightEyebrow: 'READER-OWNED STATE',
       rightTitle: 'No account system.',
       rightBody: 'Canonical export stays under user control'

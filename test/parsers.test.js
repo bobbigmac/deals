@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { parseGooglePlayCollection, parseGooglePlayClusterSaleRows, parseGooglePlayCurrentDetail, parseGooglePlayDetail, parseGooglePlaySaleEnd, parseGooglePlayStructuredOffer, parsePlayStoreSalesProducts } from '../scripts/sources/google-play.js';
 import { parseSteamResults } from '../scripts/sources/steam.js';
 import { isDiscountedOffer, makeOffer, makePrice } from '../scripts/sources/normalize.js';
-import { parseLibraryInput, titleKey, matchLibrary } from '../src/assets/library.js';
+import { parseLibraryInput, titleKey, matchLibrary, mergeEntries } from '../src/assets/library.js';
 import { ownershipTitleKey } from '../src/assets/title-key.js';
 import { normalizeEphellonEntries } from '../scripts/catalog/ephellon.js';
 import { buildCatalogIndex, resolveCatalogTitle } from '../src/assets/agent-api.js';
@@ -152,6 +152,12 @@ test('library input accepts canonical JSON arrays, CSV and newline text', () => 
   const lines = parseLibraryInput('steam:1091500:Cyberpunk 2077\nxbox:BX3M8L83BBRW:Cyberpunk 2077:owned');
   assert.equal(lines.length, 2);
   assert.equal(lines[1].state, 'owned');
+});
+
+test('library merge preserves first ingestion time when rows are reimported', () => {
+  const existing = [{ store: 'steam', id: '1', title: 'Game', state: 'owned', confidence: 'exact-id', importedAt: '2025-01-01T00:00:00.000Z', updatedAt: '2025-01-01T00:00:00.000Z' }];
+  const incoming = [{ store: 'steam', id: '1', title: 'Game', state: 'owned', confidence: 'exact-id', importedAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' }];
+  assert.equal(mergeEntries(existing, incoming).entries[0].importedAt, '2025-01-01T00:00:00.000Z');
 });
 
 test('title keys remove compatibility trademark characters consistently', () => {

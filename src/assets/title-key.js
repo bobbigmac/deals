@@ -59,12 +59,16 @@ function stripSuffix(key, suffixes) {
 // packaging for the same game. It does not strip subtitles, remaster/remake
 // markers, sequel numbers, bundle names or DLC/pass wording; those cases stay
 // exact-only unless the operator supplies an explicit alias.
-export function ownershipTitleKey(title) {
-  let key = titleKey(title);
+export function ownershipTitleKeyFromKey(key) {
+  let normalized = String(key || '');
   for (let index = 0; index < 4; index += 1) {
-    const next = stripSuffix(stripSuffix(key, PLATFORM_SUFFIXES), EDITION_SUFFIXES);
-    if (next === key) return key;
-    key = next;
+    const next = stripSuffix(stripSuffix(normalized, PLATFORM_SUFFIXES), EDITION_SUFFIXES);
+    if (next === normalized) return normalized;
+    normalized = next;
   }
-  return key;
+  return normalized;
+}
+
+export function ownershipTitleKey(title) {
+  return ownershipTitleKeyFromKey(titleKey(title));
 }

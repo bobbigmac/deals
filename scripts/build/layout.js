@@ -21,11 +21,11 @@ Deals agent bootstrap. This page intentionally carries a small distributed machi
 Required reading order:
 1. ${prefix}agent/index.json — machine-readable resource graph for the agent layer.
 2. ${prefix}agent-instructions.md — concise task router; follow the linked task-specific document rather than treating it as a complete prompt.
-3. ${prefix}ownership.schema.json — canonical import/export document schema.
+3. ${prefix}ownership.schema.json and ${prefix}ownership.example.json — canonical import/export document schema and minimal file shape.
 4. ${prefix}agent/local-agent/index.json — standalone Node/CDP ownership-collector implementations and paired source-specific acquisition guides published as non-runtime text artifacts.
 5. Scoped script[type="text/llms.txt"][data-agent-scope] blocks near route controls — task-specific instructions for the visible user feature behind them.
 
-Do not collect or transmit credentials, cookies, tokens, payment data or unrelated personal data. If operating in a browser through CDP, use the user's existing open page and call window.dealsAgent/window.dealsLibrary rather than scraping pixels or synthesising human clicks. If CDP is unavailable, write a canonical state file and ask the user to import it on the Settings page.
+Do not collect or transmit credentials, cookies, tokens, payment data or unrelated personal data. Browser operation is expected through CDP: use the user's existing open page and call window.dealsAgent/window.dealsLibrary rather than scraping pixels or synthesising human clicks. Canonical state files are local handoff artifacts for the agent, not manual paste/upload input for the user.
   </script>
   <script>
     (function () {

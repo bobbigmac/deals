@@ -1,7 +1,7 @@
 // Boot note for agents: the formal interface is window.dealsAgent, installed
 // before route initialisation. The visible page remains usable without an
 // agent; API state never leaves this browser's IndexedDB/local storage.
-import { importState, installLibraryApi, summary, exportState, clearState } from './library.js';
+import { installLibraryApi, summary, exportState, clearState } from './library.js';
 import { installAgentApi } from './agent-api.js';
 import { initLibraryStore } from './state.js';
 
@@ -21,40 +21,18 @@ bootRouteModule('#data-stats', async () => (await import('./data-stats.js')).ini
 function writeSummary(note = null) {
   const target = document.querySelector('#library-summary');
   if (!target) return;
-  target.textContent = JSON.stringify({ note, summary: summary() }, null, 2);
-}
-
-function importText(text, source) {
-  try {
-    const result = importState(text, { source, merge: true });
-    writeSummary({ importResult: result });
-  } catch (error) {
-    writeSummary({ error: error.message });
-  }
+  const current = summary();
+  const states = Object.entries(current.counts || {})
+    .sort((a, b) => b[1] - a[1])
+    .map(([state, count]) => `${count.toLocaleString('en-GB')} ${state}`)
+    .join(' · ');
+  target.textContent = `${note ? `${note} ` : ''}${current.total.toLocaleString('en-GB')} local state rows${states ? `: ${states}` : ''}.`;
 }
 
 function initSettingsTools() {
-  const fileInput = document.querySelector('#library-file');
-  if (!fileInput) return;
+  const target = document.querySelector('#library-summary');
+  if (!target) return;
   writeSummary();
-
-  fileInput.addEventListener('change', async () => {
-    const file = fileInput.files?.[0];
-    if (!file) return;
-    importText(await file.text(), `file:${file.name}`);
-    fileInput.value = '';
-  });
-
-  document.querySelector('#library-import-paste')?.addEventListener('click', () => {
-    const textarea = document.querySelector('#library-paste');
-    importText(textarea?.value || '', 'paste');
-    if (textarea) textarea.value = '';
-  });
-
-  document.querySelector('#library-export')?.addEventListener('click', () => {
-    const target = document.querySelector('#library-summary');
-    if (target) target.textContent = JSON.stringify(exportState(), null, 2);
-  });
 
   document.querySelector('#library-download')?.addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(exportState(), null, 2)], { type: 'application/json' });

@@ -74,8 +74,8 @@ No runtime framework is needed. Node 22 built-ins cover fetch, crypto, tests and
 The application has real routes rather than homepage tabs:
 
 - `/` is the Deals browser. `dist/index.html` is a lightweight shell with generic explanatory text, real filter controls and one explicit loading state. It deliberately does not pre-render deal rows because those rows would download thumbnails and then be replaced after hydration.
-- `/library/` is a read-only browser-local view of rows whose state is `owned`, grouped by storefront/source. It has independent persisted and URL-reflected filter state because it filters different things from Deals.
-- `/settings/` contains file/paste import, export/clear tools, aggregate data accounting, source freshness/coverage status, schema/provenance and the privacy explanation. Future user preferences belong there.
+- `/library/` is a read-only browser-local view of rows whose state is `owned`, deduplicated across storefronts and paginated. It has independent persisted and URL-reflected filter state because it filters different things from Deals.
+- `/settings/` contains CDP operating guidance, state download/clear tools, aggregate data accounting, source freshness/coverage status, schema/provenance and the privacy explanation. Future user preferences belong there.
 
 No route contains reader-owned state in server-generated HTML. `/library/` cannot be meaningfully pre-rendered with user rows because those rows exist only in the reader's browser; its loading and empty states must be stable and explicit.
 
@@ -84,7 +84,7 @@ No route contains reader-owned state in server-generated HTML. `/library/` canno
 1. Serve one stable external stylesheet and self-hosted variable fonts; do not inline the whole stylesheet or depend on render-blocking third-party font CSS.
 2. Install the local library/agent APIs, then dynamically import only the route module whose controls exist.
 3. On Deals, keep the single loading state visible while `data/manifest.json` and the active market payloads load; render once they are ready rather than showing a stale temporary set of cards.
-4. On Library, render local rows as soon as browser storage is available and enhance stable image placeholders when the thumbnail digest arrives.
+4. On Library, deduplicate local rows once per library object, render the first page as soon as browser storage is available, and enhance stable image placeholders when the thumbnail digest arrives.
 5. Lazy-load reference catalogues only for substantive catalogue searches or explicit agent lookups, never during initial boot.
 
 `data/manifest.json` is the small fresh discovery file. Market/catalogue/thumbnail payloads are content-addressed and must be resolved through the manifest rather than hard-coded. Large payloads omit volatile build timestamps so unchanged bytes keep unchanged filenames.
@@ -127,15 +127,17 @@ The first version needs these features, not a toy table:
 - lazy catalogue-only search results for substantive queries, clearly separated from current deals and labelled as reference lookups rather than prices;
 - accessible semantic rows/cards, keyboard-operable controls and visible focus states.
 
-Import, paste, export, clear, source degradation/freshness and aggregate data accounting controls are Settings-route responsibilities rather than bottom-of-homepage panels.
+State download, clear, CDP operating guidance, source degradation/freshness and aggregate data accounting controls are Settings-route responsibilities rather than bottom-of-homepage panels. The Settings route deliberately does not expose paste or file-upload import forms; canonical import is performed by a user-controlled local agent through `window.dealsAgent` over CDP.
 
 The UI can be compact, but controls must be real controls rather than click-handled decorative divs.
 
 ## Owned-library route behaviour
 
-`/library/` shows only canonical rows whose state is `owned`; subscription, wishlist, watch and ignored rows remain state evidence but do not appear in this owned view. Rows are grouped by storefront/source (`xbox`, `playstation`, `nintendo`, `steam`, `google-play`, `gog`, `epic`, `itch`, `amazon-luna` and any future/unknown source ID), not by hardware/build target. The route reuses the compact card shell but omits deal prices and deal-state actions because it is a library browser, not a sale list.
+`/library/` shows only canonical rows whose state is `owned`; subscription, wishlist, watch and ignored rows remain state evidence but do not appear in this owned view. Rows are deduplicated into game-level cards across storefronts using the same conservative ownership-title and curated-alias boundary as deal matching. Storefront chips identify where copies are owned; hardware/build-platform chips are shown only when source or catalogue evidence provides them. The route reuses the compact deals card shell and filter-control pattern but omits prices and deal-state actions because it is a library browser, not a sale list. Grouped state mutations would be ambiguous across multiple storefront rows.
 
-Library search/storefront/sort controls persist under their own key and reflect to the Library URL independently of Deals filters. Unknown storefront IDs from imported state must still appear as groups/options rather than being discarded.
+The default ordering is latest evidence-backed acquisition time for the game, falling back to ingestion/update time only when no owned row in that game establishes acquisition time. A platform-count ordering puts games owned in more storefront/platform ecosystems first. Rendering is paginated at 100 cards rather than hydrating the entire library into DOM at once; grouping is cached until the library object changes and thumbnails are resolved only for visible cards.
+
+Library search/storefront/sort controls persist under their own key and reflect to the Library URL independently of Deals filters. Storefront filters use checkbox chips like the Deals route. Unknown storefront IDs from imported state must still appear as filter options and card chips rather than being discarded.
 
 The thumbnail digest is optional presentation enhancement. Resolution uses exact storefront ID first, then the existing conservative ownership title key across observed market rows. Missing thumbnails are acceptable and must reserve stable square space; the digest must never become ownership, deduplication, availability or sale evidence.
 
@@ -186,6 +188,8 @@ Canonical document:
 | `confidence` | optional | `exact-id`, `store-title`, `cross-title`, `manual`, `uncertain` |
 | `evidence` | optional | machine-generated provenance; no credentials or private paths beyond what the user chooses to keep |
 | `aliases` | optional | alternate titles/edition names |
+| `acquiredAt` | optional | evidence-backed acquisition/claim/purchase time; never guessed from import time |
+| `importedAt`/`updatedAt` | optional | ingestion/update bookkeeping used as fallback ordering evidence |
 
 At least one of `id`, `title` or `dealKey` is required.
 
@@ -259,7 +263,7 @@ This project deliberately layers all three rather than inventing a single undocu
 
 The build also publishes `agent/local-agent/index.json`, byte-for-byte `.mjs.txt` copies of the standalone `scripts/local-agent/*.mjs` ownership collectors, and the paired source-specific acquisition guides from `scripts/local-agent/guides/*.md`. Collector index entries link their guide explicitly and carry machine-readable `incrementalSupport` metadata: strong timestamp/ID checkpoints, weak exact-ID-overlap checkpoints, or explicit full-scan-required surfaces. These are reference implementations for a user-controlled local IDE/agent operating on external storefront/account pages. They are not browser runtime modules, are never imported by the Deals client, and must remain free of personal account names, owned titles, private output paths and collected rows.
 
-Human users should only need to know that they can point a local IDE/browser agent at the site. The machine layer tells that agent how to acquire evidence, produce a file, or use CDP.
+Human users should only need to know that they are expected to point a local IDE/browser agent at the site. The machine layer tells that agent how to acquire evidence, optionally use a canonical file as a local handoff artifact, and import state through CDP.
 
 ## CDP injection contract
 
@@ -300,7 +304,7 @@ The double stringification is intentional: the outer string is the JavaScript st
 
 Generic target selection is deliberately simple and does not depend on private helper tooling: query the browser's localhost-only debugging endpoint with `/json`, select the existing `type:"page"` target by URL/title/target id, connect to its `webSocketDebuggerUrl`, and use `Runtime.evaluate` with `returnByValue:true` and `awaitPromise:true`. Do not open a replacement tab unless the user explicitly asks, do not expose the debugging port beyond localhost, and do not copy cookies/tokens or replay session-credentialed requests.
 
-This is a formal page API, not a scraping hack. It avoids simulating hundreds of clicks and keeps credentials out of the project entirely. The file-upload/paste UI remains the fallback for users who do not want to enable CDP.
+This is a formal page API, not a scraping hack. It avoids simulating hundreds of clicks and keeps credentials out of the project entirely. Library import is intentionally CDP-driven; the static site does not expose paste or file-upload import forms.
 
 ## Pipeline workflow contract
 
