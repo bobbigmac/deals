@@ -108,7 +108,8 @@ src/assets/
   app.js                          browser boot and route-aware module loading
   agent-api.js                    formal window.dealsAgent API
   library.js                      import parsing, state matching, compatibility API
-  library-view.js                 owned-game dedupe/filtering/paging/thumbnail resolution
+  library-view.js                 owned-game dedupe/filtering/paging
+  thumbnails.js                   shared browser thumbnail-digest loading/resolution
   market-data.js                  manifest-aware shared market/catalogue data loader
   state.js                        IndexedDB/localStorage settings/library persistence
   data-stats.js                   aggregate client/backend data accounting panel and API stats
@@ -371,17 +372,18 @@ Pagination uses response header `x-ms-ct`, sent back as `x-ms-ct`. Do not bulk c
 
 Configured in `config/catalogs.json`. Current enabled catalogues: Xbox, PlayStation, Nintendo. Steam is deliberately disabled because the upstream complete snapshot is very large and local Steam ownership evidence normally already contains exact app IDs.
 
-Upstream is `Ephellon/game-store-catalog` raw JSON. The importer keeps only:
+Upstream is `Ephellon/game-store-catalog` JSON. The importer reads ordinary raw files and follows GitHub LFS pointers to the corresponding media object when upstream stores a catalogue through LFS. The importer keeps only:
 
 - ID;
 - title/titleKey;
 - store URL;
+- image URL;
 - platforms;
 - broad type/rating where present.
 
-It intentionally drops upstream prices and images. Catalogue prices are stale reference data, never current sale evidence. The catalogues support exact-ID resolution, offline title lookup and “exists but not currently in sale data” search results. They do not prove ownership.
+It intentionally drops upstream prices. Catalogue prices are stale reference data, never current sale evidence. Catalogue images are presentation thumbnails only. The catalogues support exact-ID resolution, offline title lookup, thumbnail fallback and “exists but not currently in sale data” search results. They do not prove ownership.
 
-Catalogues are stored in `cache/catalogs/<source>/` using the same 16-shard pattern and are lazily published as content-addressed `dist/data/catalog/<source>.<hash>.json` files listed in `data/manifest.json`.
+Catalogues are stored in `cache/catalogs/<source>/` using the same 16-shard pattern and are lazily published as content-addressed `dist/data/catalog/<source>.<hash>.json` files listed in `data/manifest.json`. Published catalogue payloads omit image URLs because the thumbnail digest is the compact image distribution layer.
 
 ## 12. Static output contract
 
@@ -396,6 +398,7 @@ dist/
   assets/agent-api.js
   assets/library.js
   assets/library-view.js
+  assets/thumbnails.js
   assets/market-data.js
   assets/state.js
   assets/view.js
@@ -423,7 +426,7 @@ dist/
 
 Root HTML contains the Deals explanatory shell, real filter controls and a single explicit loading state. It deliberately does not pre-render deal cards: those rows would trigger unnecessary thumbnail downloads and then be replaced after hydration anyway. The old derived featured payload is omitted too; clients and machine consumers can derive highlights from canonical market payloads without downloading duplicate data. `/library/` is a browser-local owned-library browser that deduplicates owned rows into game cards across storefronts and paginates them rather than mounting the whole library at once; `/settings/` owns CDP operating guidance, state download/clear, data accounting, source status, schema/provenance and privacy explanations. Library import is intentionally agent/CDP-driven; the Settings route does not expose paste or file-upload forms. JSON hydration renders the Deals route client-side after the manifest-addressed market payloads arrive.
 
-`render-data.js` publishes compact item records with current price/offers, flags, `priceObservation`, first/last changed timestamps and manifest coverage/degradation data. Large payloads are byte-stable when substantive data is unchanged and are written to content-addressed filenames by `publish-file.js`; volatile build timestamps stay in the small manifest rather than in those payloads. `thumbnails.js` publishes a separate compact digest of observed image URLs, with repeated endpoint prefixes interned. The digest indexes exact storefront IDs plus the existing conservative ownership title keys strictly for presentation; it is not ownership, deduplication, availability or sale evidence. `render-data.js` normalises `kind` for DLC/add-on filtering from storefront metadata where available plus conservative explicit DLC/pass/add-on title phrases; this is a noise filter, not a complete taxonomy. Cache internals and lifecycle shards are not copied into `dist`.
+`render-data.js` publishes compact item records with current price/offers, flags, `priceObservation`, first/last changed timestamps and manifest coverage/degradation data. Large payloads are byte-stable when substantive data is unchanged and are written to content-addressed filenames by `publish-file.js`; volatile build timestamps stay in the small manifest rather than in those payloads. `thumbnails.js` publishes a separate compact digest of observed market and reference-catalogue image URLs, with repeated endpoint prefixes interned. The digest indexes exact storefront IDs plus the existing conservative ownership title keys strictly for presentation; it is not ownership, deduplication, availability or sale evidence. Browser routes prefer the item's own storefront image, then exact-store evidence, and only then cross-store title fallback. `render-data.js` normalises `kind` for DLC/add-on filtering from storefront metadata where available plus conservative explicit DLC/pass/add-on title phrases; this is a noise filter, not a complete taxonomy. Cache internals and lifecycle shards are not copied into `dist`.
 
 `validate.js` currently checks, at minimum:
 

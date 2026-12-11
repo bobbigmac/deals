@@ -46,7 +46,8 @@ src/
     app.js                     browser boot/route-aware orchestration
     agent-api.js               formal user-controlled-agent browser API
     library.js                 import/export/matching/compatibility API
-    library-view.js            owned-library grouping/filtering/thumbnails
+    library-view.js            owned-library grouping/filtering/paging
+    thumbnails.js              shared thumbnail-digest loading/resolution
     market-data.js             manifest-aware market/catalogue loading
     view.js                    Deals rendering and filtering
     state.js                   IndexedDB/localStorage persistence
@@ -139,7 +140,7 @@ The default ordering is latest evidence-backed acquisition time for the game, fa
 
 Library search/storefront/sort controls persist under their own key and reflect to the Library URL independently of Deals filters. Storefront filters use checkbox chips like the Deals route. Unknown storefront IDs from imported state must still appear as filter options and card chips rather than being discarded.
 
-The thumbnail digest is optional presentation enhancement. Resolution uses exact storefront ID first, then the existing conservative ownership title key across observed market rows. Missing thumbnails are acceptable and must reserve stable square space; the digest must never become ownership, deduplication, availability or sale evidence.
+The thumbnail digest is optional presentation enhancement. Resolution uses exact storefront ID first, then the existing conservative ownership title key across observed market rows and enabled reference catalogues. Same-store evidence is preferred before cross-store fallback. Missing thumbnails are acceptable and must reserve stable square space; the digest must never become ownership, deduplication, availability or sale evidence.
 
 ## Ownership/library format
 
@@ -351,7 +352,7 @@ Steps:
 10. validate output;
 11. upload the Pages artifact with one-day retention;
 12. save cache to the one-commit `cache-data` branch when diagnostics prove the current validated state is publishable;
-13. deploy Pages.
+13. deploy Pages from a separate `deploy` job that depends on the build job, avoiding the same-job artifact-listing race in `actions/deploy-pages`.
 
 Cache save must run even when one or more source blocks fail, provided the job was not cancelled mid-write and validation remains clean. Failure/backoff state is data and must persist. A run where every planned block fails exits nonzero after writing diagnostics; mixed success remains nonfatal so valid fetched data is retained and published.
 

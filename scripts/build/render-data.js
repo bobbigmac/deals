@@ -130,7 +130,9 @@ export function loadPublishCatalogs(cacheRoot) {
       return {
         source: entry.name,
         manifest: catalog.manifest,
-        items: [...catalog.items.values()].sort((a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id))
+        items: [...catalog.items.values()]
+          .sort((a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id))
+          .map(({ image, ...entry }) => entry)
       };
     })
     .filter(Boolean)

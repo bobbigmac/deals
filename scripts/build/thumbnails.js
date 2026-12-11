@@ -1,6 +1,8 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { writeJsonAtomic } from '../cache/io.js';
 import { listMarketKeys, readMarket } from '../cache/shards.js';
+import { readCatalog } from '../catalog/ephellon.js';
 import { ownershipTitleKey } from '../../src/assets/title-key.js';
 import { contentAddressedJsonFile } from './publish-file.js';
 
@@ -34,22 +36,52 @@ function intern(values, indexes, value) {
   return indexes.get(value);
 }
 
-function collectRows(cacheRoot) {
-  const rows = [];
+function listCatalogKeys(cacheRoot) {
+  const root = path.join(cacheRoot, 'catalogs');
+  if (!fs.existsSync(root)) return [];
+  return fs.readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+}
+
+export function collectThumbnailRows(cacheRoot) {
+  const rowsByExactId = new Map();
+  const addRow = (row) => {
+    if (!row.image || !validImageUrl(row.image) || !row.id || !row.title) return;
+    const exactKey = `${row.source}:${row.id.toLowerCase()}`;
+    if (!rowsByExactId.has(exactKey)) rowsByExactId.set(exactKey, row);
+  };
+
   for (const market of listMarketKeys(cacheRoot)) {
     const state = readMarket(cacheRoot, market);
     for (const item of state.items.values()) {
-      if (!item.image || !validImageUrl(item.image) || !item.sourceId || !item.title) continue;
-      rows.push({
+      addRow({
         key: item.key,
         source: item.source,
-        id: String(item.sourceId),
+        id: String(item.sourceId || ''),
+        title: item.title,
         titleKey: ownershipTitleKey(item.title),
         image: item.image
       });
     }
   }
-  return rows.sort((a, b) => a.key.localeCompare(b.key));
+
+  for (const catalog of listCatalogKeys(cacheRoot)) {
+    const state = readCatalog(cacheRoot, catalog);
+    for (const item of state.items.values()) {
+      addRow({
+        key: `catalog:${catalog}:${item.id}`,
+        source: catalog,
+        id: String(item.id || ''),
+        title: item.title,
+        titleKey: ownershipTitleKey(item.title),
+        image: item.image
+      });
+    }
+  }
+
+  return [...rowsByExactId.values()].sort((a, b) => a.key.localeCompare(b.key));
 }
 
 export function buildThumbnailDigest(rows) {
@@ -105,7 +137,7 @@ export function buildThumbnailDigest(rows) {
 }
 
 export function writeThumbnailDigest(cacheRoot, distRoot, generatedAt) {
-  const digest = buildThumbnailDigest(collectRows(cacheRoot));
+  const digest = buildThumbnailDigest(collectThumbnailRows(cacheRoot));
   const addressed = contentAddressedJsonFile('data/thumbnails.json', digest);
   writeJsonAtomic(path.join(distRoot, addressed.file), digest);
   return {

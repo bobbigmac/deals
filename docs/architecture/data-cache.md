@@ -252,16 +252,18 @@ Current reference catalogues are derived from `Ephellon/game-store-catalog` for 
 - storefront ID;
 - title and normalized title key;
 - store URL;
+- image URL;
 - platform labels;
 - broad content type/rating when present.
 
-It intentionally drops upstream prices and images. The upstream snapshot is US-centric and not updated often enough to be price evidence, but IDs/titles/platforms are useful reference facts. The complete Steam snapshot is not mirrored at present: it is very large, and local Steam library evidence normally already contains exact app IDs. Steam lookups should be small as-needed queries rather than a bulk mirror.
+It intentionally drops upstream prices. The upstream snapshot is US-centric and not updated often enough to be price evidence, but IDs/titles/platforms/images are useful reference facts. Images are presentation thumbnails only. The complete Steam snapshot is not mirrored at present: it is very large, and local Steam library evidence normally already contains exact app IDs. Steam lookups should be small as-needed queries rather than a bulk mirror.
 
-These catalogues support three limited jobs:
+These catalogues support four limited jobs:
 
 1. resolving title-only library rows to candidate IDs;
 2. showing a user that a searched game exists even when it is not in current sale data;
-3. giving a user-controlled local agent an exact product ID for a small detail or review lookup.
+3. giving a user-controlled local agent an exact product ID for a small detail or review lookup;
+4. providing compact thumbnail fallback URLs through the presentation digest; published catalogue payloads omit duplicate image URLs because the digest is the image distribution layer.
 
 They do not fill in live sale expiry, do not prove ownership, and do not replace marketplace detail ingestion for a newly discovered sale item.
 
@@ -617,13 +619,13 @@ Cache-only lifecycle and adapter diagnostics do not belong in the boot payload. 
 
 The shell uses one stable external stylesheet and self-hosted variable fonts. Route modules are dynamically imported only when their controls exist:
 
-- `/` keeps one lightweight loading state visible, then fetches the manifest and active market payloads needed for full filtering;
+- `/` keeps one lightweight loading state visible, then fetches the manifest and active market payloads needed for full filtering; it lazily fetches the thumbnail digest only when visible rows lack direct storefront images;
 - `/library/` reads only browser-owned state plus the thumbnail digest; it does not download market or catalogue payloads;
 - `/settings/` lazily initialises aggregate data accounting when the panel approaches view; market payloads are needed there only for matching-effect statistics;
 - reference catalogues load only for substantive catalogue searches or explicit agent lookups, never during initial boot;
 - future retail datasets can be added as manifest entries without changing route boot code.
 
-The thumbnail digest is presentation data only. It interns repeated endpoint URL prefixes and indexes exact storefront IDs plus the existing conservative ownership title keys so an owned row can reuse an available image from another storefront variant. Cross-store thumbnails must be disclosed in the card; they are not ownership, deduplication, availability or sale evidence.
+The thumbnail digest is presentation data only. It interns repeated endpoint URL prefixes and indexes exact storefront IDs plus the existing conservative ownership title keys so a row can reuse an available image from another storefront variant. Rows are collected from observed market items and enabled reference catalogues; exact-store evidence is preferred before cross-store title fallback. Cross-store thumbnails are presentation data, not ownership, deduplication, availability or sale evidence.
 
 This structure also lets one market update without changing unrelated market artifact files.
 

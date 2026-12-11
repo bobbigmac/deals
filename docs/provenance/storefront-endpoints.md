@@ -348,10 +348,10 @@ A measured steady-state Emerald run after cache warm-up fetched detail rows for 
 
 Two user-suggested public catalogues were assessed:
 
-- `Ephellon/game-store-catalog` exposes simple per-store JSON files with name, store URL, UUID/product ID, platform and age/content rating. Xbox has about 17,983 rows; PlayStation Network about 18,748; Nintendo about 13,152. The complete Steam snapshot is about 201,420 rows and too large to mirror casually.
+- `Ephellon/game-store-catalog` exposes simple per-store JSON files with name, store URL, image URL, UUID/product ID, platform and age/content rating. Xbox has about 17,983 rows; PlayStation Network about 18,748; Nintendo about 13,152. The complete Steam snapshot is about 201,420 rows and too large to mirror casually.
 - `jamesruddick/xbox-live-marketplace-archive` is an Xbox 360 marketplace preservation archive. It is valuable historically, but its legacy Xbox 360 identifiers do not solve modern `9...` product-ID metadata lookup for the current Xbox store.
 
-This project mirrors the small Ephellon Xbox/PlayStation/Nintendo catalogues into `cache/catalogs/` as compact ID/title/platform lookup shards. Upstream prices and images are deliberately dropped: prices are stale US storefront snapshots, and images are not needed for ID matching. The catalogues are reference/search data, not deal evidence. They give reader agents enough information to resolve title-only ownership rows or investigate a product as needed without reindexing storefronts.
+This project mirrors the small Ephellon Xbox/PlayStation/Nintendo catalogues into `cache/catalogs/` as compact ID/title/platform/image lookup shards. Upstream prices are deliberately dropped because they are stale US storefront snapshots. Images are retained only as presentation thumbnail references. The catalogues are reference/search data, not deal evidence. They give reader agents enough information to resolve title-only ownership rows or investigate a product as needed without reindexing storefronts. Upstream files may be stored through Git LFS; the importer follows the media object rather than treating the pointer as JSON.
 
 ### Xbox reviews as-needed endpoint
 

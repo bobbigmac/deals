@@ -9,6 +9,7 @@ import { loadSettings, saveSettings } from './state.js';
 import { dealCardHtml, formatMoney } from './deal-card.js';
 import { sourceLabel } from './source-labels.js';
 import { fetchDataJson, loadDealData as loadMarketData } from './market-data.js';
+import { getThumbnailIndex, loadThumbnailIndex, resolveThumbnail } from './thumbnails.js';
 
 const PAGE_SIZE = 200;
 let allItems = [];
@@ -21,6 +22,7 @@ let catalogLoadPromise = null;
 let catalogRequestKey = '';
 let catalogRequestInFlight = false;
 let crossStorePriceIndex = new Map();
+let thumbnailRequestStarted = false;
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -181,6 +183,25 @@ function crossStoreLowestPrice(item) {
   return rows?.length ? rows[0].current : item.price.current;
 }
 
+function dealWithThumbnailFallback(item) {
+  if (item.image) return item;
+  const resolved = resolveThumbnail({
+    store: item.source,
+    id: item.id,
+    title: item.title
+  }, getThumbnailIndex());
+  return resolved.image ? { ...item, image: resolved.image } : item;
+}
+
+function requestThumbnailData(items) {
+  if (thumbnailRequestStarted || getThumbnailIndex()) return;
+  if (!items.some((item) => !item.image)) return;
+  thumbnailRequestStarted = true;
+  loadThumbnailIndex()
+    .catch(() => null)
+    .finally(() => renderDashboard());
+}
+
 function sortItems(items, sort) {
   const sorted = [...items];
   if (sort === 'discount') sorted.sort((a, b) => (b.price.discount || 0) - (a.price.discount || 0) || a.price.current - b.price.current);
@@ -265,7 +286,8 @@ export function renderDashboard() {
   const matches = matchLibrary(allItems);
   const filtered = sortItems(applyFilters(allItems, controls, matches), controls.sort);
   const visible = filtered.slice(0, visibleLimit);
-  const cards = visible.map((item) => dealCardHtml(item, {
+  requestThumbnailData(visible);
+  const cards = visible.map((item) => dealCardHtml(dealWithThumbnailFallback(item), {
     match: matches.get(item.key),
     crossPrices: crossStorePriceIndex.get(item.key) || []
   })).join('\n');

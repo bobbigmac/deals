@@ -1,18 +1,29 @@
 import path from 'node:path';
 import { ensureDir, readJson, sha256, titleKey, writeJsonAtomic } from '../cache/io.js';
 import { shardFileName, shardIndexForKey } from '../cache/shards.js';
-import { fetchJson } from '../sources/http.js';
+import { fetchText } from '../sources/http.js';
 
 const UPSTREAM_BASE = 'https://raw.githubusercontent.com/Ephellon/game-store-catalog/main';
+const UPSTREAM_LFS_BASE = 'https://media.githubusercontent.com/media/Ephellon/game-store-catalog/main';
 export const CATALOG_SHARD_COUNT = 16;
+export const CATALOG_FORMAT_VERSION = 2;
 
-function upstreamUrl(storePath, file) {
-  return `${UPSTREAM_BASE}/${storePath}/${encodeURIComponent(file)}`;
+function upstreamUrl(storePath, file, { lfs = false } = {}) {
+  return `${lfs ? UPSTREAM_LFS_BASE : UPSTREAM_BASE}/${storePath}/${encodeURIComponent(file)}`;
 }
 
 function entryFromPair(row) {
   if (Array.isArray(row)) return row[1] && typeof row[1] === 'object' ? row[1] : null;
   return row && typeof row === 'object' ? row : null;
+}
+
+function validImageUrl(value) {
+  try {
+    const url = new URL(String(value || ''));
+    return ['https:', 'http:'].includes(url.protocol) ? url.href : null;
+  } catch (_) {
+    return null;
+  }
 }
 
 export function normalizeEphellonEntries(payload, source) {
@@ -29,6 +40,7 @@ export function normalizeEphellonEntries(payload, source) {
       titleKey: titleKey(title),
       type: raw.type || 'game',
       url: raw.href || null,
+      image: validImageUrl(raw.image),
       platforms: Array.isArray(raw.platforms) ? [...new Set(raw.platforms.filter(Boolean).map(String))] : [],
       rating: raw.rating || null
     });
@@ -83,6 +95,7 @@ export function writeCatalog(cacheRoot, source, entries, metadata = {}) {
 
   const manifest = {
     schemaVersion: 1,
+    formatVersion: CATALOG_FORMAT_VERSION,
     catalog: source,
     generatedAt: metadata.generatedAt || new Date().toISOString(),
     fetchedAt: metadata.fetchedAt || new Date().toISOString(),
@@ -98,12 +111,34 @@ export function writeCatalog(cacheRoot, source, entries, metadata = {}) {
   return { manifest, filesWritten, bytesWritten };
 }
 
+function isGitLfsPointer(text) {
+  return String(text || '').startsWith('version https://git-lfs.github.com/spec/v1');
+}
+
 async function fetchUpstreamJson(storePath, file, metrics) {
-  const { json } = await fetchJson(upstreamUrl(storePath, file), { metrics, timeoutMs: 25000, retries: 0 });
-  return json;
+  let { text } = await fetchText(upstreamUrl(storePath, file), {
+    metrics,
+    timeoutMs: 60000,
+    retries: 0,
+    accept: 'application/json'
+  });
+  if (isGitLfsPointer(text)) {
+    ({ text } = await fetchText(upstreamUrl(storePath, file, { lfs: true }), {
+      metrics,
+      timeoutMs: 60000,
+      retries: 0,
+      accept: 'application/json'
+    }));
+  }
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    throw new Error(`Invalid JSON in Ephellon ${storePath}/${file}: ${error.message}`);
+  }
 }
 
 function freshEnough(manifest, ttlHours, now) {
+  if (manifest?.formatVersion !== CATALOG_FORMAT_VERSION) return false;
   if (!manifest?.fetchedAt) return false;
   const ageMs = now.getTime() - new Date(manifest.fetchedAt).getTime();
   return Number.isFinite(ageMs) && ageMs >= 0 && ageMs < ttlHours * 3600000;

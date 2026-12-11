@@ -242,7 +242,7 @@ test('catalog title resolution uses exact titles or explicit aliases, never pref
   assert.equal(resolveCatalogTitle({ title: 'Example Game Special Edition', aliases: ['Example Game'] }, index).method, 'curated-alias');
 });
 
-test('Ephellon catalog normalization keeps compact ID/title lookup data only', () => {
+test('Ephellon catalog normalization keeps reference lookup data and image URLs but drops prices', () => {
   const entries = normalizeEphellonEntries([
     {
       name: 'Example Game™',
@@ -259,6 +259,6 @@ test('Ephellon catalog normalization keeps compact ID/title lookup data only', (
   assert.equal(entries[0].id, '9PTEST12345');
   assert.equal(entries[0].titleKey, 'example game');
   assert.equal(entries[0].price, undefined);
-  assert.equal(entries[0].image, undefined);
+  assert.equal(entries[0].image, 'https://example.invalid/image.png');
   assert.deepEqual(entries[0].platforms, ['Xbox One', 'Xbox Series X|S']);
 });

@@ -41,9 +41,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -149,7 +146,15 @@ jobs:
           rm -f "$tmp_index"
           git push --force origin "$commit:refs/heads/cache-data"
 
+
+  deploy:
+    needs: build
+    if: inputs.skip_publish != true
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
-        if: inputs.skip_publish != true
         id: deployment
         uses: actions/deploy-pages@v4
