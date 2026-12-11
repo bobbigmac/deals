@@ -132,7 +132,7 @@ The UI can be compact, but controls must be real controls rather than click-hand
 
 ## Owned-library route behaviour
 
-`/library/` shows only canonical rows whose state is `owned`; subscription, wishlist, watch and ignored rows remain state evidence but do not appear in this owned view. Rows are grouped by storefront/source (`xbox`, `playstation`, `nintendo`, `steam`, `google-play`), not by hardware/build target. The route reuses the compact card shell but omits deal prices and deal-state actions because it is a library browser, not a sale list.
+`/library/` shows only canonical rows whose state is `owned`; subscription, wishlist, watch and ignored rows remain state evidence but do not appear in this owned view. Rows are grouped by storefront/source (`xbox`, `playstation`, `nintendo`, `steam`, `google-play`, `gog`, `epic`, `itch`, `amazon-luna` and any future/unknown source ID), not by hardware/build target. The route reuses the compact card shell but omits deal prices and deal-state actions because it is a library browser, not a sale list.
 
 Library search/storefront/sort controls persist under their own key and reflect to the Library URL independently of Deals filters. Unknown storefront IDs from imported state must still appear as groups/options rather than being discarded.
 

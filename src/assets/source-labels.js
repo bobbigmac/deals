@@ -5,7 +5,10 @@ export const SOURCE_LABELS = {
   'google-play': 'Google Play',
   steam: 'Steam',
   gog: 'GOG',
-  epic: 'Epic'
+  epic: 'Epic',
+  itch: 'itch.io',
+  'amazon-luna': 'Amazon Luna',
+  'amazon-games': 'Amazon Games'
 };
 
 export const SHORT_SOURCE_LABELS = {
@@ -15,7 +18,10 @@ export const SHORT_SOURCE_LABELS = {
   'google-play': 'Play',
   steam: 'Steam',
   gog: 'GOG',
-  epic: 'Epic'
+  epic: 'Epic',
+  itch: 'itch',
+  'amazon-luna': 'Luna',
+  'amazon-games': 'Amazon'
 };
 
 export function sourceLabel(source) {

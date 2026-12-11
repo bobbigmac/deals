@@ -36,6 +36,9 @@
   --store-google-play: #e9e7e2;
   --store-gog: #c77dff;
   --store-epic: #b8c7dd;
+  --store-itch: #ff6b6b;
+  --store-amazon-luna: #8fd3ff;
+  --store-amazon-games: #8fd3ff;
   --radius: 3px;
   --shadow: 0 16px 48px rgb(0 0 0 / 0.28);
   --display-font: "Bricolage Grotesque", "Libre Franklin", ui-sans-serif, system-ui, sans-serif;
@@ -60,6 +63,9 @@
   --store-google-play: #3d4752;
   --store-gog: #8638b8;
   --store-epic: #334052;
+  --store-itch: #c92f3d;
+  --store-amazon-luna: #1f6f9f;
+  --store-amazon-games: #1f6f9f;
   --shadow: 0 16px 48px rgb(45 38 25 / 0.12);
 }
 
@@ -761,6 +767,18 @@ textarea {
 .platform-chip.store-epic,
 .price-chip.store-epic {
   --store-color: var(--store-epic);
+}
+
+.platform-chip.store-itch,
+.price-chip.store-itch {
+  --store-color: var(--store-itch);
+}
+
+.platform-chip.store-amazon-luna,
+.price-chip.store-amazon-luna,
+.platform-chip.store-amazon-games,
+.price-chip.store-amazon-games {
+  --store-color: var(--store-amazon-luna);
 }
 
 .platform-chip {

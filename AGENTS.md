@@ -537,6 +537,23 @@ Epic Games Store:
 - Exclude gift-recipient rows. Treat item amounts as endpoint provenance because pre-promotion/free-claim amounts are not current prices. Refund/revocation state is not reliably exposed.
 - Epic is not a public deal-ingestion source at present; ownership exists for cross-store suppression. A future Epic deals adapter is a separate server-side source-registry/planner task.
 
+itch.io:
+
+- Use the signed-in `https://itch.io/my-purchases` tab. The observed acquisition contract is explicit HTML pagination at `/my-purchases?page=<n>` with a next-page link; fetch serially inside the existing page until an empty/no-next page.
+- Rows are `.game_cell[data-game_id]`; exact numeric IDs are preferred. Rows expose title, creator, image, project URL and grouped acquisition-date headers. Carry grouped dates forward across rows and page boundaries.
+- Download links contain per-user `/download/<token>` material. Strip that suffix in-page and never export it; retain only canonical project URLs.
+- itch rows are heterogeneous games/asset packs/tabletop/documents/tools and do not expose reliable content type. Preserve that uncertainty. Import rows as `store: "itch"` ownership evidence for cross-store suppression.
+- itch is not a server-side sale-ingestion source. Evaluate itch bundles only when the future Humble/Fanatical-style bundle layer is designed.
+
+Amazon Luna / Prime Gaming claims:
+
+- Use the signed-in `https://luna.amazon.co.uk/claims/my-collection` tab. This is distinct from the Luna cloud-streaming library.
+- The React page posts `ClaimsContextQuery` to same-origin `/graphql?nonce=<random>`. Use a lean projection inside the page; do not request/export destination account names, claim codes, deep links, CSRF tokens or continuation tokens.
+- Year filters are reverse-chronological entry points. Start from a future January 1 `endDate` cutoff and follow `nextToken` serially until absent.
+- Claims expose exact `amzn1.pg.order/item/offer/game` IDs, dates, order/delivery state, destination/redemption routing, platforms, publisher and images.
+- Treat rows as claim/acquisition evidence, not a live entitlement ledger. External Epic/GOG/Blizzard-style deliveries should be cross-checked against those libraries; direct Amazon Games App entitlements have unverified access persistence. Do not treat in-game content as proof of base-game ownership.
+- Luna/Prime Gaming is not a Deals ingestion source.
+
 PlayStation:
 
 - `library.playstation.com/recently-purchased/1` uses 24-row native pages. Card React props expose `productId`, `titleId`, platform, membership and entitlement flags. Key variants as `productId + titleId + platform`.
@@ -733,7 +750,7 @@ The extension model is documented in `docs/architecture/local-agent-plugin-ecosy
 Important distinctions:
 
 - “Plugin” does not automatically mean GitHub Actions ingestion. It may mean a backend source, public reference feed, local-agent recipe, user-session recipe, wishlist import, price-history enrichment, search monitor or fork-only source.
-- Humble Bundle and Fanatical are plausible later backend sources for bundles, but they need endpoint/format provenance first. Tiered bundle pricing and contents must not be flattened incorrectly.
+- Humble Bundle and Fanatical are plausible later backend sources for bundles, but they need endpoint/format provenance first. Tiered bundle pricing and contents must not be flattened incorrectly. itch bundles belong in that future evaluation too; ordinary itch sale scanning is not currently justified.
 - r/gamebundles may be useful as a light discovery proxy/reference feed, but it is user-generated signal data rather than authoritative merchant evidence.
 - PSprices and DekuDeals are useful comparison/deal-discovery references, but they are third-party services. PSprices has aggressive bot controls; do not assume shared-server crawling is acceptable or sustainable.
 - SteamDB, IsThereAnyDeal and similar price-history sources are local-agent enrichment paths for wishlist/watch decisions. The shared server is not a price-history archive.

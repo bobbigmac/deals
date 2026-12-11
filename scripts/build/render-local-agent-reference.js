@@ -9,6 +9,8 @@ const DESCRIPTIONS = {
   'ownership-utils.mjs': 'Shared title-key/count/date/network summary helpers for ownership normalization.',
   'collect-gog-library.mjs': 'GOG account-library collector using the signed-in account page and its getFilteredProducts endpoint.',
   'collect-epic-transactions.mjs': 'Epic Games Store transaction-history collector using the signed-in purchases page and sanitized ajaxGetOrderHistory responses.',
+  'collect-itch-library.mjs': 'itch.io my-purchases collector using explicit HTML pagination, exact data-game_id values and token-stripped canonical project URLs.',
+  'collect-luna-claims.mjs': 'Amazon Luna/Prime Gaming claims collector using the signed-in My Collection page and a lean paginated ClaimsContextQuery projection.',
   'collect-xbox-access-library.mjs': 'Xbox web access-library collector using the existing play.xbox.com library tab and virtualized React row state.',
   'collect-ms-orders.mjs': 'Microsoft account order-history collector using the existing seven-year billing orders tab and its own continuation behaviour.',
   'collect-playstation-library.mjs': 'PlayStation purchased-library collector using the signed-in library.playstation.com React rows and native pagination.',

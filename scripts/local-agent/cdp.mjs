@@ -346,13 +346,14 @@ function redactText(value) {
   return value
     .replace(/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}/g, '[redacted-jwt]')
     .replace(/(auth|token|signature|sig|password|secret)=([^&\s]+)/gi, '$1=[redacted]')
+    .replace(/("(?:[^"]*(?:auth|token|csrf|session|signature|sig|password|secret))"\s*:\s*")(?:null|true|false|[^"]*)/gi, '$1[redacted]')
     .slice(0, 20000);
 }
 
 function sanitizeHeaders(headers) {
   const output = {};
   for (const [key, value] of Object.entries(headers || {})) {
-    if (/^(authorization|cookie|x-ms-token|x-xbl-contract-version|x-ms-device-info)$/i.test(key)) output[key] = '[redacted]';
+    if (/^(authorization|cookie|csrf-token|x-csrf-token|anti-csrftoken-a2z|x-ms-token|x-xbl-contract-version|x-ms-device-info)$/i.test(key)) output[key] = '[redacted]';
     else output[key] = value;
   }
   return output;

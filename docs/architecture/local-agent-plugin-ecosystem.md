@@ -65,6 +65,10 @@ Similar to Humble, with bundles plus individual keys. Needs provenance for:
 - region/currency behaviour;
 - whether keys/platforms can be inferred reliably.
 
+### itch.io bundles
+
+Do not implement ordinary itch.io sale ingestion in the shared backend yet. itch is heterogeneous and many users' libraries are primarily free or bundle-acquired items, so the currently valuable layer is local ownership collection for cross-store suppression. When bundle ingestion is designed, evaluate itch bundles alongside Humble and Fanatical: bundle contents, tiering, cut-off times, project types and the difference between individual ownership and bundle ownership all need explicit modelling. That is a future backend-source/reference-feed decision, not part of the ownership collector.
+
 ### r/gamebundles
 
 Potentially useful as a lightweight discovery proxy for bundle events across multiple stores, but it is user-generated and noisy. If used:
@@ -106,7 +110,7 @@ Wishlist entries should use `state: "wishlist"` or `state: "watch"` depending on
 
 ### Account-library/ownership collectors
 
-Ownership acquisition is user-session evidence, not shared-server ingestion. The public repository now carries standalone reference implementations under `scripts/local-agent/` for Steam, Xbox/Microsoft orders, PlayStation, Nintendo, GOG, Epic transaction history and TrueAchievements. The build exposes byte-for-byte text copies through `agent/local-agent/` so a reader's IDE/agent can inspect/copy them without the Deals browser client executing multi-site code.
+Ownership acquisition is user-session evidence, not shared-server ingestion. The public repository now carries standalone reference implementations under `scripts/local-agent/` for Steam, Xbox/Microsoft orders, PlayStation, Nintendo, GOG, Epic transaction history, itch.io purchases, Amazon Luna/Prime Gaming claims and TrueAchievements. The build exposes byte-for-byte text copies through `agent/local-agent/` so a reader's IDE/agent can inspect/copy them without the Deals browser client executing multi-site code.
 
 These collectors share a strict execution model:
 
@@ -117,7 +121,7 @@ These collectors share a strict execution model:
 - write personal output only to the user's selected private directory as raw/data/state/report artifacts;
 - remain generic in the public repo: no operator account names, owned titles, personal counts or private paths.
 
-GOG and Epic are currently ownership-only integrations. Their exact IDs are useful for cross-store suppression even though the public Deals backend does not scan those storefronts for sales. If either becomes a deal source later, that is a separate backend-source evaluation with endpoint provenance, planner TTL/backoff, cache validation and region/currency tests; do not reuse a user-session ownership collector as public deal ingestion.
+GOG, Epic, itch.io and Amazon Luna/Prime Gaming are currently ownership/evidence-only integrations. Their exact IDs and claim/acquisition rows are useful for cross-store suppression even though the public Deals backend does not scan those storefronts for sales. If GOG or Epic becomes a deal source later, that is a separate backend-source evaluation with endpoint provenance, planner TTL/backoff, cache validation and region/currency tests; do not reuse a user-session ownership collector as public deal ingestion. itch belongs in the future bundle-source evaluation rather than ordinary sale scanning. Luna claims are acquisition evidence with access-persistence caveats, not a live entitlement ledger.
 
 ### Lowest-ever / historical price enrichment
 

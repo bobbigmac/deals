@@ -42,6 +42,8 @@ If the storefront page is not already rendered and signed in, stop and ask the u
 | --- | --- | --- |
 | `collect-gog-library.mjs` | `https://www.gog.com/en/account` | GOG account-library rows through the page's own `getFilteredProducts` endpoint; exact numeric product IDs, visible and hidden partitions |
 | `collect-epic-transactions.mjs` | `https://accounts.epicgames.com/account/transactions/purchases?productName=egs` | Epic transaction-history purchase/free-claim rows through `ajaxGetOrderHistory`; exact `offerId`/`namespace` when exposed; payment transactions redacted in-page |
+| `collect-itch-library.mjs` | `https://itch.io/my-purchases` | itch.io bought/claimed/gift rows through explicit HTML pagination; exact `data-game_id` values, creator/date evidence and token-stripped project URLs |
+| `collect-luna-claims.mjs` | `https://luna.amazon.co.uk/claims/my-collection` | Amazon Luna/Prime Gaming claim rows through a lean paginated GraphQL projection; exact `amzn1.pg` IDs, delivery/routing metadata, no claim codes/account names/deep links |
 | `collect-xbox-access-library.mjs` | `https://play.xbox.com/library?tab=fullLibrary` | Xbox web access-library catalog membership and rich React/product metadata; known partial vs console entitlement state |
 | `collect-ms-orders.mjs` | `https://account.microsoft.com/billing/orders?period=SevenYears&type=All` | Microsoft account order-history React/order models within the visible seven-year window |
 | `collect-playstation-library.mjs` | `https://library.playstation.com/recently-purchased/1` | PlayStation purchased-library rows with product/title IDs, platform variants and membership labels |
