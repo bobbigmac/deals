@@ -88,6 +88,9 @@ scripts/
     validate.js                   cache validation
   catalog/
     ephellon.js                   compact reference-catalogue importer/shards
+  local-agent/
+    cdp.mjs                       shared localhost CDP/redaction/file helpers for reference collectors
+    collect-*.mjs                 standalone user-session ownership collectors, not browser runtime code
   sources/
     http.js                       fetch helpers, user agent, timeout/retry/metrics
     normalize.js                  canonical item/offer constructors
@@ -516,6 +519,24 @@ Google Play:
 - Exact package IDs, when needed, are the `id=` values in Play Store details URLs.
 - Existing saved library/order HTML can be parsed offline instead of refetching; Play library links carry exact package IDs.
 
+GOG:
+
+- Use the signed-in `https://www.gog.com/en/account` library tab. The page itself uses `/account/getFilteredProducts` with `hiddenFlag`, `mediaType=1`, pagination and `sortBy=date_purchased`.
+- Fetch that endpoint only from inside the existing page/session. Collect both `hiddenFlag=0` and `hiddenFlag=1`; hidden games remain owned.
+- Rows expose exact numeric product IDs, titles, slugs, URLs, platform compatibility and library metadata. Import canonical rows as `store: "gog"` + exact numeric `id` + `owned`/`exact-id`.
+- The rows are library evidence, not purchase receipts: no purchase dates or reliable refund/revocation state are exposed.
+- GOG is not a public deal-ingestion source at present; ownership exists for cross-store suppression. A future GOG deals adapter is a separate server-side source-registry/planner task.
+
+Epic Games Store:
+
+- Use the signed-in `https://accounts.epicgames.com/account/transactions/purchases?productName=egs` tab. There is no convenient equivalent public web library surface currently evidenced.
+- Transaction rows are ownership evidence because free-game claims are zero-price purchases. The presence of a purchase row is enough; do not expand every order/detail page.
+- The page uses `/account/v2/payment/ajaxGetOrderHistory` with an opaque `nextPageToken`. Follow it serially inside the existing session, redact tokens, and never copy payment transaction details.
+- Normalize only Epic Games Store merchant/marketplace rows. The endpoint can also return Fab/Unreal marketplace orders; retain those only as raw private evidence.
+- Rows can expose exact `offerId` and `namespace`. Import canonical rows as `store: "epic"` + exact offer `id` + `owned`/`exact-id`; fall back to labelled title-only rows if IDs disappear.
+- Exclude gift-recipient rows. Treat item amounts as endpoint provenance because pre-promotion/free-claim amounts are not current prices. Refund/revocation state is not reliably exposed.
+- Epic is not a public deal-ingestion source at present; ownership exists for cross-store suppression. A future Epic deals adapter is a separate server-side source-registry/planner task.
+
 PlayStation:
 
 - `library.playstation.com/recently-purchased/1` uses 24-row native pages. Card React props expose `productId`, `titleId`, platform, membership and entitlement flags. Key variants as `productId + titleId + platform`.
@@ -545,11 +566,14 @@ There is no settled universal standard for page-level agent instructions. This p
 3. inline `<script type="text/llms.txt">` bootstrap in the page head;
 4. generated `llms.txt` and `agent-instructions.md`;
 5. `ownership.schema.json`;
-6. scoped `<script type="text/llms.txt" data-agent-scope="...">` blocks beside relevant route controls;
-7. comments in `assets/library.js`, `assets/view.js`, `assets/library-view.js`, `assets/agent-api.js`;
-8. formal browser API `window.dealsAgent`.
+6. `agent/local-agent/index.json` plus exact `.mjs.txt` reference collector copies;
+7. scoped `<script type="text/llms.txt" data-agent-scope="...">` blocks beside relevant route controls;
+8. comments in `assets/library.js`, `assets/view.js`, `assets/library-view.js`, `assets/agent-api.js`;
+9. formal browser API `window.dealsAgent`.
 
 The human UI should not expose a wall of machine instructions. It only needs to tell humans that they can point a local IDE/browser agent at the site. Machine consumers can discover details from source HTML.
+
+`agent/local-agent/index.json` is the machine-readable index for standalone Node.js/CDP ownership collectors. The build copies `scripts/local-agent/*.mjs` byte-for-byte as `.mjs.txt` artifacts with hashes. They are reference implementations for a user-controlled IDE/agent operating on external storefront/account pages. They are not loaded by the Deals client, must not be moved into `src/assets/`, and must never include one user's account names, owned titles, private output paths or collected rows.
 
 `window.dealsAgent` is frozen and has `apiVersion: 'bobdavies.deals/agent-api/v1'`. Methods:
 

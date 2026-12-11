@@ -1,6 +1,6 @@
 # Local-agent and plugin ecosystem plan
 
-This document records the intended extension model for Deals. It is a plan, not a claim that these sources are implemented.
+This document records the intended extension model for Deals. Most source ideas remain plans rather than implemented ingestion; the local ownership collectors explicitly identified below are implemented as reference implementations.
 
 The core principle is distributive: the public repository provides a smart static client, transparent data contracts and working server-side ingestion for a small number of generic sources. Personal, niche, account-linked, controversial or high-volume exploration belongs to the reader's own local agent and optional local fork/plugins. The shared server should not know what individual users care about.
 
@@ -103,6 +103,21 @@ Wishlists are personal state, not public data. Local agents may help import them
 - Google Play wishlist where accessible.
 
 Wishlist entries should use `state: "wishlist"` or `state: "watch"` depending on user intent. They must not be treated as ownership or rejection.
+
+### Account-library/ownership collectors
+
+Ownership acquisition is user-session evidence, not shared-server ingestion. The public repository now carries standalone reference implementations under `scripts/local-agent/` for Steam, Xbox/Microsoft orders, PlayStation, Nintendo, GOG, Epic transaction history and TrueAchievements. The build exposes byte-for-byte text copies through `agent/local-agent/` so a reader's IDE/agent can inspect/copy them without the Deals browser client executing multi-site code.
+
+These collectors share a strict execution model:
+
+- run locally with Node.js against the user's existing localhost-CDP browser target;
+- use already-open signed-in storefront/account pages and the page's own rendered state, controls or same-origin endpoints;
+- never copy cookies/tokens/payment details or replay session-credentialed URLs outside the page;
+- pace serial pagination and stop on bot/login/challenge failures;
+- write personal output only to the user's selected private directory as raw/data/state/report artifacts;
+- remain generic in the public repo: no operator account names, owned titles, personal counts or private paths.
+
+GOG and Epic are currently ownership-only integrations. Their exact IDs are useful for cross-store suppression even though the public Deals backend does not scan those storefronts for sales. If either becomes a deal source later, that is a separate backend-source evaluation with endpoint provenance, planner TTL/backoff, cache validation and region/currency tests; do not reuse a user-session ownership collector as public deal ingestion.
 
 ### Lowest-ever / historical price enrichment
 

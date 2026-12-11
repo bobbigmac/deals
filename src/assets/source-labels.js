@@ -3,7 +3,9 @@ export const SOURCE_LABELS = {
   playstation: 'PlayStation',
   xbox: 'Xbox',
   'google-play': 'Google Play',
-  steam: 'Steam'
+  steam: 'Steam',
+  gog: 'GOG',
+  epic: 'Epic'
 };
 
 export const SHORT_SOURCE_LABELS = {
@@ -11,7 +13,9 @@ export const SHORT_SOURCE_LABELS = {
   playstation: 'PS',
   xbox: 'Xbox',
   'google-play': 'Play',
-  steam: 'Steam'
+  steam: 'Steam',
+  gog: 'GOG',
+  epic: 'Epic'
 };
 
 export function sourceLabel(source) {

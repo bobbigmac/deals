@@ -13,7 +13,7 @@ ${metadataTags({ title, description, route, imageRoute, imageAlt })}
   <meta name="theme-color" content="#0e1114">
   <meta name="color-scheme" content="dark light">
   <meta name="llms:description" content="Static games-deals dashboard with reader-owned library state; no accounts, credentials, or server-side personal data.">
-  <meta name="llms:instructions" content="Read agent-instructions.md and ownership.schema.json before generating or injecting user library state. Prefer the formal window.dealsAgent browser API over scraping or synthesising clicks.">
+  <meta name="llms:instructions" content="Read agent-instructions.md, ownership.schema.json and agent/local-agent/index.json before generating or injecting user library state. Prefer the formal window.dealsAgent browser API over scraping or synthesising clicks.">
   <link rel="describedby" href="${prefix}llms.txt">
   <script type="text/llms.txt">
 Deals agent bootstrap. This page intentionally carries a small distributed machine layer for user-controlled local agents.
@@ -21,8 +21,9 @@ Deals agent bootstrap. This page intentionally carries a small distributed machi
 Required reading order:
 1. ${prefix}agent-instructions.md — safety, evidence acquisition, file format, storefront ID guidance, and CDP/file fallback workflow.
 2. ${prefix}ownership.schema.json — canonical import/export document schema.
-3. Scoped script[type="text/llms.txt"][data-agent-scope] blocks near route controls — task-specific instructions for the visible user feature behind them.
-4. assets/library.js, assets/view.js, assets/library-view.js and assets/agent-api.js — implementation comments and the formal client-side API.
+3. ${prefix}agent/local-agent/index.json — standalone Node/CDP ownership-collector reference implementations published as non-runtime text artifacts.
+4. Scoped script[type="text/llms.txt"][data-agent-scope] blocks near route controls — task-specific instructions for the visible user feature behind them.
+5. assets/library.js, assets/view.js, assets/library-view.js and assets/agent-api.js — implementation comments and the formal client-side API.
 
 Do not collect or transmit credentials, cookies, tokens, payment data or unrelated personal data. If operating in a browser through CDP, use the user's existing open page and call window.dealsAgent/window.dealsLibrary rather than scraping pixels or synthesising human clicks. If CDP is unavailable, write a canonical state file and ask the user to import it on the Settings page.
   </script>

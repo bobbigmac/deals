@@ -22,7 +22,7 @@ The public implementation is written for UK/GB storefronts, `en-GB` locale data 
 
 Everything personal happens in your browser. Your owned games, rejected games, watch list, preferences and imported inventory stay on your own machine unless you choose to export them.
 
-The site is designed to be read and browsed by a human, but maintained in the client by a local operator agent acting for that human. You can point your own IDE or browser agent at the site and it can discover instructions for producing or injecting a library state file. File import remains available if you do not want browser automation.
+The site is designed to be read and browsed by a human, but maintained in the client by a local operator agent acting for that human. You can point your own IDE or browser agent at the site and it can discover instructions for producing or injecting a library state file, plus standalone reference collectors for account-library evidence on supported storefronts. Those collectors run locally under the user's control; they are not browser-client runtime code. File import remains available if you do not want browser automation.
 
 You can also fork the project and let your own agent adapt or maintain it however you want. Later extensions are expected to include optional recipes for bundle sites, wishlists, price-history lookups, retail searches and other personal interests — without turning the shared server into a database of what individual users want.
 

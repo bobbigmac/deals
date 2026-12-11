@@ -34,6 +34,8 @@
   --store-nintendo: #ff4b55;
   --store-steam: #6f9fd8;
   --store-google-play: #e9e7e2;
+  --store-gog: #c77dff;
+  --store-epic: #b8c7dd;
   --radius: 3px;
   --shadow: 0 16px 48px rgb(0 0 0 / 0.28);
   --display-font: "Bricolage Grotesque", "Libre Franklin", ui-sans-serif, system-ui, sans-serif;
@@ -56,6 +58,8 @@
   --store-nintendo: #c8000d;
   --store-steam: #1b5a8a;
   --store-google-play: #3d4752;
+  --store-gog: #8638b8;
+  --store-epic: #334052;
   --shadow: 0 16px 48px rgb(45 38 25 / 0.12);
 }
 
@@ -747,6 +751,16 @@ textarea {
 .platform-chip.store-google-play,
 .price-chip.store-google-play {
   --store-color: var(--store-google-play);
+}
+
+.platform-chip.store-gog,
+.price-chip.store-gog {
+  --store-color: var(--store-gog);
+}
+
+.platform-chip.store-epic,
+.price-chip.store-epic {
+  --store-color: var(--store-epic);
 }
 
 .platform-chip {

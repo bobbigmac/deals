@@ -43,7 +43,7 @@ export function validateDist(distRoot, manifest) {
     if (!files.includes(file)) errors.push(`manifest target missing: ${file}`);
     if (!/\.[0-9a-f]{16}\.json$/.test(file)) errors.push(`manifest target is not content-addressed: ${file}`);
   }
-  for (const required of ['data/manifest.json', 'ownership.schema.json', 'agent-instructions.md', 'llms.txt', 'assets/app.js', 'assets/agent-api.js', 'assets/library-view.js', 'assets/style.css', 'assets/fonts/libre-franklin-latin.woff2', 'assets/fonts/bricolage-grotesque-latin.woff2', 'library/index.html', 'settings/index.html', 'og/index.jpg', 'og/library.jpg', 'og/settings.jpg']) {
+  for (const required of ['data/manifest.json', 'ownership.schema.json', 'agent-instructions.md', 'llms.txt', 'agent/local-agent/index.json', 'agent/local-agent/cdp.mjs.txt', 'agent/local-agent/collect-gog-library.mjs.txt', 'agent/local-agent/collect-epic-transactions.mjs.txt', 'assets/app.js', 'assets/agent-api.js', 'assets/library-view.js', 'assets/style.css', 'assets/fonts/libre-franklin-latin.woff2', 'assets/fonts/bricolage-grotesque-latin.woff2', 'library/index.html', 'settings/index.html', 'og/index.jpg', 'og/library.jpg', 'og/settings.jpg']) {
     if (!files.includes(required)) errors.push(`required output missing: ${required}`);
   }
   if (files.includes('library/index.html')) {
@@ -65,7 +65,7 @@ export function validateDist(distRoot, manifest) {
   }
   if (files.includes('agent-instructions.md')) {
     const instructions = fs.readFileSync(path.join(distRoot, 'agent-instructions.md'), 'utf8');
-    for (const needle of ['window.dealsAgent', 'Purchase History.json', 'Google Play Store', 'steamapps/appmanifest_', 'Runtime.evaluate']) {
+    for (const needle of ['window.dealsAgent', 'Purchase History.json', 'Google Play Store', 'steamapps/appmanifest_', 'Runtime.evaluate', 'getFilteredProducts', 'ajaxGetOrderHistory', 'agent/local-agent/index.json']) {
       if (!instructions.includes(needle)) errors.push(`agent instructions missing required guidance: ${needle}`);
     }
   }

@@ -21,3 +21,14 @@
 - Centralize run-state updates so adapter versions, explicit cooldowns, HTTP health, cursors and backoff cannot diverge between planner and pipeline copies
 - Add regression coverage for exact ownership aliases so storefront packaging aliases do not suppress distinct sequels or series entries
 - Validate Google Play PlayStoreSales coverage: 77 of 78 upstream rows represented locally; the remaining upstream row is unavailable on the GB Google Play detail endpoint with HTTP 404
+
+## Local-agent ownership collectors and GOG/Epic acquisition
+
+- Preserve existing Steam, Xbox/Microsoft, PlayStation, Nintendo and TrueAchievements ownership collectors as generic public standalone reference implementations under `scripts/local-agent/`
+- Add shared localhost CDP, redaction, atomic-output, pacing and normalization helpers without putting acquisition code into the browser runtime
+- Implement GOG account-library collection through the signed-in page's own `getFilteredProducts` pagination, including visible and hidden ownership partitions and exact numeric product IDs
+- Implement Epic transaction-history collection through the signed-in page's own `ajaxGetOrderHistory` pagination, with in-page payment-detail redaction, EGS marketplace filtering, exact offer/namespace IDs, gift-recipient exclusion and refund-state caveats
+- Publish byte-for-byte collector text copies plus a machine-readable hash/index under `agent/local-agent/` while keeping the Deals client from executing multi-site ingestion
+- Document GOG/Epic acquisition contracts, evidence limits and future storefront-deals adapter boundaries in generated agent instructions and architecture docs
+- Add GOG/Epic storefront labels/colors for local library presentation and include them in canonical schema examples
+- Validate collector normalizers, artifact publication, syntax, tests and static build

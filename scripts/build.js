@@ -5,6 +5,7 @@ import { renderIndex } from './build/render-index.js';
 import { renderLibraryPage } from './build/render-library-page.js';
 import { renderSettingsPage } from './build/render-settings-page.js';
 import { renderMiscFiles } from './build/render-misc.js';
+import { renderLocalAgentReference } from './build/render-local-agent-reference.js';
 import { writePublishData } from './build/render-data.js';
 import { validateDist } from './build/validate.js';
 import { writeOpenGraphImages } from './build/og-images.js';
@@ -31,6 +32,7 @@ async function main() {
   writeText(path.join(DIST_ROOT, 'library', 'index.html'), renderLibraryPage({ manifest: publish.manifest }));
   writeText(path.join(DIST_ROOT, 'settings', 'index.html'), renderSettingsPage({ manifest: publish.manifest }));
   renderMiscFiles(DIST_ROOT);
+  renderLocalAgentReference(ROOT, DIST_ROOT);
   await writeOpenGraphImages(DIST_ROOT);
 
   const validation = validateDist(DIST_ROOT, publish.manifest);
