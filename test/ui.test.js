@@ -63,7 +63,7 @@ test('deal cards show ending only inside the final week', () => {
   const now = new Date('2026-01-10T12:00:00Z');
   const soon = deal('xbox:gb:1', 'xbox', 'Example Game', 200, { endsAt: '2026-01-16T12:00:00Z' });
   const later = deal('xbox:gb:2', 'xbox', 'Example Game', 200, { endsAt: '2026-01-18T12:00:01Z' });
-  assert.ok(dealCardHtml(soon, { now }).includes('6d left'));
+  assert.ok(dealCardHtml(soon, { now }).includes('6d'));
   assert.equal(dealCardHtml(later, { now }).includes('ending-badge'), false);
 });
 

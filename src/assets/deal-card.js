@@ -30,7 +30,7 @@ function endingSoonHtml(endsAt, now = new Date()) {
   const remainingMs = new Date(endsAt).getTime() - now.getTime();
   if (!Number.isFinite(remainingMs) || remainingMs <= 0 || remainingMs >= 7 * 24 * 3600 * 1000) return '';
   const days = Math.max(1, Math.floor(remainingMs / (24 * 3600 * 1000)));
-  return `<span class="ending-badge">⚑ ${days}d left</span>`;
+  return `<span class="ending-badge">⚑ ${days}d</span>`;
 }
 
 function stateBadge(match) {
