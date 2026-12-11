@@ -332,6 +332,7 @@ Do not expose the debugging port beyond localhost. If a login/captcha/consent wa
 ## Current deal-card/filter semantics
 
 - Cards intentionally show the discount badge on the image and the current price in the body; they do not repeat RRP, discount percentage or absolute savings in the price line.
+- Google Play \`price-drop\` rows have exact GBP current prices but no exposed UK original price/expiry. Their percentage is approximate PlayStoreSales USD-pair evidence (\`discountBasis: "playstoresales-usd-price-pair"\`) and is rendered with \`≈\`; do not treat it as exact UK markdown metadata.
 - Sale expiry appears only inside the final seven days, as a compact red-flag day count.
 - Exact same-title sales in multiple storefronts may display colour-coded per-store price chips; the cheapest current same-currency price is marked as best. This is exact-title comparison, not SKU identity matching.
 - DLC/add-on hiding is enabled by default. Classification comes from storefront metadata where available plus conservative explicit DLC/add-on/pass title phrases. It is a noise filter, not a complete content taxonomy; users can show DLC with the filter toggle.

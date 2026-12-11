@@ -76,7 +76,13 @@ function crossStorePricesHtml(rows) {
 
 export function dealCardHtml(item, { match = null, crossPrices = [], now = new Date() } = {}) {
   const price = item.price || {};
-  const discount = Number.isFinite(price.discount) ? `${Math.round(price.discount)}% off` : 'Sale';
+  const approximateDiscount = Number.isFinite(price.discount) && price.discountBasis === 'playstoresales-usd-price-pair';
+  const discount = Number.isFinite(price.discount)
+    ? `${approximateDiscount ? '≈' : ''}${Math.round(price.discount)}% off`
+    : (price.priceType === 'price-drop' ? 'Price drop' : 'Sale');
+  const discountTitle = approximateDiscount
+    ? ' title="Approximate discount reported by PlayStoreSales from its USD regular/sale pair; the UK original price is not exposed by Google Play"'
+    : '';
   const image = item.image
     ? `<img src="${escapeHtml(item.image)}" alt="" loading="lazy" decoding="async">`
     : '<span class="image-placeholder" aria-hidden="true">No image</span>';
@@ -85,7 +91,7 @@ export function dealCardHtml(item, { match = null, crossPrices = [], now = new D
   const meta = [stateBadge(match), priceSignalHtml(item.priceObservation), kind, platforms, endingSoonHtml(price.endsAt, now)].filter(Boolean).join('');
   const active = match?.state || '';
   return `<article class="deal-card${match ? ` has-state state-${escapeHtml(match.state)}` : ''}" data-key="${escapeHtml(item.key)}" data-source="${escapeHtml(item.source)}">
-  <a class="deal-image" href="${escapeHtml(item.url)}" rel="noopener noreferrer">${image}<span class="discount-badge">${escapeHtml(discount)}</span></a>
+  <a class="deal-image" href="${escapeHtml(item.url)}" rel="noopener noreferrer">${image}<span class="discount-badge"${discountTitle}>${escapeHtml(discount)}</span></a>
   <div class="deal-body">
     <h3><a href="${escapeHtml(item.url)}" rel="noopener noreferrer">${escapeHtml(item.title)}</a></h3>
     <p class="deal-price"><strong>${escapeHtml(formatMoney(price.current, price.currency))}</strong></p>

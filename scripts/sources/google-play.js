@@ -1,4 +1,4 @@
-import { decodeEntities, isoDate, moneyMinor, parseDiscountPercent, readJson, stripTags, writeJsonAtomic } from '../cache/io.js';
+import { calculateDiscountPercent, decodeEntities, isoDate, moneyMinor, parseDiscountPercent, readJson, stripTags, writeJsonAtomic } from '../cache/io.js';
 import { fetchJson, fetchText, sleep } from './http.js';
 import { isDiscountedOffer, makeItem, makeOffer, makePrice } from './normalize.js';
 
@@ -266,6 +266,32 @@ export function parseGooglePlayDetail(html, packageId) {
   return detail;
 }
 
+export function parseGooglePlayCurrentDetail(html, packageId) {
+  const ld = parseJsonLd(html);
+  const structured = parseGooglePlayStructuredOffer(html, packageId);
+  const offer = Array.isArray(ld?.offers) ? ld.offers[0] : null;
+  const ldPrice = offer?.price !== undefined && offer?.priceCurrency === 'GBP' ? Number(offer.price) : null;
+  const currentMajor = Number.isFinite(structured?.currentMicros)
+    ? structured.currentMicros / 1000000
+    : (Number.isFinite(ldPrice) ? ldPrice : null);
+  if (!Number.isFinite(currentMajor)) return null;
+  return {
+    packageId,
+    title: decodeEntities(ld?.name || '').trim() || null,
+    developer: decodeEntities(ld?.author?.name || '').trim() || null,
+    image: ld?.image || null,
+    applicationCategory: ld?.applicationCategory || null,
+    contentRating: ld?.contentRating || null,
+    ratingValue: ld?.aggregateRating?.ratingValue ? Number(ld.aggregateRating.ratingValue) : null,
+    ratingCount: ld?.aggregateRating?.ratingCount ? Number(ld.aggregateRating.ratingCount) : null,
+    currentText: structured?.currentText || (currentMajor === 0 ? '0' : String(currentMajor)),
+    currentMajor,
+    currentMinor: Math.round(currentMajor * 100),
+    evidence: structured ? 'structured-current-price' : 'jsonld-current-price',
+    url: `${DETAIL_URL}?id=${encodeURIComponent(packageId)}&hl=en_GB&gl=GB`
+  };
+}
+
 function genreFromApplicationCategory(value) {
   const match = String(value || '').match(/^GAME_(.+)$/);
   if (!match) return null;
@@ -316,6 +342,12 @@ function mergeCandidates(collectionItems, clusterRows, salesRows) {
 function nearestEnd(item) {
   const ends = (item?.offers || []).map((offer) => isoDate(offer.price?.endsAt)).filter(Boolean).sort();
   return ends[0] || null;
+}
+
+function playStoreSalesDiscountPercent(pss) {
+  if (!pss || !Number.isFinite(pss.usdRegularMinor) || !Number.isFinite(pss.usdSaleMinor)) return null;
+  if (!(pss.usdRegularMinor > pss.usdSaleMinor)) return null;
+  return calculateDiscountPercent(pss.usdRegularMinor, pss.usdSaleMinor);
 }
 
 function detailItem(detail, candidate, priceCheckedAt) {
@@ -373,6 +405,72 @@ function detailItem(detail, candidate, priceCheckedAt) {
   });
 }
 
+function priceDropItem(detail, candidate, priceCheckedAt) {
+  const pss = candidate.playStoreSales;
+  const discountPercent = playStoreSalesDiscountPercent(pss);
+  if (!detail || !Number.isFinite(detail.currentMinor) || !Number.isFinite(discountPercent)) return null;
+  const collectionItem = candidate.collectionItem;
+  const genres = [
+    ...(collectionItem?.genres || []),
+    genreFromApplicationCategory(detail.applicationCategory),
+    ...(pss?.categories || []).filter((category) => !['Featured Sales', 'Android Game Sales'].includes(category))
+  ].filter(Boolean);
+  const offer = makeOffer({
+    label: 'Observed PlayStoreSales price drop',
+    offerKind: 'price-drop',
+    platforms: ['Android'],
+    price: makePrice({
+      currency: 'GBP',
+      current: detail.currentMajor,
+      original: null,
+      discountPercent,
+      rawCurrent: detail.currentText,
+      discountBasis: 'playstoresales-usd-price-pair',
+      priceType: 'price-drop',
+      upstream: {
+        source: 'playstoresales',
+        currency: 'USD',
+        currentMinor: pss.usdSaleMinor,
+        regularMinor: pss.usdRegularMinor
+      }
+    }),
+    conditions: ['UK current price verified on Google Play; discount percentage is reported from the PlayStoreSales USD regular/sale pair because Google Play does not expose a UK original price for this price drop.']
+  });
+  if (!isDiscountedOffer(offer)) return null;
+  return makeItem({
+    source: 'google-play',
+    region: 'GB',
+    sourceId: candidate.packageId,
+    title: detail.title || candidate.title,
+    url: detail.url,
+    image: detail.image || collectionItem?.image || candidate.clusterRow?.image || pss?.image || null,
+    platforms: ['Android'],
+    genres: [...new Set(genres)],
+    contentKind: 'game',
+    sourceRank: candidate.rank,
+    offers: [offer],
+    sourceMeta: {
+      priceCheckedAt,
+      discoveryChannels: candidate.channels,
+      collection: collectionItem?.sourceMeta?.collection || null,
+      playStoreSalesSlug: pss?.slug || null,
+      playStoreSalesProductId: pss?.productId || null,
+      playStoreSalesUsd: pss ? {
+        regularMinor: pss.usdRegularMinor,
+        saleMinor: pss.usdSaleMinor
+      } : null,
+      playPass: pss?.tags?.includes('Play Pass') || null,
+      detailSaleText: null,
+      detailEvidence: detail.evidence || null,
+      priceDropEvidence: 'playstoresales-sale-price-pair+google-play-gb-current-price',
+      detailApplicationCategory: detail.applicationCategory || null,
+      contentRating: detail.contentRating || null,
+      ratingValue: detail.ratingValue,
+      ratingCount: detail.ratingCount
+    }
+  });
+}
+
 function carriedItem(existing, candidate) {
   const carried = structuredClone(existing);
   carried.sourceRank = candidate.rank;
@@ -386,7 +484,7 @@ function carriedItem(existing, candidate) {
 }
 
 function negativeVerificationPath(cacheRoot) {
-  return cacheRoot ? `${cacheRoot}/sweeps/google-play-gb-negative-verification.json` : null;
+  return cacheRoot ? `${cacheRoot}/sweeps/google-play-gb-negative-verification-v3.json` : null;
 }
 
 function readNegativeVerification(cacheRoot) {
@@ -561,6 +659,7 @@ export async function collectGooglePlay(block, context = {}) {
 
   const items = [];
   let detailRows = 0;
+  let priceDropRows = 0;
   let detailFailures = 0;
   let notDiscountedInGb = 0;
   let expiredInGb = 0;
@@ -592,16 +691,22 @@ export async function collectGooglePlay(block, context = {}) {
     try {
       const { text } = await fetchText(url, { metrics, timeoutMs: 25000, retries: 1 });
       const detail = parseGooglePlayDetail(text, candidate.packageId);
-      if (!detail) {
-        notDiscountedInGb += 1;
-        recordNegative(candidate, 'not-discounted-gb');
-      } else if (detail.endsAt && new Date(detail.endsAt).getTime() <= nowMs) {
+      if (detail?.endsAt && new Date(detail.endsAt).getTime() <= nowMs) {
         expiredInGb += 1;
         recordNegative(candidate, 'expired-gb');
       } else {
-        const item = detailItem(detail, candidate, priceCheckedAt);
+        let item = null;
+        let priceDrop = false;
+        if (detail) {
+          item = detailItem(detail, candidate, priceCheckedAt);
+        } else if (candidate.playStoreSales) {
+          const currentDetail = parseGooglePlayCurrentDetail(text, candidate.packageId);
+          item = priceDropItem(currentDetail, candidate, priceCheckedAt);
+          priceDrop = Boolean(item);
+        }
         if (item) {
-          detailRows += 1;
+          if (priceDrop) priceDropRows += 1;
+          else detailRows += 1;
           delete negativeEntries[candidate.packageId];
           items.push(item);
         } else {
@@ -634,7 +739,8 @@ export async function collectGooglePlay(block, context = {}) {
 
   if (budgetExhausted) warnings.push(`Google Play detail collection stopped at request budget ${maxRequests}; some candidates were not refreshed.`);
   if (durationExhausted) warnings.push(`Google Play detail collection stopped at duration budget ${maxDurationMs}ms; some candidates were not refreshed.`);
-  if (notDiscountedInGb) warnings.push(`${notDiscountedInGb} discovered candidate(s) did not verify as discounted in the GB Google Play detail page.`);
+  if (priceDropRows) warnings.push(`${priceDropRows} PlayStoreSales candidate(s) were published as observed price drops because Google Play verified the UK current price but exposed no UK original-price markdown.`);
+  if (notDiscountedInGb) warnings.push(`${notDiscountedInGb} discovered candidate(s) had neither a GB Google Play markdown nor usable PlayStoreSales price-drop evidence.`);
   if (expiredInGb) warnings.push(`${expiredInGb} discovered candidate(s) had already expired in the GB Google Play detail page.`);
   if (negativeCarried) warnings.push(`${negativeCarried} candidate(s) were skipped because a recent GB detail check already found no active discount.`);
 
@@ -654,10 +760,10 @@ export async function collectGooglePlay(block, context = {}) {
     status: complete ? 'success' : 'partial',
     adapter: {
       name: 'google-play-sales',
-      version: 2,
+      version: 3,
       collection: 'promotion_3002a18_gamesonsale',
       cluster: 'promotion_3002a18_onsaleclustertest',
-      discovery: 'google-play-collections+playstoresales-wc-store-api+google-play-detail-verification'
+      discovery: 'google-play-collections+playstoresales-wc-store-api+google-play-detail-verification+observed-price-drops'
     },
     coverage: {
       mode: 'discover-detail',
@@ -668,7 +774,8 @@ export async function collectGooglePlay(block, context = {}) {
       clusterRows: clusterDiscovery?.rows?.length || 0,
       playStoreSalesRows: salesDiscovery?.rows?.length || 0,
       detailRows,
-      carriedRows: deduped.length - detailRows,
+      priceDropRows,
+      carriedRows: deduped.length - detailRows - priceDropRows,
       fetchedRows: deduped.length,
       notDiscountedInGb,
       expiredInGb,

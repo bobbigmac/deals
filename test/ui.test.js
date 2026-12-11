@@ -38,6 +38,24 @@ test('deal cards keep only thumbnail discount and current price', () => {
   assert.ok(html.includes('<strong>£2.00</strong>'));
 });
 
+test('deal cards mark PlayStoreSales price-drop percentages as approximate', () => {
+  const item = deal('google-play:gb:1', 'google-play', 'Observed Drop', 249, {
+    price: {
+      currency: 'GBP',
+      current: 249,
+      original: null,
+      discount: 90,
+      endsAt: null,
+      discountBasis: 'playstoresales-usd-price-pair',
+      priceType: 'price-drop'
+    }
+  });
+  const html = dealCardHtml(item);
+  assert.ok(html.includes('≈90% off'));
+  assert.ok(html.includes('Approximate discount reported by PlayStoreSales'));
+  assert.equal(html.includes('£0.00'), false);
+});
+
 test('deal cards show ending only inside the final week', () => {
   const now = new Date('2026-01-10T12:00:00Z');
   const soon = deal('xbox:gb:1', 'xbox', 'Example Game', 200, { endsAt: '2026-01-16T12:00:00Z' });

@@ -102,7 +102,9 @@ One item is a sellable product/catalogue entry, not necessarily one price. Xbox 
         "startsAt": null,
         "endsAt": null,
         "rawCurrent": "£7.99",
-        "rawOriginal": "£79.99"
+        "rawOriginal": "£79.99",
+        "discountBasis": null,
+        "priceType": "sale"
       },
       "availability": {
         "status": "available",
@@ -133,13 +135,16 @@ One item is a sellable product/catalogue entry, not necessarily one price. Xbox 
 
 Required fields are deliberately small. Adapter-specific data belongs in `sourceMeta` only when it is needed for matching, debugging or future features; otherwise it is dropped.
 
+`originalMinor` may be null for an observed price drop when the storefront verifies the exact current price but does not expose an original/reference price. In that case `discountPercent` must not be presented as exact local-market truth. `discountBasis` identifies the evidence (for example `playstoresales-usd-price-pair`) and `priceType` distinguishes `price-drop` from a normal first-party `sale`. `price.upstream` may carry clearly labelled foreign-currency reference amounts such as PlayStoreSales USD sale/regular minor units; those are evidence fields, never local-currency display prices. Rows without enough reduction evidence are not deals merely because they have a current price.
+
 ### Offer kinds
 
 Initial values:
 
 | `offerKind` | Meaning |
 | --- | --- |
-| `sale` | ordinary temporary markdown |
+| `sale` | ordinary temporary markdown with first-party original/reference price evidence |
+| `price-drop` | observed current-price reduction where the storefront does not expose a local original/reference price |
 | `free` | currently free or free-to-own |
 | `subscription-included` | included through PS Plus/Game Pass/etc., not an ordinary purchase discount |
 | `bundle` | multiple products sold as one SKU |
@@ -680,6 +685,8 @@ The deployment workflow should be one pipeline with cache save before final Page
 10. deploy Pages.
 
 Push-triggered runs skip step 4. They exist to deploy code/template changes against existing data.
+
+GitHub Pages currently serves unchanged URLs with `Cache-Control: max-age=600`. Market/catalogue JSON is mutable deployment data rather than fingerprinted static application code, so browser fetches for those files use `cache: 'no-cache'`. That forces revalidation instead of rendering a prior deployment for up to ten minutes while retaining normal ETag/304 caching when the bytes have not changed.
 
 ## Validation
 

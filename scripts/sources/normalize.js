@@ -8,7 +8,10 @@ export function makePrice({
   startsAt = null,
   endsAt = null,
   rawCurrent = null,
-  rawOriginal = null
+  rawOriginal = null,
+  discountBasis = null,
+  priceType = 'sale',
+  upstream = null
 }) {
   const currentMinor = moneyMinor(current);
   const originalMinor = moneyMinor(original);
@@ -21,7 +24,10 @@ export function makePrice({
     startsAt: isoDate(startsAt),
     endsAt: isoDate(endsAt),
     rawCurrent: rawCurrent ?? null,
-    rawOriginal: rawOriginal ?? null
+    rawOriginal: rawOriginal ?? null,
+    discountBasis,
+    priceType,
+    upstream
   };
 }
 
@@ -102,6 +108,6 @@ export function makeOffer({
 export function isDiscountedOffer(offer) {
   const price = offer?.price || {};
   if (!Number.isFinite(price.currentMinor)) return false;
-  if (!Number.isFinite(price.originalMinor)) return price.currentMinor === 0;
+  if (!Number.isFinite(price.originalMinor)) return price.currentMinor === 0 || Number.isFinite(price.discountPercent);
   return price.currentMinor < price.originalMinor;
 }

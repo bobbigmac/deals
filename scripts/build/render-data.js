@@ -21,7 +21,10 @@ function publishOffer(offer) {
       original: offer.price?.originalMinor ?? null,
       discount: offer.price?.discountPercent ?? null,
       startsAt: offer.price?.startsAt || null,
-      endsAt: offer.price?.endsAt || null
+      endsAt: offer.price?.endsAt || null,
+      discountBasis: offer.price?.discountBasis || null,
+      priceType: offer.price?.priceType || 'sale',
+      upstream: offer.price?.upstream || null
     },
     availability: offer.availability || null,
     conditions: offer.conditions || []

@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseGooglePlayCollection, parseGooglePlayClusterSaleRows, parseGooglePlayDetail, parseGooglePlaySaleEnd, parseGooglePlayStructuredOffer, parsePlayStoreSalesProducts } from '../scripts/sources/google-play.js';
+import fs from 'node:fs';
+import { parseGooglePlayCollection, parseGooglePlayClusterSaleRows, parseGooglePlayCurrentDetail, parseGooglePlayDetail, parseGooglePlaySaleEnd, parseGooglePlayStructuredOffer, parsePlayStoreSalesProducts } from '../scripts/sources/google-play.js';
 import { parseSteamResults } from '../scripts/sources/steam.js';
+import { isDiscountedOffer, makeOffer, makePrice } from '../scripts/sources/normalize.js';
 import { parseLibraryInput, titleKey, matchLibrary } from '../src/assets/library.js';
 import { ownershipTitleKey } from '../src/assets/title-key.js';
 import { normalizeEphellonEntries } from '../scripts/catalog/ephellon.js';
@@ -89,6 +91,38 @@ test('Google Play detail parser accepts a verified free sale but rejects non-sal
   assert.equal(parseGooglePlayDetail(notOnSale, 'com.example.fullprice'), null);
 });
 
+test('Google Play current-detail parser verifies exact UK price even without a markdown', () => {
+  const priceBlock = '[[10190000,"GBP","£10.19"]],null,[null,"Buy"],null,2,[null,null,null,null,null,[null,null,"https://play.google.com/store/apps/details?id\\u003dcom.example.drop\\u0026rdid\\u003dcom.example.drop\\u0026feature\\u003dmd\\u0026offerId"]]';
+  const jsonLd = '<script type="application/ld+json">{"@type":"SoftwareApplication","name":"Observed Price Drop","applicationCategory":"GAME_ACTION","image":"https://example.com/icon.png","author":{"name":"Example Dev"},"offers":[{"price":"10.19","priceCurrency":"GBP"}]}</script>';
+  const detail = parseGooglePlayCurrentDetail(`${priceBlock}${jsonLd}`, 'com.example.drop');
+  assert.equal(detail.title, 'Observed Price Drop');
+  assert.equal(detail.currentMinor, 1019);
+  assert.equal(detail.evidence, 'structured-current-price');
+
+  const freeBlock = '[[0,"GBP",""]],null,[null,"Buy"],null,1,[null,null,null,null,null,[null,null,"https://play.google.com/store/apps/details?id\\u003dcom.example.free\\u0026rdid\\u003dcom.example.free\\u0026feature\\u003dmd\\u0026offerId"]]';
+  const free = parseGooglePlayCurrentDetail(`${freeBlock}${jsonLd}`, 'com.example.free');
+  assert.equal(free.currentMinor, 0);
+});
+
+test('explicit upstream discount evidence can make a current-only price a deal without inventing a UK original', () => {
+  const offer = makeOffer({
+    offerKind: 'price-drop',
+    price: makePrice({
+      currency: 'GBP',
+      current: 10.19,
+      original: null,
+      discountPercent: 57,
+      discountBasis: 'playstoresales-usd-price-pair',
+      priceType: 'price-drop',
+      upstream: { source: 'playstoresales', currency: 'USD', currentMinor: 989, regularMinor: 2299 }
+    })
+  });
+  assert.equal(isDiscountedOffer(offer), true);
+  assert.equal(offer.price.originalMinor, null);
+  assert.equal(offer.price.discountPercent, 57);
+  assert.equal(offer.price.upstream.currentMinor, 989);
+});
+
 test('Google Play sale end parsing uses Europe/London local time', () => {
   assert.equal(parseGooglePlaySaleEnd('Offer ends 22/12/2026, 23:59'), '2026-12-22T23:59:00.000Z');
   assert.equal(parseGooglePlaySaleEnd('Offer ends 22/06/2026, 23:59'), '2026-06-22T22:59:00.000Z');
@@ -101,6 +135,13 @@ test('Steam parser extracts sale rows from results_html', () => {
   assert.equal(items[0].sourceId, '1091500');
   assert.equal(items[0].offers[0].price.currentMinor, 1499);
   assert.deepEqual(items[0].platforms, ['Windows']);
+});
+
+test('mutable deployment JSON fetches revalidate instead of reusing stale Pages responses', () => {
+  const viewSource = fs.readFileSync(new URL('../src/assets/view.js', import.meta.url), 'utf8');
+  const agentSource = fs.readFileSync(new URL('../src/assets/agent-api.js', import.meta.url), 'utf8');
+  assert.match(viewSource, /fetch\(new URL\(file, DATA_BASE\), \{ cache: 'no-cache' \}\)/);
+  assert.match(agentSource, /fetch\(url, \{ cache: 'no-cache' \}\)/);
 });
 
 test('library input accepts canonical JSON arrays, CSV and newline text', () => {

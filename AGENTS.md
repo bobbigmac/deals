@@ -8,8 +8,8 @@ License: CANP — see `LICENSE.md`
 
 ## 1. Operating rules for agents
 
-- Never commit to git. The user handles commits and pushes.
-- Do not run Vite or any other dev server. Validate with tests, static builds, generated-file inspection and syntax checks.
+- Do not commit to git unless instructed to do so. 
+- if you run vite, shut it down after you finished. Validate with tests, static builds, generated-file inspection and syntax checks.
 - Do not treat this as a prototype or look for a “simpler” architecture. The project is intentionally engineered as a cache-backed static data product.
 - Prefer reading HTML/text/JSON over screenshot-driven exploration. LLM agents can read markup directly; screenshots are a poor primary evidence format.
 - Do not collect or transmit credentials, cookies, tokens, payment information or unrelated personal data.
@@ -53,7 +53,7 @@ dist/ static HTML + JSON artifacts + agent machine layer
 browser IndexedDB/localStorage/file/CDP state owned by the reader
 ```
 
-There is no application server. GitHub Pages serves static files. GitHub Actions is the only scheduled collector. Build scripts never fetch storefront data.
+There is no application server. GitHub Pages serves static files. GitHub Actions is the only scheduled collector. Build scripts never fetch storefront data. Runtime market/catalogue JSON uses browser `cache: 'no-cache'` fetches because GitHub Pages otherwise permits unchanged deployment URLs to be reused for up to ten minutes.
 
 ## 4. Repository map
 
@@ -325,12 +325,13 @@ Pagination uses response header `x-ms-ct`, sent back as `x-ms-ct`. Do not bulk c
 ### Google Play
 
 - First-party collection URLs: `promotion_3002a18_gamesonsale` and `promotion_3002a18_onsaleclustertest`, both pinned to `hl=en_GB&gl=GB`. The latter embeds a dynamic `collection/cluster?gsr=...` URL; following it currently exposes a larger compact sale cluster. Treat the `test` collection as unstable and degrade explicitly if it disappears.
-- Additional candidate discovery uses the public WooCommerce Store API behind PlayStoreSales Android Game Sales. That index exposes package IDs through each external product's `add_to_cart.url`, but its prices are USD and are never republished.
-- Every candidate must verify against an anonymous Google Play detail page pinned to `hl=en_GB&gl=GB`; only visible GB markdowns are published.
+- Additional candidate/upstream price-drop discovery uses the public WooCommerce Store API behind PlayStoreSales Android Game Sales. That index exposes package IDs through each external product's `add_to_cart.url`; its prices are USD and must never be reinterpreted as GBP. Clearly labelled USD sale/reference amounts may be retained as upstream evidence, and product pages embed PlayStoreSales' own price-history/high-low data; neither is a hidden Google Play endpoint.
+- Every candidate must verify against an anonymous Google Play detail page pinned to `hl=en_GB&gl=GB`. Formal markdown rows require visible/structured GB markdown evidence. PlayStoreSales-only price reductions may be published as `priceType: "price-drop"` when the exact GB detail page verifies the package/current price but exposes no UK original price.
 - Detail verification prefers the exact package-bound structured purchase offer in the embedded page data (micro-unit current/original GBP prices, discount metadata and expiry), with the accessible purchase-button label (`Was £x, now reduced to £y Buy` or free-install markdowns) as fallback evidence. JSON-LD supplies application metadata. Offer end times are interpreted in `Europe/London`.
+- Price-drop rows use exact GBP current price, null UK original/expiry, and approximate `discountPercent` evidence from the PlayStoreSales USD regular/sale pair with `discountBasis: "playstoresales-usd-price-pair"`. The UI marks those percentages `≈`; do not invent exact UK originals or expiry.
 - Signed-in Play Pass browser rendering can mask the ordinary purchase offer. Do not use account-personalized browser rendering as the ingestion input.
-- Not every PlayStoreSales row is a GB sale. Before adding the first-party cluster, 49 of 75 combined candidates verified as GBP markdowns; 25 had no GB markdown and one package was HTTP 404. The combined collection+cluster+PlayStoreSales validation pass then saw 94 candidates, 68 active verified rows and 26 non-GB/unavailable rows. The 25 reachable non-GB rows were additionally checked for hidden package-bound structured markdowns. Counts are point-in-time evidence, not fixed expectations.
-- Detail pages are large, so collection is serial and budgeted. Positive detail data is normally refreshed after 20 hours or earlier within 36 hours of expiry; candidates recently verified as not discounted in GB are negative-cached for 12 hours in `cache/sweeps/google-play-gb-negative-verification.json`.
+- Not every PlayStoreSales row is a formal GB markdown. The first combined validation pass saw 94 candidates, 68 active formal markdown rows and 26 non-markdown/unavailable rows. The 2026-12-11 price-drop validation pass saw 102 candidates and produced 101 active rows: 69 formal markdowns and 32 observed price drops; one package was HTTP 404. Counts are point-in-time evidence, not fixed expectations.
+- Detail pages are large, so collection is serial and budgeted. Positive detail data is normally refreshed after 20 hours or earlier within 36 hours of expiry; candidates recently found to have neither markdown nor price-drop evidence are negative-cached for 12 hours in `cache/sweeps/google-play-gb-negative-verification-v3.json`.
 - Google Play ownership evidence uses Google Takeout only; see section 13.
 
 ### Steam
@@ -674,12 +675,12 @@ Pages output currently uses the bobdavies custom-domain path `http://bobdavies.c
 
 These counts are operational observations, not permanent expectations:
 
-- `npm run check` passes: 16/16 tests and static build.
-- Build output recently measured 23 files, 23.07 MiB, 5 market shards.
+- `npm run check` passes: 38/38 tests and static build.
+- Build output recently measured 29 files, 24.07 MiB, 5 market shards.
 - Nintendo: 3,004 published items, full coverage.
 - PlayStation: 341 published ordinary discounted offers from 1,705 category rows, full category coverage but filtered content.
 - Xbox: 780 published items from the latest cache-data baseline; advertised/exposed ID mismatch remains documented.
-- Google Play: combined validation discovered 94 candidates across the two first-party collections and PlayStoreSales, verified 68 active GBP markdowns, and negative-cached 26 candidates verified not discounted/unavailable in GB. Locale-filtered candidates are intentional exclusions.
+- Google Play: price-drop validation discovered 102 candidates across the two first-party collections and PlayStoreSales, producing 101 active rows: 69 formal GBP markdowns and 32 observed PlayStoreSales price drops with exact GBP current prices and approximate upstream percentages. Locale/unavailable filtering is intentional; one candidate was HTTP 404.
 - Steam: 4,779 partial-sweep items preserved from 11,047 reported specials, degraded/partial until rolling sweep completes; latest logged local run resumed at 2,400 and stopped at the 24-request budget with cursor 4,800 after 24 clean HTTP 200 responses.
 
 Do not hard-code these counts as validation expectations. Validate shape, coverage semantics and degradation reporting instead.
