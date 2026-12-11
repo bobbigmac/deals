@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { appendJsonl, PageSession, sleep, jitter, stamp, writeJsonAtomic, abortSignalFromProcess, outputRootFromArgv } from './cdp.mjs';
+import { incrementalStateBlock } from './incremental.mjs';
 
 const ROOT = outputRootFromArgv();
 const args = new Map();
@@ -652,6 +653,11 @@ writeJsonAtomic(stateFile, {
   rawFile,
   dataFile,
   validation: raw.validation,
+  incremental: incrementalStateBlock({
+    plan: { requested: false, mode: 'full', fallbackReason: 'mutable-access-surface-not-purchase-ledger' },
+    checkpoint: null,
+    implementation: 'full-scan-required for current access state; use collect-ms-orders.mjs incremental order history for additions where possible',
+  }),
 });
 logEvent({ event: 'finished', stoppedReason, validation: { ...raw.validation, missingTitles: missingTitles.length }, rawFile, dataFile });
 session.close();

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { appendJsonl, PageSession, sleep, jitter, stamp, writeJsonAtomic, abortSignalFromProcess, outputRootFromArgv } from './cdp.mjs';
+import { appendJsonl, PageSession, sleep, jitter, stamp, writeJsonAtomic, abortSignalFromProcess, outputRootFromArgv, readJson } from './cdp.mjs';
+import { buildCheckpoint, incrementalStateBlock, mergeKeyedRows, resolveIncrementalPlan } from './incremental.mjs';
 
 const ROOT = outputRootFromArgv();
 const args = new Map();
@@ -18,6 +19,7 @@ const dataFile = `${ROOT}/data/microsoft-orders.json`;
 const productsFile = `${ROOT}/data/xbox-order-products.json`;
 const stateFile = `${ROOT}/state/microsoft-orders-collector-state.json`;
 const eventsFile = `${ROOT}/reports/microsoft-orders-events.jsonl`;
+const incrementalPlan = resolveIncrementalPlan({ args, stateFile });
 
 function logEvent(event) {
   const row = { at: new Date().toISOString(), ...event };
@@ -250,13 +252,23 @@ function mergeOrders(target, orders) {
       added++;
     } else {
       const existing = target.get(order.orderId);
-      if ((existing.items?.length || 0) < (order.items?.length || 0)) {
+      if ((existing.items?.length || 0) <= (order.items?.length || 0)) {
         target.set(order.orderId, order);
-        enriched++;
+        enriched += existing === order ? 0 : 1;
       }
     }
   }
   return { added, enriched };
+}
+
+function orderKey(order) {
+  return order?.orderId ? `order:${order.orderId}` : null;
+}
+
+function orderDateIso(order) {
+  if (!order?.localSubmittedDate) return null;
+  const parsed = Date.parse(`${order.localSubmittedDate} UTC`);
+  return Number.isFinite(parsed) ? new Date(parsed).toISOString().slice(0, 10) : null;
 }
 
 function deriveProducts(orders) {
@@ -335,6 +347,17 @@ const interrupted = abortSignalFromProcess('ms-orders-collector');
 const session = await PageSession.open(args.get('match') || 'account.microsoft.com/billing/orders');
 await session.enableNetwork({ maxEvents: 4000 });
 logEvent({ event: 'started', target: { id: session.target.id, url: session.target.url }, maxSteps, probeWindows });
+await session.reload();
+{
+  const started = Date.now();
+  let ready = null;
+  while (Date.now() - started < 15000) {
+    await sleep(700);
+    try { ready = await session.evaluate(extractExpression, 5000); } catch {}
+    if (ready?.readyState === 'complete' && (ready.orderCount > 0 || /no orders|order history/i.test(ready.bodyPreview || ''))) break;
+  }
+  logEvent({ event: 'reloaded-for-newest-first-scan', ready: ready ? { orderCount: ready.orderCount, scroll: ready.scroll } : null });
+}
 
 const raw = {
   schemaVersion: 1,
@@ -356,7 +379,18 @@ const raw = {
   network: null,
   finishedAt: null,
 };
+let previousOrders = [];
+if (incrementalPlan.mode === 'incremental') {
+  const previousData = readJson(incrementalPlan.previous.state?.dataFile || dataFile, null);
+  previousOrders = Array.isArray(previousData?.orders) ? previousData.orders : [];
+  if (!previousOrders.length) {
+    incrementalPlan.mode = 'full';
+    incrementalPlan.fallbackReason = 'previous-data-missing';
+  }
+}
 const orderMap = new Map();
+mergeOrders(orderMap, previousOrders);
+const scannedRows = [];
 let stoppedReason = 'completed';
 let firstExtraction = null;
 
@@ -397,6 +431,7 @@ for (; scrollStep < maxSteps; scrollStep++) {
     break;
   }
   const beforeCount = orderMap.size;
+  scannedRows.push(...(extraction.orders || []));
   const merge = mergeOrders(orderMap, extraction.orders);
   const orders = [...orderMap.values()];
   const firstDate = orders[0]?.localSubmittedDate || null;
@@ -418,6 +453,16 @@ for (; scrollStep < maxSteps; scrollStep++) {
   if (scrollStep < 3) raw.probeWindows.push(sample);
   if (scrollStep % 10 === 0 || merge.added || extraction.scroll.atBottom) logEvent({ event: 'scroll-sample', ...sample });
   checkpoint('running', { scroll: extraction.scroll });
+
+  if (incrementalPlan.mode === 'incremental'
+    && incrementalPlan.checkpoint?.newestObservedAt
+    && extraction.orders.some((order) => {
+      const date = orderDateIso(order);
+      return date && date < incrementalPlan.checkpoint.newestObservedAt;
+    })) {
+    stoppedReason = 'reached-incremental-checkpoint';
+    break;
+  }
 
   const network = summarizeNetwork(session);
   const severe = network.failures.find((failure) => failure.status === 429 || failure.status === 403 || failure.status === 418);
@@ -485,6 +530,7 @@ for (; scrollStep < maxSteps; scrollStep++) {
       }
     }
     const updated = await session.evaluate(extractExpression, 60000);
+    scannedRows.push(...(updated.orders || []));
     mergeOrders(orderMap, updated.orders);
     if (!pending.length && (orderMap.size > hadOrders || sawFinishedBody)) break;
     if (!pending.length && !sawNewRequest && Date.now() - waitStarted > 5000) break;
@@ -508,12 +554,25 @@ for (; scrollStep < maxSteps; scrollStep++) {
   await sleep(jitter(1800, 900));
 }
 
-const orders = [...orderMap.values()];
+let orders = [...orderMap.values()];
+const merge = incrementalPlan.mode === 'incremental' ? mergeKeyedRows(scannedRows, previousOrders, orderKey) : null;
+if (merge) {
+  const orderRank = new Map(merge.rows.map((row, index) => [orderKey(row), index]));
+  orders = orders.sort((a, b) => (orderRank.get(orderKey(a)) ?? Number.MAX_SAFE_INTEGER) - (orderRank.get(orderKey(b)) ?? Number.MAX_SAFE_INTEGER));
+  merge.mergedRows = orders.length;
+} else {
+  orders = orders.sort((a, b) => String(orderDateIso(b) || '').localeCompare(String(orderDateIso(a) || '')) || Number(a.daysFromPurchase ?? 0) - Number(b.daysFromPurchase ?? 0));
+}
 raw.finishedAt = new Date().toISOString();
 raw.stoppedReason = stoppedReason;
 raw.network = summarizeNetwork(session);
 raw.networkRecords = session.exportNetworkRecords();
+const fullScanComplete = /^completed/.test(stoppedReason);
+const incrementalComplete = incrementalPlan.mode === 'incremental' && stoppedReason === 'reached-incremental-checkpoint' && orders.length > 0;
 raw.validation = {
+  scanMode: incrementalPlan.mode,
+  scannedOrders: new Set(scannedRows.map((order) => order.orderId).filter(Boolean)).size,
+  previousOrders: previousOrders.length,
   orderCount: orders.length,
   itemCount: orders.reduce((sum, order) => sum + (order.items?.length || 0), 0),
   uniqueProductIds: new Set(orders.flatMap((order) => (order.items || []).map((item) => item.productId).filter(Boolean))).size,
@@ -522,8 +581,27 @@ raw.validation = {
     oldest: orders.at(-1)?.localSubmittedDate || null,
   },
   apiPagesCaptured: raw.apiPages.length,
-  complete: /^completed/.test(stoppedReason),
+  complete: fullScanComplete || incrementalComplete,
 };
+const checkpointMetadata = buildCheckpoint({
+  source: 'microsoft-account-order-history',
+  scanMode: incrementalPlan.mode,
+  rows: orders,
+  keyOf: orderKey,
+  titleOf: (order) => order.items?.[0]?.title || null,
+  timeOf: orderDateIso,
+  ordering: {
+    field: 'localSubmittedDate',
+    direction: 'descending',
+    parameter: '/billing/orders/list?period=SevenYears&orderTypeFilter=All&continuationToken=<opaque>',
+    reliability: 'observed-order-history-order-with-date-only-rows',
+    stopRule: 'scroll newest-first until a row whose localSubmittedDate is older than checkpoint.newestObservedAt is loaded; same-date rows are rescanned as overlap',
+  },
+  previousCheckpoint: incrementalPlan.checkpoint,
+  mergedRowCount: orders.length,
+  stopReason: stoppedReason,
+  notes: ['Microsoft exposes date-only localSubmittedDate values in this surface. Incremental scans re-scan the whole checkpoint date and use exact order IDs for overlap; periodic full scans are still needed for refunds/cancellations/state changes outside the overlap.'],
+});
 writeJsonAtomic(rawFile, { ...raw, orders });
 
 const canonical = {
@@ -537,6 +615,13 @@ const canonical = {
     orderCount: raw.validation.orderCount,
     itemCount: raw.validation.itemCount,
     uniqueProductIds: raw.validation.uniqueProductIds,
+    incremental: {
+      mode: incrementalPlan.mode,
+      requested: incrementalPlan.requested,
+      fallbackReason: incrementalPlan.fallbackReason,
+      merge,
+      checkpoint: checkpointMetadata,
+    },
     knownLimitations: [
       'Microsoft account web order history exposes at most the selected seven-year window.',
       'This is purchase/redemption history, not the complete Xbox console owned-library entitlement view.',
@@ -570,6 +655,12 @@ writeJsonAtomic(stateFile, {
   dataFile,
   productsFile,
   validation: raw.validation,
+  incremental: incrementalStateBlock({
+    plan: incrementalPlan,
+    checkpoint: checkpointMetadata,
+    merge,
+    implementation: 'SevenYears order list continuation; stop after loading a localSubmittedDate older than checkpoint.newestObservedAt',
+  }),
 });
 logEvent({ event: 'finished', stoppedReason, validation: raw.validation, rawFile, dataFile, productsFile });
 session.close();

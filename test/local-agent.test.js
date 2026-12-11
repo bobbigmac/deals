@@ -8,6 +8,8 @@ import { normalizeEpicCapture } from '../scripts/local-agent/collect-epic-transa
 import { normalizeItchCapture } from '../scripts/local-agent/collect-itch-library.mjs';
 import { normalizeLunaCapture } from '../scripts/local-agent/collect-luna-claims.mjs';
 import { renderLocalAgentReference } from '../scripts/build/render-local-agent-reference.js';
+import { renderAgentLayer } from '../scripts/build/render-agent-layer.js';
+import { buildCheckpoint, mergeKeyedRows, resolveIncrementalPlan } from '../scripts/local-agent/incremental.mjs';
 
 test('GOG capture normalizes exact product IDs across visible and hidden partitions', () => {
   const product = (id, title, extra = {}) => ({
@@ -179,6 +181,82 @@ test('Luna capture normalizes claim evidence without turning it into a live enti
   assert.equal(amazonApp.platform.amazonGamesAppDelivery, true);
   assert.equal(normalized.warnings.some((warning) => warning.type === 'access-persistence-not-verified'), true);
   assert.equal(normalized.items.every((item) => item.evidenceClaims.every((evidence) => evidence.claimCodeExported === false && !('claimCode' in evidence))), true);
+
+  const emptyTerminated = normalizeLunaCapture({
+    result: {
+      stopReason: 'empty-page-with-token',
+      pages: [
+        { page: 1, status: 200, claimCount: 1, claims: [claim('aaaaaaa3-0000-4000-8000-000000000003', 'Terminal Game', ['EPIC_STORE'])], nextTokenPresent: true },
+        { page: 2, status: 200, claimCount: 0, claims: [], nextTokenPresent: true }
+      ]
+    }
+  });
+  assert.equal(emptyTerminated.validation.complete, true);
+  assert.equal(emptyTerminated.validation.stopReason, 'empty-page-with-token');
+});
+
+test('incremental scan planning defaults to checkpointed resumes but honours full-scan control', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'deals-incremental-state-'));
+  const stateFile = path.join(root, 'collector-state.json');
+  const args = new Map();
+  let plan = resolveIncrementalPlan({ args, stateFile });
+  assert.equal(plan.mode, 'full');
+  assert.equal(plan.fallbackReason, 'no-checkpoint');
+
+  fs.writeFileSync(stateFile, JSON.stringify({
+    validation: { complete: true },
+    incremental: { checkpoint: { newestObservedAt: '2026-01-02T00:00:00.000Z', boundaryKeys: ['row:new'] } }
+  }));
+  plan = resolveIncrementalPlan({ args, stateFile });
+  assert.equal(plan.mode, 'incremental');
+  assert.equal(plan.checkpoint.newestObservedAt, '2026-01-02T00:00:00.000Z');
+
+  plan = resolveIncrementalPlan({ args: new Map([['scan-mode', 'full']]), stateFile });
+  assert.equal(plan.mode, 'full');
+  assert.equal(plan.fallbackReason, 'full-scan-requested');
+
+  fs.writeFileSync(stateFile, JSON.stringify({
+    validation: { complete: false },
+    incremental: { checkpoint: { newestObservedAt: '2026-01-02T00:00:00.000Z', boundaryKeys: ['row:new'] } }
+  }));
+  plan = resolveIncrementalPlan({ args, stateFile });
+  assert.equal(plan.mode, 'full');
+  assert.equal(plan.fallbackReason, 'previous-scan-incomplete');
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('incremental merge is scan-first and checkpoints use scan evidence rather than alphabetical output', () => {
+  const scanRows = [
+    { id: 'new', title: 'Newest purchase', acquiredAt: '2026-01-04' },
+    { id: 'overlap', title: 'Checkpoint overlap', acquiredAt: '2026-01-02' }
+  ];
+  const previousRows = [
+    { id: 'overlap', title: 'Checkpoint overlap', acquiredAt: '2026-01-02' },
+    { id: 'old', title: 'Older purchase', acquiredAt: '2025-12-01' }
+  ];
+  const keyOf = (row) => `game:${row.id}`;
+  const merge = mergeKeyedRows(scanRows, previousRows, keyOf);
+  assert.deepEqual(merge.rows.map((row) => row.id), ['new', 'overlap', 'old']);
+  assert.equal(merge.overlapRows, 1);
+  assert.equal(merge.newRows, 1);
+  assert.equal(merge.mergedRows, 3);
+
+  const checkpoint = buildCheckpoint({
+    source: 'test-source',
+    scanMode: 'incremental',
+    rows: merge.rows,
+    keyOf,
+    titleOf: (row) => row.title,
+    timeOf: (row) => row.acquiredAt,
+    ordering: { field: 'acquiredAt', direction: 'descending' },
+    mergedRowCount: merge.mergedRows,
+    stopReason: 'reached-incremental-checkpoint'
+  });
+  assert.equal(checkpoint.firstRecord.key, 'game:new');
+  assert.equal(checkpoint.newestObservedAt, '2026-01-04');
+  assert.equal(checkpoint.oldestObservedAt, '2025-12-01');
+  assert.equal(checkpoint.boundaryKeys[0], 'game:new');
+  assert.equal(checkpoint.mergedRowCount, 3);
 });
 
 test('local-agent reference publisher exposes exact text copies and machine metadata', () => {
@@ -199,6 +277,42 @@ test('local-agent reference publisher exposes exact text copies and machine meta
   assert.ok(index.files.some((entry) => entry.executableName === 'collect-epic-transactions.mjs'));
   assert.ok(index.files.some((entry) => entry.executableName === 'collect-itch-library.mjs'));
   assert.ok(index.files.some((entry) => entry.executableName === 'collect-luna-claims.mjs'));
+  const epic = index.files.find((entry) => entry.executableName === 'collect-epic-transactions.mjs');
+  assert.equal(epic.incrementalSupport.level, 'strong');
+  const steam = index.files.find((entry) => entry.executableName === 'collect-steam-library.mjs');
+  assert.equal(steam.incrementalSupport.level, 'full-scan-required');
+  const gog = index.files.find((entry) => entry.executableName === 'collect-gog-library.mjs');
+  assert.equal(gog.guide, 'agent/local-agent/guides/gog.md');
+  assert.ok(fs.existsSync(path.join(dist, gog.guide)));
+  assert.ok(index.guides.some((entry) => entry.file === 'agent/local-agent/guides/README.md'));
+  for (const guide of index.guides) {
+    const published = fs.readFileSync(path.join(dist, guide.file), 'utf8');
+    const source = fs.readFileSync(path.join(root, guide.sourcePath), 'utf8');
+    assert.equal(published, source);
+  }
+  fs.rmSync(dist, { recursive: true, force: true });
+});
+
+test('agent layer publishes a concise linked resource graph rather than a monolithic prompt', () => {
+  const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+  const dist = fs.mkdtempSync(path.join(os.tmpdir(), 'deals-agent-layer-'));
+  renderLocalAgentReference(root, dist);
+  renderAgentLayer(root, dist);
+  const entrypoint = fs.readFileSync(path.join(dist, 'agent-instructions.md'), 'utf8');
+  assert.ok(entrypoint.includes('./agent/library-import.md'));
+  assert.ok(entrypoint.includes('./agent/local-agent/index.json'));
+  assert.ok(!entrypoint.includes('getFilteredProducts'));
+  assert.ok(!entrypoint.includes('ClaimsContextQuery'));
+  const index = JSON.parse(fs.readFileSync(path.join(dist, 'agent/index.json'), 'utf8'));
+  assert.equal(index.kind, 'bobdavies.deals/agent-layer/v1');
+  assert.equal(index.entrypoints.schema, 'ownership.schema.json');
+  const browserApi = index.documents.find((document) => document.concern === 'browser-api');
+  assert.ok(browserApi.relatedCode.includes('src/assets/agent-api.js'));
+  for (const document of index.documents) assert.ok(fs.existsSync(path.join(dist, document.file)), document.file);
+  assert.ok(fs.existsSync(path.join(dist, 'agent/browser-api.md')));
+  assert.ok(fs.existsSync(path.join(dist, 'agent/local-agent/guides/itch.md')));
+  const schema = JSON.parse(fs.readFileSync(path.join(dist, 'ownership.schema.json'), 'utf8'));
+  assert.equal(schema.title, 'Deals reader library state');
   fs.rmSync(dist, { recursive: true, force: true });
 });
 

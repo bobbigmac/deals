@@ -3,6 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { appendJsonl, PageSession, stamp, writeJsonAtomic, abortSignalFromProcess, outputRootFromArgv, parseArgs, readJson } from './cdp.mjs';
 import { countBy, isoFromMillis, summarizeNetworkRecords, titleKey } from './ownership-utils.mjs';
+import { buildCheckpoint, incrementalStateBlock, mergeKeyedRows, resolveIncrementalPlan } from './incremental.mjs';
 
 const SOURCE_URL = 'https://accounts.epicgames.com/account/transactions/purchases?productName=egs';
 const ENDPOINT = '/account/v2/payment/ajaxGetOrderHistory';
@@ -29,10 +30,10 @@ function readinessExpression() {
   })()`;
 }
 
-function scanExpression({ maxPages, probePages, delayMs }) {
+function scanExpression({ maxPages, probePages, delayMs, stopBeforeMillis = null }) {
   return `(async()=>{
     const sleep=(ms)=>new Promise((resolve)=>setTimeout(resolve,ms));
-    const options=${JSON.stringify({ maxPages, probePages, delayMs })};
+    const options=${JSON.stringify({ maxPages, probePages, delayMs, stopBeforeMillis })};
     function sanitizedOrder(order){
       return {
         orderType:order.orderType||null,
@@ -81,13 +82,18 @@ function scanExpression({ maxPages, probePages, delayMs }) {
         pages.push({page:page+1,status:response.status,length:text.length,parseFailure:!data,orders:[]});
         break;
       }
+      const orders=(data.orders||[]).map(sanitizedOrder);
       pages.push({
         page:page+1,
         status:response.status,
-        orderCount:data.orders?.length||0,
-        orders:(data.orders||[]).map(sanitizedOrder),
+        orderCount:orders.length,
+        orders,
         nextPageTokenPresent:!!data.nextPageToken,
       });
+      if(options.stopBeforeMillis&&orders.some((order)=>Number(order.createdAtMillis)>0&&Number(order.createdAtMillis)<Number(options.stopBeforeMillis))){
+        stopReason='reached-incremental-checkpoint';
+        break;
+      }
       token=data.nextPageToken||null;
       if(!token){stopReason='no-next-token';break}
       if(seenTokens.has(token)){stopReason='repeated-next-token';break}
@@ -103,18 +109,29 @@ function pagesFor(capture) {
   return capture?.result?.pages || capture?.pages || [];
 }
 
+function ordersFor(capture) {
+  if (Array.isArray(capture?.mergedOrders)) return capture.mergedOrders;
+  return pagesFor(capture).flatMap((page) => page.orders || []);
+}
+
+function orderKey(order) {
+  return order?.orderId ? `order:${order.orderId}` : null;
+}
+
 function orderPurchasedAt(order) {
   return isoFromMillis(order.createdAtMillis);
 }
 
-export function normalizeEpicCapture(capture, { capturedAt = null } = {}) {
+export function normalizeEpicCapture(capture, { capturedAt = null, ordersOverride = null, scanMode = 'full' } = {}) {
   const pages = pagesFor(capture);
-  const orders = pages.flatMap((page) => page.orders || []);
+  const scannedOrders = pages.flatMap((page) => page.orders || []);
+  const orders = ordersOverride || scannedOrders;
   const warnings = [];
-  if (capture?.result?.stopReason && capture.result.stopReason !== 'no-next-token') {
+  const completeStopReasons = new Set(['no-next-token', 'reached-incremental-checkpoint']);
+  if (capture?.result?.stopReason && !completeStopReasons.has(capture.result.stopReason)) {
     warnings.push({ type: 'epic-scan-incomplete', stopReason: capture.result.stopReason });
   }
-  if (capture?.stopReason && !['no-next-token', 'normalized-from-input'].includes(capture.stopReason)) {
+  if (capture?.stopReason && !['no-next-token', 'reached-incremental-checkpoint', 'normalized-from-input'].includes(capture.stopReason)) {
     warnings.push({ type: 'epic-scan-incomplete', stopReason: capture.stopReason });
   }
   if (capture?.result?.truncated || capture?.truncated) warnings.push({ type: 'probe-truncated' });
@@ -198,6 +215,8 @@ export function normalizeEpicCapture(capture, { capturedAt = null } = {}) {
   const dates = egsOrders.map(orderPurchasedAt).filter(Boolean).sort();
   const validation = {
     pages: pages.length,
+    scanMode,
+    scannedOrders: scannedOrders.length,
     orders: orders.length,
     uniqueOrderIds: new Set(orders.map((order) => order.orderId).filter(Boolean)).size,
     egsOrders: egsOrders.length,
@@ -238,6 +257,7 @@ export function normalizeEpicCapture(capture, { capturedAt = null } = {}) {
       ...validation,
       notes: [
         'A PURCHASE row in Epic Games Store transaction history is ownership evidence because Epic free-game claims also appear as zero-price purchases.',
+        'The endpoint explicitly sorts newest-first with sortBy=DATE&sortDir=DESC and paginates with nextPageToken. Incremental scans may stop after re-scanning the checkpoint timestamp and encountering the first older createdAtMillis row, then merge with the previous complete private baseline.',
         'Rows expose exact Epic offerId and namespace values; no order expansion/detail crawl is needed for ownership.',
         'Payment transaction details are deliberately redacted in the browser before data leaves the page; only transactionCount is retained.',
         'The endpoint can include Fab Marketplace and Unreal Tournament marketplace orders despite the egs purchases page; normalization filters merchantGroup=EGS_MKT or marketplaceName=Epic Games Store.',
@@ -250,10 +270,13 @@ export function normalizeEpicCapture(capture, { capturedAt = null } = {}) {
   };
 }
 
-async function collectLive({ args, runId, eventsFile }) {
+async function collectLive({ args, runId, eventsFile, incrementalPlan }) {
   const maxPages = Number(args.get('max-pages') || 200);
   const probePages = Number(args.get('probe-pages') || 0);
   const delayMs = Number(args.get('delay-ms') || 420);
+  const stopBeforeMillis = incrementalPlan?.mode === 'incremental'
+    ? Date.parse(incrementalPlan.checkpoint?.newestObservedAt || '') || null
+    : null;
   const interrupted = abortSignalFromProcess('epic-transactions-collector');
   const session = await PageSession.open(args.get('match') || 'accounts.epicgames.com/account/transactions/purchases');
   await session.enableNetwork({ maxEvents: 3000 });
@@ -281,7 +304,7 @@ async function collectLive({ args, runId, eventsFile }) {
     stoppedReason: 'completed',
   };
   if (interrupted()) raw.stoppedReason = 'interrupted-before-scan';
-  else raw.result = await session.evaluate(scanExpression({ maxPages, probePages, delayMs }), Math.max(60000, (maxPages + 10) * 1200));
+  else raw.result = await session.evaluate(scanExpression({ maxPages, probePages, delayMs, stopBeforeMillis }), Math.max(60000, (maxPages + 10) * 1200));
   raw.finishedAt = new Date().toISOString();
   raw.stoppedReason = raw.result?.stopReason || raw.stoppedReason;
   const records = session.exportNetworkRecords();
@@ -299,16 +322,77 @@ export async function main(argv = process.argv.slice(2)) {
   const dataFile = `${outputRoot}/data/epic-games-transactions.json`;
   const stateFile = `${outputRoot}/state/epic-games-transactions-state.json`;
   const eventsFile = `${outputRoot}/reports/epic-games-transactions-events.jsonl`;
+  const usingInput = !!args.get('input');
+  const incrementalPlan = usingInput
+    ? { requested: false, mode: 'full', checkpoint: null, previous: { state: null, checkpoint: null }, fallbackReason: 'normalizing-input-file' }
+    : resolveIncrementalPlan({ args, stateFile });
+  let previousOrders = [];
+  if (incrementalPlan.mode === 'incremental') {
+    previousOrders = ordersFor(readJson(incrementalPlan.previous.state?.rawFile, null));
+    if (!previousOrders.length) {
+      incrementalPlan.mode = 'full';
+      incrementalPlan.fallbackReason = 'previous-evidence-missing';
+    }
+  }
   let raw;
-  if (args.get('input')) {
+  if (usingInput) {
     raw = readJson(args.get('input'));
     if (!raw) throw new Error(`Could not read Epic capture input: ${args.get('input')}`);
     raw = { ...raw, runId: raw.runId || runId, stoppedReason: raw.stoppedReason || 'normalized-from-input' };
   } else {
-    raw = await collectLive({ args, runId, eventsFile });
+    raw = await collectLive({ args, runId, eventsFile, incrementalPlan });
   }
-  const normalized = normalizeEpicCapture(raw, { capturedAt: raw.finishedAt || raw.capturedAt });
+
+  const scannedOrders = ordersFor(raw);
+  let merge = null;
+  let ordersForNormalization = null;
+  if (incrementalPlan.mode === 'incremental') {
+    merge = mergeKeyedRows(scannedOrders, previousOrders, orderKey);
+    ordersForNormalization = merge.rows;
+  }
+
+  const normalized = normalizeEpicCapture(raw, {
+    capturedAt: raw.finishedAt || raw.capturedAt,
+    ordersOverride: ordersForNormalization,
+    scanMode: incrementalPlan.mode,
+  });
+  const checkpoint = buildCheckpoint({
+    source: 'epic-games-transactions',
+    scanMode: incrementalPlan.mode,
+    rows: ordersForNormalization || scannedOrders,
+    keyOf: orderKey,
+    titleOf: (order) => order.items?.[0]?.description || null,
+    timeOf: orderPurchasedAt,
+    ordering: {
+      field: 'createdAtMillis',
+      direction: 'descending',
+      parameter: 'sortBy=DATE&sortDir=DESC',
+      reliability: 'explicit-endpoint-sort',
+      stopRule: 'scan newest-first until a row older than checkpoint.newestObservedAt is reached; equal-time rows are rescanned as overlap',
+    },
+    previousCheckpoint: incrementalPlan.checkpoint,
+    mergedRowCount: merge?.mergedRows ?? scannedOrders.length,
+    stopReason: raw.result?.stopReason || raw.stoppedReason || null,
+    notes: ['Incremental scans detect additions and refresh overlapping rows; periodic full scans are still required for refunds/revocations because this endpoint is purchase-history evidence rather than a live entitlement ledger.'],
+  });
+  normalized.coverage.incremental = {
+    mode: incrementalPlan.mode,
+    requested: incrementalPlan.requested,
+    fallbackReason: incrementalPlan.fallbackReason,
+    merge,
+    checkpoint,
+  };
   raw.validation = normalized.validation;
+  if (merge) {
+    raw.scanEvidence = {
+      scanMode: incrementalPlan.mode,
+      scannedOrders: scannedOrders.length,
+      previousOrders: merge.previousRows,
+      overlapOrders: merge.overlapRows,
+      mergedOrders: merge.mergedRows,
+    };
+    raw.mergedOrders = merge.rows;
+  }
   writeJsonAtomic(rawFile, raw);
   writeJsonAtomic(dataFile, normalized);
   writeJsonAtomic(stateFile, {
@@ -318,6 +402,12 @@ export async function main(argv = process.argv.slice(2)) {
     rawFile,
     dataFile,
     validation: normalized.validation,
+    incremental: incrementalStateBlock({
+      plan: incrementalPlan,
+      checkpoint,
+      merge,
+      implementation: 'sortBy=DATE&sortDir=DESC; stop on first row older than checkpoint.newestObservedAt',
+    }),
   });
   logEvent(eventsFile, { event: 'finished', validation: normalized.validation, rawFile, dataFile });
   if (!normalized.validation.complete) process.exitCode = 2;

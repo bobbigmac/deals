@@ -3,6 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { appendJsonl, PageSession, stamp, writeJsonAtomic, abortSignalFromProcess, outputRootFromArgv, parseArgs, readJson } from './cdp.mjs';
 import { countBy, summarizeNetworkRecords, titleKey } from './ownership-utils.mjs';
+import { buildCheckpoint, incrementalStateBlock, mergeKeyedRows, resolveIncrementalPlan } from './incremental.mjs';
 
 const SOURCE_URL = 'https://itch.io/my-purchases';
 const PAGE_PATH = '/my-purchases';
@@ -29,10 +30,10 @@ function readinessExpression() {
   })()`;
 }
 
-function scanExpression({ maxPages, probePages, delayMs }) {
+function scanExpression({ maxPages, probePages, delayMs, stopBeforeDate = null }) {
   return `(async()=>{
     const sleep=(ms)=>new Promise((resolve)=>setTimeout(resolve,ms));
-    const options=${JSON.stringify({ maxPages, probePages, delayMs })};
+    const options=${JSON.stringify({ maxPages, probePages, delayMs, stopBeforeDate })};
     function projectUrlFromDownload(value){
       if(!value)return null;
       try{
@@ -95,21 +96,29 @@ function scanExpression({ maxPages, probePages, delayMs }) {
       const doc=new DOMParser().parseFromString(text,'text/html');
       const parsed=parseItems(doc,page,carriedDate);
       carriedDate=parsed.carriedDate;
+      const checkpointIndex=options.stopBeforeDate
+        ? parsed.rows.findIndex((row)=>row.acquiredOn&&row.acquiredOn<options.stopBeforeDate)
+        : -1;
+      const reachedCheckpoint=checkpointIndex>=0;
+      const pageRows=reachedCheckpoint?parsed.rows.slice(0,checkpointIndex):parsed.rows;
       const nextLink=doc.querySelector('a[href*="page="]')?.getAttribute('href')||null;
       pages.push({
         page,
         status:response.status,
         length:text.length,
-        itemCount:parsed.rows.length,
-        items:parsed.rows,
+        itemCount:pageRows.length,
+        sourceRowCount:parsed.rows.length,
+        items:pageRows,
         nextPagePresent:!!nextLink,
+        reachedIncrementalCheckpoint:reachedCheckpoint,
         loginPage:!!doc.querySelector('form[action*="login"]'),
       });
+      if(reachedCheckpoint){stopReason='reached-incremental-checkpoint';break}
       if(parsed.rows.length===0){stopReason='empty-page';break}
       if(!nextLink){stopReason='no-next-page-link';break}
       if(page<limit)await sleep(options.delayMs+Math.floor(Math.random()*180));
     }
-    if(!['empty-page','no-next-page-link'].includes(stopReason))stopReason='max-pages-reached';
+    if(stopReason==='completed')stopReason='max-pages-reached';
     return {pages,stopReason,truncated:!!options.probePages&&stopReason!=='empty-page'&&stopReason!=='no-next-page-link'};
   })()`;
 }
@@ -118,12 +127,25 @@ function pagesFor(capture) {
   return capture?.result?.pages || capture?.pages || [];
 }
 
-export function normalizeItchCapture(capture, { capturedAt = null } = {}) {
+function rowsFor(capture) {
+  if (Array.isArray(capture?.mergedRows)) return capture.mergedRows;
+  return pagesFor(capture).flatMap((page) => page.items || []);
+}
+
+function itchRowKey(row) {
+  if (row?.gameId && row?.acquiredOn) return `game:${row.gameId}:acquired:${row.acquiredOn}`;
+  if (row?.gameId) return `game:${row.gameId}`;
+  if (row?.title && row?.acquiredOn) return `title:${titleKey(row.title)}:acquired:${row.acquiredOn}`;
+  return null;
+}
+
+export function normalizeItchCapture(capture, { capturedAt = null, rowsOverride = null, scanMode = 'full' } = {}) {
   const pages = pagesFor(capture);
-  const rows = pages.flatMap((page) => page.items || []);
+  const scannedRows = pages.flatMap((page) => page.items || []);
+  const rows = rowsOverride || scannedRows;
   const warnings = [];
   const stopReason = capture?.result?.stopReason || capture?.stopReason || null;
-  if (!['empty-page', 'no-next-page-link', 'normalized-from-input'].includes(stopReason)) {
+  if (!['empty-page', 'no-next-page-link', 'reached-incremental-checkpoint', 'normalized-from-input'].includes(stopReason)) {
     warnings.push({ type: 'itch-scan-incomplete', stopReason });
   }
   if (capture?.result?.truncated || capture?.truncated) warnings.push({ type: 'probe-truncated' });
@@ -183,6 +205,8 @@ export function normalizeItchCapture(capture, { capturedAt = null } = {}) {
   const duplicateRows = rows.length - items.length;
   const validation = {
     pages: pages.length,
+    scanMode,
+    scannedItemRows: scannedRows.length,
     itemRows: rows.length,
     ownershipRows: items.length,
     uniqueGameIds: new Set(items.map((item) => item.sourceId).filter(Boolean)).size,
@@ -193,7 +217,7 @@ export function normalizeItchCapture(capture, { capturedAt = null } = {}) {
     creatorCounts: countBy(items, (item) => item.platform.creator || 'unknown'),
     stopReason,
     complete: pages.length > 0
-      && ['empty-page', 'no-next-page-link'].includes(stopReason)
+      && ['empty-page', 'no-next-page-link', 'reached-incremental-checkpoint'].includes(stopReason)
       && !warnings.some((warning) => warning.type === 'itch-page-error' || warning.type === 'probe-truncated'),
   };
   warnings.push({
@@ -212,7 +236,7 @@ export function normalizeItchCapture(capture, { capturedAt = null } = {}) {
       notes: [
         'The my-purchases page is explicit HTML pagination at /my-purchases?page=<n>, despite the visual infinite-library feel; fetch pages serially until an empty page or missing next-page link.',
         'Rows expose exact numeric itch project/game IDs through data-game_id. The download href contains a per-user download token; collectors must strip it and export only the canonical project URL.',
-        'Date headers are grouped: only the first row in each date group carries the header, so parsing must carry the current date forward, including across page boundaries.',
+        'Date headers are grouped: only the first row in each date group carries the header, so parsing must carry the current date forward, including across page boundaries. The default order is observed newest acquisition first; there is no exposed sort parameter. Incremental scans re-scan the checkpoint date and stop at the first older date group/row before merging with the previous complete private baseline.',
         'Rows do not reliably classify games versus asset packs/tabletop/documents/tools. Keep the item heterogeneity explicit in downstream evidence.',
       ],
     },
@@ -222,10 +246,11 @@ export function normalizeItchCapture(capture, { capturedAt = null } = {}) {
   };
 }
 
-async function collectLive({ args, runId, eventsFile }) {
+async function collectLive({ args, runId, eventsFile, incrementalPlan }) {
   const maxPages = Number(args.get('max-pages') || 200);
   const probePages = Number(args.get('probe-pages') || 0);
   const delayMs = Number(args.get('delay-ms') || 260);
+  const stopBeforeDate = incrementalPlan?.mode === 'incremental' ? incrementalPlan.checkpoint?.newestObservedAt || null : null;
   const interrupted = abortSignalFromProcess('itch-library-collector');
   const session = await PageSession.open(args.get('match') || 'itch.io/my-purchases');
   await session.enableNetwork({ maxEvents: 3000 });
@@ -253,7 +278,7 @@ async function collectLive({ args, runId, eventsFile }) {
     stoppedReason: 'completed',
   };
   if (interrupted()) raw.stoppedReason = 'interrupted-before-scan';
-  else raw.result = await session.evaluate(scanExpression({ maxPages, probePages, delayMs }), Math.max(30000, (maxPages + 8) * 1000));
+  else raw.result = await session.evaluate(scanExpression({ maxPages, probePages, delayMs, stopBeforeDate }), Math.max(30000, (maxPages + 8) * 1000));
   raw.finishedAt = new Date().toISOString();
   raw.stoppedReason = raw.result?.stopReason || raw.stoppedReason;
   const records = session.exportNetworkRecords();
@@ -271,16 +296,77 @@ export async function main(argv = process.argv.slice(2)) {
   const dataFile = `${outputRoot}/data/itch-library.json`;
   const stateFile = `${outputRoot}/state/itch-library-state.json`;
   const eventsFile = `${outputRoot}/reports/itch-library-events.jsonl`;
+  const usingInput = !!args.get('input');
+  const incrementalPlan = usingInput
+    ? { requested: false, mode: 'full', checkpoint: null, previous: { state: null, checkpoint: null }, fallbackReason: 'normalizing-input-file' }
+    : resolveIncrementalPlan({ args, stateFile });
+  let previousRows = [];
+  if (incrementalPlan.mode === 'incremental') {
+    previousRows = rowsFor(readJson(incrementalPlan.previous.state?.rawFile, null));
+    if (!previousRows.length) {
+      incrementalPlan.mode = 'full';
+      incrementalPlan.fallbackReason = 'previous-evidence-missing';
+    }
+  }
   let raw;
-  if (args.get('input')) {
+  if (usingInput) {
     raw = readJson(args.get('input'));
     if (!raw) throw new Error(`Could not read itch capture input: ${args.get('input')}`);
     raw = { ...raw, runId: raw.runId || runId, stoppedReason: raw.stoppedReason || 'normalized-from-input' };
   } else {
-    raw = await collectLive({ args, runId, eventsFile });
+    raw = await collectLive({ args, runId, eventsFile, incrementalPlan });
   }
-  const normalized = normalizeItchCapture(raw, { capturedAt: raw.finishedAt || raw.capturedAt });
+
+  const scannedRows = rowsFor(raw);
+  let merge = null;
+  let rowsForNormalization = null;
+  if (incrementalPlan.mode === 'incremental') {
+    merge = mergeKeyedRows(scannedRows, previousRows, itchRowKey);
+    rowsForNormalization = merge.rows;
+  }
+
+  const normalized = normalizeItchCapture(raw, {
+    capturedAt: raw.finishedAt || raw.capturedAt,
+    rowsOverride: rowsForNormalization,
+    scanMode: incrementalPlan.mode,
+  });
+  const checkpoint = buildCheckpoint({
+    source: 'itch-library',
+    scanMode: incrementalPlan.mode,
+    rows: rowsForNormalization || scannedRows,
+    keyOf: itchRowKey,
+    titleOf: (row) => row.title || null,
+    timeOf: (row) => row.acquiredOn || null,
+    ordering: {
+      field: 'acquiredOn',
+      direction: 'descending',
+      parameter: '/my-purchases?page=<n>; no exposed sort parameter, default acquisition-date groups are newest-first',
+      reliability: 'observed-grouped-page-order',
+      stopRule: 'scan complete rows for checkpoint.newestObservedAt, then stop at the first row whose acquisition date is older; same-date rows are rescanned as overlap',
+    },
+    previousCheckpoint: incrementalPlan.checkpoint,
+    mergedRowCount: merge?.mergedRows ?? scannedRows.length,
+    stopReason: raw.result?.stopReason || raw.stoppedReason || null,
+    notes: ['itch rows expose date-only acquisition evidence and no unique purchase-event ID. Incremental merging keys rows by game ID plus acquisition date, so multiple same-day acquisitions of the same project collapse into one ownership-evidence row; this does not change ownership meaning.'],
+  });
+  normalized.coverage.incremental = {
+    mode: incrementalPlan.mode,
+    requested: incrementalPlan.requested,
+    fallbackReason: incrementalPlan.fallbackReason,
+    merge,
+    checkpoint,
+  };
   raw.validation = normalized.validation;
+  if (merge) {
+    raw.scanEvidence = {
+      scanMode: incrementalPlan.mode,
+      scannedRows: scannedRows.length,
+      previousRows: merge.previousRows,
+      overlapRows: merge.overlapRows,
+      mergedRows: merge.mergedRows,
+    };
+    raw.mergedRows = merge.rows;
+  }
   writeJsonAtomic(rawFile, raw);
   writeJsonAtomic(dataFile, normalized);
   writeJsonAtomic(stateFile, {
@@ -290,6 +376,12 @@ export async function main(argv = process.argv.slice(2)) {
     rawFile,
     dataFile,
     validation: normalized.validation,
+    incremental: incrementalStateBlock({
+      plan: incrementalPlan,
+      checkpoint,
+      merge,
+      implementation: 'default newest-first /my-purchases?page=<n>; stop on first acquiredOn older than checkpoint.newestObservedAt',
+    }),
   });
   logEvent(eventsFile, { event: 'finished', validation: normalized.validation, rawFile, dataFile });
   if (!normalized.validation.complete) process.exitCode = 2;

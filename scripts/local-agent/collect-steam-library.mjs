@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { appendJsonl, PageSession, sleep, jitter, stamp, writeJsonAtomic, abortSignalFromProcess, outputRootFromArgv } from './cdp.mjs';
+import { incrementalStateBlock } from './incremental.mjs';
 
 const ROOT = outputRootFromArgv();
 const args = new Map();
@@ -243,6 +244,11 @@ writeJsonAtomic(stateFile, {
   rawFile,
   dataFile,
   validation: raw.validation,
+  incremental: incrementalStateBlock({
+    plan: { requested: false, mode: 'full', fallbackReason: 'no-acquisition-ordering-exposed' },
+    checkpoint: null,
+    implementation: 'full-scan-required: the all-games array exposes ownership/playtime/activity fields but no acquisition date or acquisition ordering',
+  }),
 });
 logEvent({ event: 'finished', validation: raw.validation, rawFile, dataFile });
 session.close();

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { appendJsonl, PageSession, stamp, writeJsonAtomic, abortSignalFromProcess, outputRootFromArgv, parseArgs, readJson } from './cdp.mjs';
 import { countBy, summarizeNetworkRecords, titleKey } from './ownership-utils.mjs';
+import { buildCheckpoint, incrementalStateBlock, mergeKeyedRows, resolveIncrementalPlan } from './incremental.mjs';
 
 const SOURCE_URL = 'https://luna.amazon.co.uk/claims/my-collection';
 const GRAPHQL_PATH = '/graphql';
@@ -102,10 +103,10 @@ function readinessExpression() {
   })()`;
 }
 
-function scanExpression({ maxPages, probePages, delayMs, pageSize, endDate }) {
+function scanExpression({ maxPages, probePages, delayMs, pageSize, endDate, stopBeforeDate = null }) {
   return `(async()=>{
     const sleep=(ms)=>new Promise((resolve)=>setTimeout(resolve,ms));
-    const options=${JSON.stringify({ maxPages, probePages, delayMs, pageSize, endDate })};
+    const options=${JSON.stringify({ maxPages, probePages, delayMs, pageSize, endDate, stopBeforeDate })};
     const query=${JSON.stringify(CLAIMS_QUERY)};
     const csrf=document.querySelector('input[name="csrf-key"]')?.value;
     if(!csrf)return {pages:[],stopReason:'missing-csrf-input',truncated:false};
@@ -172,6 +173,10 @@ function scanExpression({ maxPages, probePages, delayMs, pageSize, endDate }) {
         claims,
         nextTokenPresent:!!returnedToken,
       });
+      if(options.stopBeforeDate&&claims.some((claim)=>claim.orderCreationDate&&claim.orderCreationDate<options.stopBeforeDate)){
+        stopReason='reached-incremental-checkpoint';
+        break;
+      }
       if(!returnedToken){stopReason='no-next-token';break}
       if(seenTokens.has(returnedToken)){stopReason='repeated-next-token';break}
       seenTokens.add(returnedToken);
@@ -188,6 +193,17 @@ function pagesFor(capture) {
   return capture?.result?.pages || capture?.pages || [];
 }
 
+function claimsFor(capture) {
+  if (Array.isArray(capture?.mergedClaims)) return capture.mergedClaims;
+  return pagesFor(capture).flatMap((page) => page.claims || []);
+}
+
+function claimKey(claim) {
+  if (claim?.orderId) return `order:${claim.orderId}`;
+  if (claim?.itemId) return `item:${claim.itemId}`;
+  return null;
+}
+
 function uniquePush(list, value) {
   if (value != null && value !== '' && !list.includes(value)) list.push(value);
 }
@@ -200,12 +216,14 @@ function claimKindGuess(claim) {
   return 'game-associated-item-claim';
 }
 
-export function normalizeLunaCapture(capture, { capturedAt = null } = {}) {
+export function normalizeLunaCapture(capture, { capturedAt = null, claimsOverride = null, scanMode = 'full' } = {}) {
   const pages = pagesFor(capture);
-  const claims = pages.flatMap((page) => page.claims || []);
+  const scannedClaims = pages.flatMap((page) => page.claims || []);
+  const claims = claimsOverride || scannedClaims;
   const warnings = [];
   const stopReason = capture?.result?.stopReason || capture?.stopReason || null;
-  if (!['no-next-token', 'normalized-from-input'].includes(stopReason)) {
+  const completeStopReasons = new Set(['no-next-token', 'empty-page', 'empty-page-with-token', 'reached-incremental-checkpoint']);
+  if (!completeStopReasons.has(stopReason) && stopReason !== 'normalized-from-input') {
     warnings.push({ type: 'luna-scan-incomplete', stopReason });
   }
   if (capture?.result?.truncated || capture?.truncated) warnings.push({ type: 'probe-truncated' });
@@ -306,6 +324,8 @@ export function normalizeLunaCapture(capture, { capturedAt = null } = {}) {
   const dates = claims.map((claim) => claim.orderCreationDate).filter(Boolean).sort();
   const validation = {
     pages: pages.length,
+    scanMode,
+    scannedClaims: scannedClaims.length,
     claims: claims.length,
     uniqueOrderIds: new Set(claims.map((claim) => claim.orderId).filter(Boolean)).size,
     uniqueItemIds: new Set(items.map((item) => item.sourceId).filter(Boolean)).size,
@@ -325,7 +345,7 @@ export function normalizeLunaCapture(capture, { capturedAt = null } = {}) {
     newestClaimAt: dates.at(-1) || null,
     stopReason,
     complete: pages.length > 0
-      && stopReason === 'no-next-token'
+      && completeStopReasons.has(stopReason)
       && !warnings.some((warning) => warning.type === 'luna-page-error' || warning.type === 'probe-truncated'),
   };
   warnings.push({
@@ -347,7 +367,7 @@ export function normalizeLunaCapture(capture, { capturedAt = null } = {}) {
       ...validation,
       notes: [
         'The My Collection page is a React/GraphQL surface. Its year dropdown is a reverse-chronological entry point: selecting a year sends an endDate cutoff, then nextToken pagination continues backwards across earlier years.',
-        'The collector uses a lean ClaimsContextQuery projection inside the existing page, beginning at a future January 1 cutoff and following nextToken serially. It does not export opaque nextToken values, CSRF tokens, destination account names, claim codes or deep links.',
+        'The collector uses a lean ClaimsContextQuery projection inside the existing page, beginning at a future January 1 cutoff and following nextToken serially until the token is absent or an empty page is reached. ClaimFilters accepts endDate for this use; a startDate field was probed and rejected by the schema, so incremental scans cannot ask the server for only new rows. They instead scan newest-first and stop after overlapping the checkpoint timestamp. The API can return a non-empty-looking continuation token even for an empty/exhausted page, so an empty successful page is terminal evidence. It does not export opaque nextToken values, CSRF tokens, destination account names, claim codes or deep links.',
         'Claims expose exact amzn1.pg.order/item/offer/game IDs, order date/state, delivery status, destinationAccountType, redemptionPlatforms, PC platform flags, publisher and images.',
         'The surface is claim evidence, not a current entitlement ledger. Preserve destination/redemption routing and access-persistence uncertainty rather than flattening everything into durable ownership.',
       ],
@@ -362,12 +382,13 @@ function defaultEndDate() {
   return `${new Date().getUTCFullYear() + 1}-01-01T00:00:00Z`;
 }
 
-async function collectLive({ args, runId, eventsFile }) {
+async function collectLive({ args, runId, eventsFile, incrementalPlan }) {
   const maxPages = Number(args.get('max-pages') || 200);
   const probePages = Number(args.get('probe-pages') || 0);
   const delayMs = Number(args.get('delay-ms') || 360);
   const pageSize = Number(args.get('page-size') || 30);
   const endDate = args.get('end-date') || defaultEndDate();
+  const stopBeforeDate = incrementalPlan?.mode === 'incremental' ? incrementalPlan.checkpoint?.newestObservedAt || null : null;
   const interrupted = abortSignalFromProcess('luna-claims-collector');
   const session = await PageSession.open(args.get('match') || 'luna.amazon.co.uk/claims/my-collection');
   await session.enableNetwork({ maxEvents: 3000 });
@@ -396,7 +417,7 @@ async function collectLive({ args, runId, eventsFile }) {
     stoppedReason: 'completed',
   };
   if (interrupted()) raw.stoppedReason = 'interrupted-before-scan';
-  else raw.result = await session.evaluate(scanExpression({ maxPages, probePages, delayMs, pageSize, endDate }), Math.max(60000, (maxPages + 10) * 1200));
+  else raw.result = await session.evaluate(scanExpression({ maxPages, probePages, delayMs, pageSize, endDate, stopBeforeDate }), Math.max(60000, (maxPages + 10) * 1200));
   raw.finishedAt = new Date().toISOString();
   raw.stoppedReason = raw.result?.stopReason || raw.stoppedReason;
   const records = session.exportNetworkRecords();
@@ -414,16 +435,77 @@ export async function main(argv = process.argv.slice(2)) {
   const dataFile = `${outputRoot}/data/amazon-luna-claims.json`;
   const stateFile = `${outputRoot}/state/amazon-luna-claims-state.json`;
   const eventsFile = `${outputRoot}/reports/amazon-luna-claims-events.jsonl`;
+  const usingInput = !!args.get('input');
+  const incrementalPlan = usingInput
+    ? { requested: false, mode: 'full', checkpoint: null, previous: { state: null, checkpoint: null }, fallbackReason: 'normalizing-input-file' }
+    : resolveIncrementalPlan({ args, stateFile });
+  let previousClaims = [];
+  if (incrementalPlan.mode === 'incremental') {
+    previousClaims = claimsFor(readJson(incrementalPlan.previous.state?.rawFile, null));
+    if (!previousClaims.length) {
+      incrementalPlan.mode = 'full';
+      incrementalPlan.fallbackReason = 'previous-evidence-missing';
+    }
+  }
   let raw;
-  if (args.get('input')) {
+  if (usingInput) {
     raw = readJson(args.get('input'));
     if (!raw) throw new Error(`Could not read Luna capture input: ${args.get('input')}`);
     raw = { ...raw, runId: raw.runId || runId, stoppedReason: raw.stoppedReason || 'normalized-from-input' };
   } else {
-    raw = await collectLive({ args, runId, eventsFile });
+    raw = await collectLive({ args, runId, eventsFile, incrementalPlan });
   }
-  const normalized = normalizeLunaCapture(raw, { capturedAt: raw.finishedAt || raw.capturedAt });
+
+  const scannedClaims = claimsFor(raw);
+  let merge = null;
+  let claimsForNormalization = null;
+  if (incrementalPlan.mode === 'incremental') {
+    merge = mergeKeyedRows(scannedClaims, previousClaims, claimKey);
+    claimsForNormalization = merge.rows;
+  }
+
+  const normalized = normalizeLunaCapture(raw, {
+    capturedAt: raw.finishedAt || raw.capturedAt,
+    claimsOverride: claimsForNormalization,
+    scanMode: incrementalPlan.mode,
+  });
+  const checkpoint = buildCheckpoint({
+    source: 'amazon-luna-claims',
+    scanMode: incrementalPlan.mode,
+    rows: claimsForNormalization || scannedClaims,
+    keyOf: claimKey,
+    titleOf: (claim) => claim.itemTitle || claim.item?.assets?.title || null,
+    timeOf: (claim) => claim.orderCreationDate || null,
+    ordering: {
+      field: 'orderCreationDate',
+      direction: 'descending',
+      parameter: 'filters.endDate plus nextToken; ClaimFilters does not define startDate',
+      reliability: 'observed-graphql-order',
+      stopRule: 'scan newest-first until a row older than checkpoint.newestObservedAt is reached; equal-time rows are rescanned as overlap',
+    },
+    previousCheckpoint: incrementalPlan.checkpoint,
+    mergedRowCount: merge?.mergedRows ?? scannedClaims.length,
+    stopReason: raw.result?.stopReason || raw.stoppedReason || null,
+    notes: ['Incremental scans detect newly claimed rows and refresh overlap. They do not prove continuing entitlement/access persistence; periodic full scans and external-library cross-checks remain necessary.'],
+  });
+  normalized.coverage.incremental = {
+    mode: incrementalPlan.mode,
+    requested: incrementalPlan.requested,
+    fallbackReason: incrementalPlan.fallbackReason,
+    merge,
+    checkpoint,
+  };
   raw.validation = normalized.validation;
+  if (merge) {
+    raw.scanEvidence = {
+      scanMode: incrementalPlan.mode,
+      scannedClaims: scannedClaims.length,
+      previousClaims: merge.previousRows,
+      overlapClaims: merge.overlapRows,
+      mergedClaims: merge.mergedRows,
+    };
+    raw.mergedClaims = merge.rows;
+  }
   writeJsonAtomic(rawFile, raw);
   writeJsonAtomic(dataFile, normalized);
   writeJsonAtomic(stateFile, {
@@ -433,6 +515,12 @@ export async function main(argv = process.argv.slice(2)) {
     rawFile,
     dataFile,
     validation: normalized.validation,
+    incremental: incrementalStateBlock({
+      plan: incrementalPlan,
+      checkpoint,
+      merge,
+      implementation: 'filters.endDate + nextToken; stop on first orderCreationDate older than checkpoint.newestObservedAt',
+    }),
   });
   logEvent(eventsFile, { event: 'finished', validation: normalized.validation, rawFile, dataFile });
   if (!normalized.validation.complete) process.exitCode = 2;

@@ -211,7 +211,8 @@ export function writePublishData(cacheRoot, distRoot, generatedAt) {
     catalogs: manifestCatalogs,
     thumbnails: thumbnails.manifestEntry,
     ownershipSchema: 'ownership.schema.json',
-    agentInstructions: 'agent-instructions.md'
+    agentInstructions: 'agent-instructions.md',
+    agentIndex: 'agent/index.json'
   };
   writeJsonAtomic(path.join(dataDir, 'manifest.json'), manifest, { pretty: true });
   files['data/manifest.json'] = manifest;

@@ -501,7 +501,19 @@ dist/
       playstation.<hash>.json
       nintendo.<hash>.json
   ownership.schema.json
-  agent-instructions.md
+  agent-instructions.md              concise router
+  agent/
+    index.json                       machine-readable agent-resource graph
+    library-import.md
+    browser-api.md
+    browser-cdp.md
+    matching.md
+    catalogue-lookups.md
+    xbox-review-lookup.md
+    local-agent/
+      index.json
+      *.mjs.txt
+      guides/*.md
   sitemap.xml
   robots.txt
   og/

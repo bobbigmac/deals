@@ -75,7 +75,8 @@ scripts/
     render-data.js                publish content-addressed JSON artifacts from cache
     publish-file.js               content-addressed JSON filename/hash helper
     thumbnails.js                 compact cross-source thumbnail digest publisher
-    render-misc.js                llms.txt, agent instructions, schema, sitemap
+    render-agent-layer.js         publish concise machine docs/schema/resource graph and llms.txt
+    render-crawler-files.js       robots.txt and sitemap.xml
     site-metadata.js              canonical/OpenGraph/Twitter/JSON-LD head metadata
     og-images.js                  static 1200x630 OpenGraph JPEG renderer
     validate.js                   static output validation
@@ -90,7 +91,9 @@ scripts/
     ephellon.js                   compact reference-catalogue importer/shards
   local-agent/
     cdp.mjs                       shared localhost CDP/redaction/file helpers for reference collectors
+    incremental.mjs               shared checkpoint/merge/scan-mode helpers for ownership collectors
     collect-*.mjs                 standalone user-session ownership collectors, not browser runtime code
+    guides/*.md                   source-specific acquisition/evidence contracts paired with collectors
   sources/
     http.js                       fetch helpers, user agent, timeout/retry/metrics
     normalize.js                  canonical item/offer constructors
@@ -118,11 +121,14 @@ src/assets/
 test/
   *.test.js                       node:test unit tests
 docs/
+  agents/                         concise task-specific machine docs published under /agent/
   architecture/data-cache.md      detailed cache/data design
   architecture/dashboard-library-workflow.md
   architecture/local-agent-plugin-ecosystem.md
   provenance/storefront-endpoints.md
   provenance/psprices-ux.md
+schema/
+  ownership.schema.json           canonical library import/export schema source
 .github/workflows/deploy.yml      Actions ingestion/build/cache/Pages pipeline
 ```
 
@@ -399,7 +405,12 @@ dist/
   data/<source>.<hash>.json
   data/catalog/<source>.<hash>.json
   ownership.schema.json
-  agent-instructions.md
+  agent-instructions.md             concise task router, not a monolithic prompt
+  agent/index.json                  machine-readable agent-resource graph
+  agent/*.md                        task-specific browser/import/matching/lookup documents
+  agent/local-agent/index.json      collector/guide index
+  agent/local-agent/*.mjs.txt       exact standalone collector reference copies
+  agent/local-agent/guides/*.md     source-specific acquisition guides
   llms.txt
   robots.txt
   sitemap.xml
@@ -421,7 +432,7 @@ Root HTML contains the Deals explanatory shell, real filter controls and a singl
 - scoped dashboard, library-view and import/data-stats instructions;
 - required JSON/HTML/asset files, including self-hosted fonts and manifest-addressed data payloads;
 - no render-blocking third-party font CSS;
-- machine instructions include required storefront/CDP guidance;
+- the agent entrypoint is a concise linked router, task-specific documents exist, collector entries link their source-specific guides, and endpoint details live in those guides rather than the entrypoint;
 - ownership schema contains `dealKey`;
 - all JSON parses;
 - no `cache/` internals in output;
@@ -489,7 +500,9 @@ The browser importer accepts canonical JSON, arrays of item objects, CSV with at
 
 ### Evidence acquisition boundaries
 
-The generated `agent-instructions.md` is the operational handoff and contains the full browser/CDP acquisition recipes. The rules below are the non-negotiable boundaries those recipes implement.
+The canonical operational recipes live in `scripts/local-agent/guides/*.md` beside the collectors and are published under `agent/local-agent/guides/`. The generated `agent-instructions.md` is only a concise router into those resources. The rules below are the non-negotiable boundaries the guides and collectors implement; update the paired guide and collector together when a storefront contract changes.
+
+Incremental ownership collection is a first-class contract, not a convenience hack. Where a storefront exposes trustworthy acquisition ordering/dates/IDs, the collector records a small private checkpoint in `state/*-state.json`, scans one storefront at a time newest-first on later runs, stops after re-scanning checkpoint overlap, and merges new rows into the prior normalized baseline. `scanMode` must remain distinct: incremental scans discover/refresh rows but are not full-library reconciliation evidence and must never retire absent rows. Where no trustworthy acquisition ordering exists, say so and require a full scan; do not infer ownership order from activity, playtime, install state, achievement timestamps or alphabetical position. Weak exact-ID-overlap sources (GOG/PlayStation) require periodic `--scan-mode=full` reconciliation; mutable access surfaces such as the Xbox web library remain full-scan/current-state collectors rather than incremental purchase ledgers.
 
 Steam:
 
@@ -497,6 +510,7 @@ Steam:
 - Browser cross-check: `steamcommunity.com/id/<vanity>/games?tab=all` exposes the full in-page `games` array with exact app IDs despite the virtualized list. Do not replay its protobuf-shaped client endpoints outside the page.
 - Numeric filename/manifest/browser app ID is the Steam app ID.
 - Installation/library presence is not always proof of durable account ownership; family sharing/free weekends/free licences can be exceptions.
+- No acquisition ordering/date field was identified; the browser collector is a full-scan surface and must not use playtime/last-played activity as an ownership watermark.
 
 Xbox:
 
@@ -504,6 +518,7 @@ Xbox:
 - `play.xbox.com/library?tab=fullLibrary` is an access/entitlement surface, not a complete console ownership export. Collect All/Owned/Game Pass/EA Play/Ubisoft+/Games with Gold/Hidden memberships and rich product metadata, but record the known web-vs-console coverage gap.
 - GTA+ may not have a visible catalog filter even when active. Preserve subscription-product metadata; the public GTA+ product ID observed on this surface is `CFQ7TTC0HX8W`. Microsoft's public Game Pass detection documentation names the current Game Pass tier IDs; unknown subscription IDs must remain raw rather than guessed.
 - Microsoft account order history is independent purchase/redemption evidence but only exposes the selected seven-year window. Interpret refund/cancel/subscription/bundle flags rather than counting every row as owned.
+- Order history is reverse-chronological by date-only `localSubmittedDate` with exact order IDs; incremental scans re-scan the checkpoint date and stop after reaching older rows. The Xbox web library's **Recently added** UI sort lacks row-level added dates and is mutable access state, so that library remains a full-scan/current-state surface.
 - Product IDs are alphanumeric IDs in store URLs.
 - Package family names are not product IDs.
 - Game Pass/EA Play/Ubisoft+/GTA+ access must use `subscription`, not `owned`. Games with Gold is a distinct acquisition/entitlement layer and must remain explicit in evidence rather than being collapsed silently.
@@ -518,6 +533,7 @@ Google Play:
 - In-app purchases/subscriptions are not proof of base-game ownership. Preserve uncertainty.
 - Exact package IDs, when needed, are the `id=` values in Play Store details URLs.
 - Existing saved library/order HTML can be parsed offline instead of refetching; Play library links carry exact package IDs.
+- There is no repeatable incremental browser/CDP pagination contract here; treat each export/capture as a full snapshot.
 
 GOG:
 
@@ -525,13 +541,14 @@ GOG:
 - Fetch that endpoint only from inside the existing page/session. Collect both `hiddenFlag=0` and `hiddenFlag=1`; hidden games remain owned.
 - Rows expose exact numeric product IDs, titles, slugs, URLs, platform compatibility and library metadata. Import canonical rows as `store: "gog"` + exact numeric `id` + `owned`/`exact-id`.
 - The rows are library evidence, not purchase receipts: no purchase dates or reliable refund/revocation state are exposed.
+- `sortBy=date_purchased` is useful ordering evidence, but because rows lack dates incremental scans use exact product-ID boundary overlap only and require periodic full scans.
 - GOG is not a public deal-ingestion source at present; ownership exists for cross-store suppression. A future GOG deals adapter is a separate server-side source-registry/planner task.
 
 Epic Games Store:
 
 - Use the signed-in `https://accounts.epicgames.com/account/transactions/purchases?productName=egs` tab. There is no convenient equivalent public web library surface currently evidenced.
 - Transaction rows are ownership evidence because free-game claims are zero-price purchases. The presence of a purchase row is enough; do not expand every order/detail page.
-- The page uses `/account/v2/payment/ajaxGetOrderHistory` with an opaque `nextPageToken`. Follow it serially inside the existing session, redact tokens, and never copy payment transaction details.
+- The page uses `/account/v2/payment/ajaxGetOrderHistory` with `count=10`, `sortDir=DESC`, `sortBy=DATE` and an opaque `nextPageToken`. Follow it serially inside the existing session, redact tokens, and never copy payment transaction details. Incremental scans stop after re-scanning checkpoint-time overlap and reaching an older `createdAtMillis` row; no lower-bound filter is known.
 - Normalize only Epic Games Store merchant/marketplace rows. The endpoint can also return Fab/Unreal marketplace orders; retain those only as raw private evidence.
 - Rows can expose exact `offerId` and `namespace`. Import canonical rows as `store: "epic"` + exact offer `id` + `owned`/`exact-id`; fall back to labelled title-only rows if IDs disappear.
 - Exclude gift-recipient rows. Treat item amounts as endpoint provenance because pre-promotion/free-claim amounts are not current prices. Refund/revocation state is not reliably exposed.
@@ -540,7 +557,7 @@ Epic Games Store:
 itch.io:
 
 - Use the signed-in `https://itch.io/my-purchases` tab. The observed acquisition contract is explicit HTML pagination at `/my-purchases?page=<n>` with a next-page link; fetch serially inside the existing page until an empty/no-next page.
-- Rows are `.game_cell[data-game_id]`; exact numeric IDs are preferred. Rows expose title, creator, image, project URL and grouped acquisition-date headers. Carry grouped dates forward across rows and page boundaries.
+- Rows are `.game_cell[data-game_id]`; exact numeric IDs are preferred. Rows expose title, creator, image, project URL and grouped acquisition-date headers. Carry grouped dates forward across rows and page boundaries. The default page order is reverse-chronological acquisition order; incremental scans re-scan the checkpoint date because rows are date-only and may duplicate/repeat.
 - Download links contain per-user `/download/<token>` material. Strip that suffix in-page and never export it; retain only canonical project URLs.
 - itch rows are heterogeneous games/asset packs/tabletop/documents/tools and do not expose reliable content type. Preserve that uncertainty. Import rows as `store: "itch"` ownership evidence for cross-store suppression.
 - itch is not a server-side sale-ingestion source. Evaluate itch bundles only when the future Humble/Fanatical-style bundle layer is designed.
@@ -549,7 +566,7 @@ Amazon Luna / Prime Gaming claims:
 
 - Use the signed-in `https://luna.amazon.co.uk/claims/my-collection` tab. This is distinct from the Luna cloud-streaming library.
 - The React page posts `ClaimsContextQuery` to same-origin `/graphql?nonce=<random>`. Use a lean projection inside the page; do not request/export destination account names, claim codes, deep links, CSRF tokens or continuation tokens.
-- Year filters are reverse-chronological entry points. Start from a future January 1 `endDate` cutoff and follow `nextToken` serially until absent.
+- Year filters are reverse-chronological entry points. Start from a future January 1 `endDate` cutoff and follow `nextToken` serially until absent or a successful empty page is reached; the API can emit a continuation token even for an empty/exhausted page. `endDate` is accepted but `startDate` is not a valid lower-bound filter; incremental scans stop locally after re-scanning checkpoint-time overlap and reaching older `orderCreationDate` rows.
 - Claims expose exact `amzn1.pg.order/item/offer/game` IDs, dates, order/delivery state, destination/redemption routing, platforms, publisher and images.
 - Treat rows as claim/acquisition evidence, not a live entitlement ledger. External Epic/GOG/Blizzard-style deliveries should be cross-checked against those libraries; direct Amazon Games App entitlements have unverified access persistence. Do not treat in-game content as proof of base-game ownership.
 - Luna/Prime Gaming is not a Deals ingestion source.
@@ -559,12 +576,13 @@ PlayStation:
 - `library.playstation.com/recently-purchased/1` uses 24-row native pages. Card React props expose `productId`, `titleId`, platform, membership and entitlement flags. Key variants as `productId + titleId + platform`.
 - `membership=NONE` is direct-purchase evidence; `membership=PS_PLUS` should normally be `subscription`.
 - Network capture may show little or no API traffic because rows are embedded/cached/client-navigated. Do not guess or replay GraphQL.
+- `recently-purchased` is observed newest-first but rows lack purchase dates. Incremental scans use exact row-key overlap only as a weak additive heuristic; periodic full scans are the reconciliation mechanism.
 
 Nintendo:
 
 - `ec.nintendo.com/my/transactions/1` exposes ten transactions per page but only two years of account activity.
 - Extract rendered React `transactionHistoryFragment` data; do not copy/replay the initial GraphQL URL because it can contain an `idToken`.
-- Transactions have exact transaction IDs but not storefront product IDs. Keep raw platform codes (`HAC`, `BEE`) and use title-only matching unless the user separately supplies IDs.
+- Transactions have exact transaction IDs but not storefront product IDs. Keep raw platform codes (`HAC`, `BEE`) and use title-only matching unless the user separately supplies IDs. Transactions are reverse-chronological with ISO datetimes; incremental scans stop after checkpoint-time overlap reaches an older transaction.
 - Offline catalogues can resolve some title-only rows through exact normalized titles or explicit curated aliases. Leave the rest title-only/unresolved; do not infer IDs from numeric prefixes or approximate names.
 
 TrueAchievements:
@@ -573,6 +591,7 @@ TrueAchievements:
 - Export may be pro-gated. Use the page's native AJAX pagination and rendered table rows only; do not copy/replay `executeformfunction` requests outside the browser.
 - Owned/Games with Gold labels are durable-ownership evidence for suppression; Game Pass/EA Play-style labels are subscription/access evidence; earned achievements corroborate play. These rows must not override first-party exact-ID evidence or become product-ID claims.
 - TA trailing parenthetical platform/region/year labels are achievement-list disambiguators. Strip them only for canonical title comparison, retain raw title/platform metadata, and import TA rows only where they add titles not already evidenced by first-party store data.
+- TA sort controls such as date started/completed, last unlock and last scanned are activity ordering, not acquisition ordering. Use full scans only.
 
 ## 14. Machine layer for user-controlled local agents
 
@@ -581,21 +600,24 @@ There is no settled universal standard for page-level agent instructions. This p
 1. `llms:description` and `llms:instructions` meta hints;
 2. `<link rel="describedby" href="llms.txt">`;
 3. inline `<script type="text/llms.txt">` bootstrap in the page head;
-4. generated `llms.txt` and `agent-instructions.md`;
-5. `ownership.schema.json`;
-6. `agent/local-agent/index.json` plus exact `.mjs.txt` reference collector copies;
-7. scoped `<script type="text/llms.txt" data-agent-scope="...">` blocks beside relevant route controls;
-8. comments in `assets/library.js`, `assets/view.js`, `assets/library-view.js`, `assets/agent-api.js`;
-9. formal browser API `window.dealsAgent`.
+4. generated `llms.txt` and a concise `agent-instructions.md` task router;
+5. `agent/index.json`, the machine-readable resource graph linking task-specific documents by concern;
+6. `ownership.schema.json`;
+7. task-specific deployed documents under `agent/` for library import, browser API, CDP operation, matching and narrow lookup tasks;
+8. `agent/local-agent/index.json` plus exact `.mjs.txt` reference collector copies and source-specific `guides/*.md` acquisition contracts;
+9. scoped `<script type="text/llms.txt" data-agent-scope="...">` blocks beside relevant route controls;
+10. comments in `assets/library.js`, `assets/view.js`, `assets/library-view.js`, `assets/agent-api.js`;
+11. formal browser API `window.dealsAgent`.
 
-The human UI should not expose a wall of machine instructions. It only needs to tell humans that they can point a local IDE/browser agent at the site. Machine consumers can discover details from source HTML.
+The human UI should not expose a wall of machine instructions. It only needs to tell humans that they can point a local IDE/browser agent at the site. Machine consumers can discover details from source HTML. `agent-instructions.md` is deliberately an index/router, not a combined prompt. Source-specific endpoint details belong in the paired `scripts/local-agent/guides/*.md` file and collector implementation; browser/API/matching details belong in their own `docs/agents/*.md` sources. Build validation rejects endpoint detail leaking back into the entrypoint.
 
-`agent/local-agent/index.json` is the machine-readable index for standalone Node.js/CDP ownership collectors. The build copies `scripts/local-agent/*.mjs` byte-for-byte as `.mjs.txt` artifacts with hashes. They are reference implementations for a user-controlled IDE/agent operating on external storefront/account pages. They are not loaded by the Deals client, must not be moved into `src/assets/`, and must never include one user's account names, owned titles, private output paths or collected rows.
+`agent/local-agent/index.json` is the machine-readable index for standalone Node.js/CDP ownership collectors. The build copies `scripts/local-agent/*.mjs` byte-for-byte as `.mjs.txt` artifacts with hashes, copies `scripts/local-agent/guides/*.md` beside them, and links each collector entry to its guide. They are reference implementations for a user-controlled IDE/agent operating on external storefront/account pages. They are not loaded by the Deals client, must not be moved into `src/assets/`, and must never include one user's account names, owned titles, private output paths or collected rows.
 
 `window.dealsAgent` is frozen and has `apiVersion: 'bobdavies.deals/agent-api/v1'`. Methods:
 
 ```js
 await window.dealsAgent.instructions()
+await window.dealsAgent.agentIndex()
 await window.dealsAgent.schema()
 await window.dealsAgent.manifest()
 await window.dealsAgent.summary()

@@ -8,7 +8,8 @@
 //
 // Discovery contract:
 //   window.dealsAgent.apiVersion === 'bobdavies.deals/agent-api/v1'
-//   await window.dealsAgent.instructions() -> agent-instructions.md text
+//   await window.dealsAgent.instructions() -> concise agent-instructions.md router text
+//   await window.dealsAgent.agentIndex() -> machine-readable resource graph
 //   await window.dealsAgent.schema() -> ownership JSON schema
 //   await window.dealsAgent.importState(objectOrJsonText, { source, merge })
 //   await window.dealsAgent.setDealState(dealKey, stateOrNull)
@@ -208,6 +209,10 @@ async function instructions() {
   return response.text();
 }
 
+async function agentIndex() {
+  return fetchJson(new URL('../agent/index.json', import.meta.url), { cache: 'no-cache' });
+}
+
 async function schema() {
   return fetchJson(new URL('../ownership.schema.json', import.meta.url), { cache: 'no-cache' });
 }
@@ -256,6 +261,7 @@ export function installAgentApi() {
   window.dealsAgent = Object.freeze({
     apiVersion: 'bobdavies.deals/agent-api/v1',
     instructions,
+    agentIndex,
     schema,
     manifest,
     items,

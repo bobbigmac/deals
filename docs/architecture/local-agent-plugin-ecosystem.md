@@ -119,6 +119,9 @@ These collectors share a strict execution model:
 - never copy cookies/tokens/payment details or replay session-credentialed URLs outside the page;
 - pace serial pagination and stop on bot/login/challenge failures;
 - write personal output only to the user's selected private directory as raw/data/state/report artifacts;
+- record private checkpoint metadata where the storefront exposes trustworthy ordering/date/ID evidence, then scan newest-first only until that checkpoint on later runs and merge additions/overlap into the prior baseline;
+- keep `scanMode` distinct in validation: an incremental checkpoint scan is not fresh full-library evidence and must never retire absent rows;
+- use full scans for mutable access/state surfaces or when no acquisition ordering exists, rather than inventing watermarks from activity, playtime, install state or alphabetical order;
 - remain generic in the public repo: no operator account names, owned titles, personal counts or private paths.
 
 GOG, Epic, itch.io and Amazon Luna/Prime Gaming are currently ownership/evidence-only integrations. Their exact IDs and claim/acquisition rows are useful for cross-store suppression even though the public Deals backend does not scan those storefronts for sales. If GOG or Epic becomes a deal source later, that is a separate backend-source evaluation with endpoint provenance, planner TTL/backoff, cache validation and region/currency tests; do not reuse a user-session ownership collector as public deal ingestion. itch belongs in the future bundle-source evaluation rather than ordinary sale scanning. Luna claims are acquisition evidence with access-persistence caveats, not a live entitlement ledger.

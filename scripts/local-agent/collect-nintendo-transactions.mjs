@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { appendJsonl, PageSession, sleep, jitter, stamp, writeJsonAtomic, abortSignalFromProcess, outputRootFromArgv } from './cdp.mjs';
+import { appendJsonl, PageSession, sleep, jitter, stamp, writeJsonAtomic, abortSignalFromProcess, outputRootFromArgv, readJson } from './cdp.mjs';
+import { buildCheckpoint, incrementalStateBlock, mergeKeyedRows, resolveIncrementalPlan } from './incremental.mjs';
 
 const ROOT = outputRootFromArgv();
 const args = new Map();
@@ -17,6 +18,7 @@ const rawFile = `${ROOT}/raw/nintendo-transactions-${runId}.json`;
 const dataFile = `${ROOT}/data/nintendo-transactions.json`;
 const stateFile = `${ROOT}/state/nintendo-transactions-state.json`;
 const eventsFile = `${ROOT}/reports/nintendo-transactions-events.jsonl`;
+const incrementalPlan = resolveIncrementalPlan({ args, stateFile });
 
 function logEvent(event) {
   const row = { at: new Date().toISOString(), ...event };
@@ -133,7 +135,7 @@ const extractExpression = `(() => {
     }
   }
   const uniqueRows = [...new Map(rows.map((row) => [row.transactionId, row])).values()];
-  const text = document.body?.textContent || '';
+  const text = document.body?.innerText || document.body?.textContent || '';
   const transactionLabel = (text.match(/Transactions\\s+[0-9]+-[0-9]+\\/[0-9]+/) || [null])[0];
   const countMatch = transactionLabel?.match(/\\/([0-9]+)$/);
   const pagePart = location.pathname.split('/').filter(Boolean).at(-1);
@@ -163,12 +165,14 @@ function mergeTransactions(items, rows) {
   for (const row of rows || []) {
     if (!row.transactionId) continue;
     const key = String(row.transactionId);
-    if (!items.has(key)) {
-      items.set(key, { source: 'nintendo-transactions', key, ...row });
-      added++;
-    }
+    if (!items.has(key)) added++;
+    items.set(key, { source: 'nintendo-transactions', key, ...row });
   }
   return { added };
+}
+
+function transactionKey(row) {
+  return row?.transactionId ? `transaction:${row.transactionId}` : null;
 }
 
 function platformName(code) {
@@ -209,7 +213,8 @@ async function evaluateWhenReady(session, expression, timeoutMs = 12000) {
   while (Date.now() - started < timeoutMs) {
     try {
       const value = await session.evaluate(expression);
-      if (value?.readyState === 'complete' && Array.isArray(value.transactions)) return value;
+      const meaningful = value?.transactions?.length || value?.transactionLabel || botOrSessionWarning(value?.textPreview);
+      if (value?.readyState === 'complete' && Array.isArray(value.transactions) && meaningful) return value;
     } catch (error) {
       lastError = error;
     }
@@ -256,7 +261,18 @@ const raw = {
   finishedAt: null,
 };
 
+let previousTransactions = [];
+if (incrementalPlan.mode === 'incremental') {
+  const previousData = readJson(incrementalPlan.previous.state?.dataFile || dataFile, null);
+  previousTransactions = Array.isArray(previousData?.transactions) ? previousData.transactions : [];
+  if (!previousTransactions.length) {
+    incrementalPlan.mode = 'full';
+    incrementalPlan.fallbackReason = 'previous-data-missing';
+  }
+}
 const transactions = new Map();
+mergeTransactions(transactions, previousTransactions);
+const scannedRows = [];
 const seenPages = new Map();
 let stoppedReason = 'completed';
 let totalPages = null;
@@ -283,8 +299,18 @@ if (botOrSessionWarning(first.textPreview)) throw new Error(`Nintendo page shows
 logEvent({ event: 'initial-inspection', href: first.href, activePage: first.activePage, transactionLabel: first.transactionLabel, rows: first.transactions.length, firstRows: first.transactions.slice(0, 3).map((row) => ({ title: row.title, type: row.transactionType, itemType: row.itemType, platform: row.labelPlatform })) });
 
 if (first.activePage !== 1) {
-  await clickAndWait(session, `(()=>{const b=[...document.querySelectorAll('button')].find(x=>(x.textContent||'').trim()==='1'&&!x.disabled);if(b)b.click();return !!b})()`, 1);
-  await sleep(jitter(1000, 600));
+  const firstPageUrl = new URL('/my/transactions/1', session.target.url).toString();
+  logEvent({ event: 'navigate-first-page', fromPage: first.activePage || null, url: firstPageUrl });
+  await session.navigate(firstPageUrl);
+  const started = Date.now();
+  let settled = null;
+  while (Date.now() - started < 15000) {
+    await sleep(600);
+    try { settled = await evaluateWhenReady(session, extractExpression, 3000); } catch {}
+    if ((settled?.activePage || 0) === 1) break;
+  }
+  if ((settled?.activePage || 0) !== 1) throw new Error(`Could not return Nintendo transaction tab to page 1; observed page ${settled?.activePage || 'unknown'}`);
+  await sleep(jitter(900, 500));
 }
 
 for (let pageIndex = 0; pageIndex < maxPages; pageIndex++) {
@@ -299,6 +325,7 @@ for (let pageIndex = 0; pageIndex < maxPages; pageIndex++) {
   const activePage = page.activePage || pageIndex + 1;
   expectedTotal ||= page.totalCount;
   totalPages ||= expectedTotal ? Math.ceil(expectedTotal / 10) : null;
+  scannedRows.push(...(page.transactions || []));
   const merge = mergeTransactions(transactions, page.transactions);
   const network = session.networkSince(beforeNetwork);
   const sample = {
@@ -319,6 +346,13 @@ for (let pageIndex = 0; pageIndex < maxPages; pageIndex++) {
   if (activePage <= 3) raw.probePages.push(sample);
   logEvent({ event: 'page-sample', ...sample });
   checkpoint('running');
+
+  if (incrementalPlan.mode === 'incremental'
+    && incrementalPlan.checkpoint?.newestObservedAt
+    && page.transactions.some((row) => row.datetime && row.datetime < incrementalPlan.checkpoint.newestObservedAt)) {
+    stoppedReason = 'reached-incremental-checkpoint';
+    break;
+  }
 
   const networkSummary = summarizeNetwork(session);
   const severe = networkSummary.failures.find((failure) => failure.status === 429 || failure.status === 403 || failure.status === 418);
@@ -366,18 +400,44 @@ raw.finishedAt = new Date().toISOString();
 raw.stoppedReason = stoppedReason;
 raw.network = summarizeNetwork(session);
 raw.networkRecords = session.exportNetworkRecords();
-const transactionList = [...transactions.values()].sort((a, b) => Number(b.transactionId) - Number(a.transactionId));
+const transactionList = [...transactions.values()].sort((a, b) => String(b.datetime || '').localeCompare(String(a.datetime || '')) || Number(b.transactionId) - Number(a.transactionId));
+const merge = incrementalPlan.mode === 'incremental' ? mergeKeyedRows(scannedRows, previousTransactions, transactionKey) : null;
+if (merge) merge.mergedRows = transactionList.length;
+const fullScanComplete = expectedTotal != null && transactionList.length >= expectedTotal && /^completed/.test(stoppedReason);
+const incrementalComplete = incrementalPlan.mode === 'incremental' && stoppedReason === 'reached-incremental-checkpoint' && transactionList.length > 0;
 raw.validation = {
   expectedTotal,
   totalPages,
+  scanMode: incrementalPlan.mode,
   pagesCollected: seenPages.size,
+  scannedTransactions: scannedRows.length,
+  previousTransactions: previousTransactions.length,
   transactionCount: transactionList.length,
   uniqueTitles: new Set(transactionList.map((row) => `${row.labelPlatform}|${row.itemType}|${row.title}`)).size,
   transactionTypeCounts: countBy(transactionList, (row) => row.transactionType || 'unknown'),
   itemTypeCounts: countBy(transactionList, (row) => row.itemType || 'unknown'),
   platformCounts: countBy(transactionList, (row) => row.labelPlatform || 'none'),
-  complete: expectedTotal != null && transactionList.length >= expectedTotal && /^completed/.test(stoppedReason),
+  complete: fullScanComplete || incrementalComplete,
 };
+const checkpointMetadata = buildCheckpoint({
+  source: 'nintendo-transactions',
+  scanMode: incrementalPlan.mode,
+  rows: transactionList,
+  keyOf: transactionKey,
+  titleOf: (row) => row.title || null,
+  timeOf: (row) => row.datetime || null,
+  ordering: {
+    field: 'datetime',
+    direction: 'descending',
+    parameter: '/my/transactions/<page>; no exposed sort control, observed transaction-date descending',
+    reliability: 'observed-page-order-with-exact-iso-datetime',
+    stopRule: 'scan newest-first until a row older than checkpoint.newestObservedAt is reached; equal-time rows are rescanned as overlap',
+  },
+  previousCheckpoint: incrementalPlan.checkpoint,
+  mergedRowCount: transactionList.length,
+  stopReason: stoppedReason,
+  notes: ['The visible account surface only covers roughly two years. Incremental merging deliberately preserves older previously collected transaction evidence while scanning only the newly visible head of the ledger.'],
+});
 writeJsonAtomic(rawFile, { ...raw, transactions: transactionList });
 
 const titles = deriveTitles(transactions);
@@ -397,6 +457,13 @@ writeJsonAtomic(dataFile, {
     transactionTypeCounts: raw.validation.transactionTypeCounts,
     itemTypeCounts: raw.validation.itemTypeCounts,
     platformCounts: raw.validation.platformCounts,
+    incremental: {
+      mode: incrementalPlan.mode,
+      requested: incrementalPlan.requested,
+      fallbackReason: incrementalPlan.fallbackReason,
+      merge,
+      checkpoint: checkpointMetadata,
+    },
   },
   validation: raw.validation,
   transactions: transactionList,
@@ -410,6 +477,12 @@ writeJsonAtomic(stateFile, {
   rawFile,
   dataFile,
   validation: raw.validation,
+  incremental: incrementalStateBlock({
+    plan: incrementalPlan,
+    checkpoint: checkpointMetadata,
+    merge,
+    implementation: '/my/transactions/<page>; stop on first datetime older than checkpoint.newestObservedAt',
+  }),
 });
 logEvent({ event: 'finished', stoppedReason, validation: raw.validation, rawFile, dataFile });
 session.close();

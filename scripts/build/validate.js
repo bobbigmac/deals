@@ -43,7 +43,7 @@ export function validateDist(distRoot, manifest) {
     if (!files.includes(file)) errors.push(`manifest target missing: ${file}`);
     if (!/\.[0-9a-f]{16}\.json$/.test(file)) errors.push(`manifest target is not content-addressed: ${file}`);
   }
-  for (const required of ['data/manifest.json', 'ownership.schema.json', 'agent-instructions.md', 'llms.txt', 'agent/local-agent/index.json', 'agent/local-agent/cdp.mjs.txt', 'agent/local-agent/collect-gog-library.mjs.txt', 'agent/local-agent/collect-epic-transactions.mjs.txt', 'agent/local-agent/collect-itch-library.mjs.txt', 'agent/local-agent/collect-luna-claims.mjs.txt', 'assets/app.js', 'assets/agent-api.js', 'assets/library-view.js', 'assets/style.css', 'assets/fonts/libre-franklin-latin.woff2', 'assets/fonts/bricolage-grotesque-latin.woff2', 'library/index.html', 'settings/index.html', 'og/index.jpg', 'og/library.jpg', 'og/settings.jpg']) {
+  for (const required of ['data/manifest.json', 'ownership.schema.json', 'agent-instructions.md', 'llms.txt', 'agent/index.json', 'agent/library-import.md', 'agent/browser-api.md', 'agent/browser-cdp.md', 'agent/matching.md', 'agent/catalogue-lookups.md', 'agent/xbox-review-lookup.md', 'agent/local-agent/index.json', 'agent/local-agent/guides/README.md', 'agent/local-agent/guides/gog.md', 'agent/local-agent/guides/epic.md', 'agent/local-agent/guides/itch.md', 'agent/local-agent/guides/amazon-luna.md', 'agent/local-agent/cdp.mjs.txt', 'agent/local-agent/incremental.mjs.txt', 'agent/local-agent/collect-gog-library.mjs.txt', 'agent/local-agent/collect-epic-transactions.mjs.txt', 'agent/local-agent/collect-itch-library.mjs.txt', 'agent/local-agent/collect-luna-claims.mjs.txt', 'assets/app.js', 'assets/agent-api.js', 'assets/library-view.js', 'assets/style.css', 'assets/fonts/libre-franklin-latin.woff2', 'assets/fonts/bricolage-grotesque-latin.woff2', 'library/index.html', 'settings/index.html', 'og/index.jpg', 'og/library.jpg', 'og/settings.jpg']) {
     if (!files.includes(required)) errors.push(`required output missing: ${required}`);
   }
   if (files.includes('library/index.html')) {
@@ -65,9 +65,52 @@ export function validateDist(distRoot, manifest) {
   }
   if (files.includes('agent-instructions.md')) {
     const instructions = fs.readFileSync(path.join(distRoot, 'agent-instructions.md'), 'utf8');
-    for (const needle of ['window.dealsAgent', 'Purchase History.json', 'Google Play Store', 'steamapps/appmanifest_', 'Runtime.evaluate', 'getFilteredProducts', 'ajaxGetOrderHistory', 'my-purchases?page', 'ClaimsContextQuery', 'agent/local-agent/index.json']) {
-      if (!instructions.includes(needle)) errors.push(`agent instructions missing required guidance: ${needle}`);
+    for (const needle of ['./agent/library-import.md', './agent/browser-api.md', './agent/browser-cdp.md', './agent/matching.md', './agent/local-agent/index.json']) {
+      if (!instructions.includes(needle)) errors.push(`agent entrypoint missing resource link: ${needle}`);
     }
+    for (const leakedDetail of ['getFilteredProducts', 'ajaxGetOrderHistory', 'ClaimsContextQuery', 'steamapps/appmanifest_', 'Purchase History.json']) {
+      if (instructions.includes(leakedDetail)) errors.push(`agent entrypoint has regressed into a source-specific dumping ground: ${leakedDetail}`);
+    }
+  }
+  if (files.includes('agent/index.json')) {
+    const agentIndex = JSON.parse(fs.readFileSync(path.join(distRoot, 'agent/index.json'), 'utf8'));
+    for (const document of agentIndex.documents || []) {
+      if (!files.includes(document.file)) errors.push(`agent index links missing document: ${document.file}`);
+    }
+    if (agentIndex.entrypoints?.localAgentReference !== 'agent/local-agent/index.json') errors.push('agent index does not link the local-agent reference index');
+  }
+  if (files.includes('agent/local-agent/index.json')) {
+    const localIndex = JSON.parse(fs.readFileSync(path.join(distRoot, 'agent/local-agent/index.json'), 'utf8'));
+    for (const entry of (localIndex.files || []).filter((item) => item.executableName?.startsWith('collect-'))) {
+      if (!entry.guide) errors.push(`collector entry missing paired acquisition guide: ${entry.executableName}`);
+      else if (!files.includes(entry.guide)) errors.push(`collector guide missing from output: ${entry.guide}`);
+      if (!entry.incrementalSupport?.level) errors.push(`collector entry missing incremental support metadata: ${entry.executableName}`);
+    }
+    const guideText = (name) => fs.readFileSync(path.join(distRoot, 'agent/local-agent/guides', name), 'utf8');
+    const guideNeedles = [
+      ['steam.md', 'steamapps/appmanifest_'],
+      ['google-play.md', 'Purchase History.json'],
+      ['gog.md', 'getFilteredProducts'],
+      ['epic.md', 'ajaxGetOrderHistory'],
+      ['itch.md', 'my-purchases?page'],
+      ['amazon-luna.md', 'ClaimsContextQuery']
+    ];
+    for (const [guide, needle] of guideNeedles) {
+      const file = `agent/local-agent/guides/${guide}`;
+      if (files.includes(file) && !guideText(guide).includes(needle)) errors.push(`acquisition guide ${guide} missing required contract: ${needle}`);
+    }
+    for (const guide of ['steam.md', 'google-play.md', 'gog.md', 'epic.md', 'itch.md', 'amazon-luna.md', 'xbox-microsoft.md', 'playstation.md', 'nintendo.md', 'trueachievements.md']) {
+      const file = `agent/local-agent/guides/${guide}`;
+      if (files.includes(file) && !guideText(guide).includes('## Incremental collection')) errors.push(`acquisition guide ${guide} missing incremental collection contract`);
+    }
+  }
+  if (files.includes('agent/browser-api.md')) {
+    const browserApi = fs.readFileSync(path.join(distRoot, 'agent/browser-api.md'), 'utf8');
+    if (!browserApi.includes('window.dealsAgent')) errors.push('browser API document missing window.dealsAgent contract');
+  }
+  if (files.includes('agent/browser-cdp.md')) {
+    const cdp = fs.readFileSync(path.join(distRoot, 'agent/browser-cdp.md'), 'utf8');
+    if (!cdp.includes('Runtime.evaluate')) errors.push('browser CDP document missing Runtime.evaluate contract');
   }
   if (files.includes('ownership.schema.json')) {
     const schema = JSON.parse(fs.readFileSync(path.join(distRoot, 'ownership.schema.json'), 'utf8'));

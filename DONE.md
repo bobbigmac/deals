@@ -32,3 +32,14 @@
 - Document GOG/Epic acquisition contracts, evidence limits and future storefront-deals adapter boundaries in generated agent instructions and architecture docs
 - Add GOG/Epic storefront labels/colors for local library presentation and include them in canonical schema examples
 - Validate collector normalizers, artifact publication, syntax, tests and static build
+
+## Incremental ownership collection
+
+- Add shared private checkpoint/scan-mode/merge helpers so supported collectors resume newest-first instead of re-ingesting whole libraries by default
+- Implement exact-ID/date checkpoint scanning for Epic, itch.io, Amazon Luna/Prime Gaming, Nintendo transactions and Microsoft order history, with equal-date rows treated as overlap rather than skipped
+- Implement weak exact-key-overlap incremental scanning for GOG and PlayStation while documenting that these scans cannot reconcile removals, subscription transitions or hidden/state movement
+- Keep Steam, TrueAchievements and the Xbox web access library explicitly full-scan/current-state because their collected surfaces do not expose trustworthy acquisition ordering
+- Merge incremental rows into the prior normalized baseline, preserve older window-limited evidence, fall back to full scans when baseline/checkpoint evidence is missing, and prevent incremental absence from being treated as revocation
+- Navigate Nintendo/PlayStation tabs back to their first acquisition page before scanning and reset Microsoft order history before using its internal continuation scroller
+- Document scan-mode semantics, periodic full-scan requirements and per-source checkpoint strength in AGENTS.md, collector guides, local-agent README, machine reference metadata and library-import instructions
+- Validate with 58/58 tests, clean syntax checks, static build and zero build-validation errors/warnings; live-validated PlayStation incremental overlap against a temporary private baseline and hardened Nintendo expired-session detection

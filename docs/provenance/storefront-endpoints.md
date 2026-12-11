@@ -16,7 +16,7 @@ Observations are from 2026-12-10 unless otherwise stated. Requests were anonymou
 
 ## User-library evidence surfaces
 
-The endpoints above are anonymous/public sale-discovery surfaces. User-owned-library acquisition is a separate problem and must not be converted into contextless server-side scraping. The operational recipes are embedded in the generated `agent-instructions.md` machine layer; the source template is `scripts/build/render-misc.js`, and `AGENTS.md` records the non-negotiable evidence boundaries.
+The endpoints above are anonymous/public sale-discovery surfaces. User-owned-library acquisition is a separate problem and must not be converted into contextless server-side scraping. The operational recipes live beside the standalone collectors in `scripts/local-agent/guides/*.md` and are published through the machine layer under `agent/local-agent/guides/`; `AGENTS.md` records the non-negotiable evidence boundaries.
 
 Validated browser-session surfaces:
 
@@ -26,6 +26,10 @@ Validated browser-session surfaces:
 - Nintendo transactions: `https://ec.nintendo.com/my/transactions/1` — ten rows per page, visible two-year window, React transaction fragments, no storefront product IDs. GraphQL URLs can carry `idToken` values and must not be copied or replayed.
 - Steam account games: `https://steamcommunity.com/id/<vanity>/games?tab=all` — virtualized UI but full in-page games array with exact app IDs. Do not replay protobuf-shaped client endpoints outside the page.
 - Google Play: Google Takeout limited to Google Play Store purchase history is the repeatable path; existing saved library/order HTML can be parsed offline when available.
+- GOG library: `https://www.gog.com/en/account` — the Angular library's own `getFilteredProducts` endpoint exposes exact numeric product IDs in visible and hidden partitions.
+- Epic transactions: `https://accounts.epicgames.com/account/transactions/purchases?productName=egs` — `ajaxGetOrderHistory` exposes Epic purchase/free-claim rows, often with exact `offerId`/`namespace`; transaction evidence is not a live entitlement ledger.
+- itch.io purchases: `https://itch.io/my-purchases` — explicit HTML pagination exposes exact numeric `data-game_id` values for heterogeneous bought/claimed/gift projects. User-specific download tokens must be stripped in-page.
+- Amazon Luna/Prime Gaming claims: `https://luna.amazon.co.uk/claims/my-collection` — a lean in-session `ClaimsContextQuery` exposes exact `amzn1.pg` claim/item/offer/game IDs and delivery-routing metadata. Claim evidence is not a live entitlement ledger and access persistence is not uniformly proven.
 - TrueAchievements collection: `https://www.trueachievements.com/gamer/<gamertag>/gamecollection` — title-level ownership/access evidence through native AJAX pagination, not receipt proof and not a first-party entitlement source. Owned/Games with Gold labels can suppress as ownership; Game Pass/EA Play-style labels are access.
 
 Common constraints: use the user's existing browser tab; serial pacing; capture network only as provenance; never persist cookies, authorization headers, bearer/id tokens or replayable session URLs; stop on 401/403/418/429, CAPTCHA/bot checks, unusual redirects or repeated network failure.

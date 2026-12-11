@@ -3,6 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { appendJsonl, PageSession, stamp, writeJsonAtomic, abortSignalFromProcess, outputRootFromArgv, parseArgs, readJson } from './cdp.mjs';
 import { countBy, summarizeNetworkRecords } from './ownership-utils.mjs';
+import { buildCheckpoint, incrementalStateBlock, mergeKeyedRows, resolveIncrementalPlan } from './incremental.mjs';
 
 const SOURCE_URL = 'https://www.gog.com/en/account';
 const ENDPOINT = '/account/getFilteredProducts';
@@ -29,10 +30,10 @@ function readinessExpression() {
   })()`;
 }
 
-function scanExpression({ maxPages, probePages, delayMs }) {
+function scanExpression({ maxPages, probePages, delayMs, boundaryProductIds = [] }) {
   return `(async()=>{
     const sleep=(ms)=>new Promise((resolve)=>setTimeout(resolve,ms));
-    const options=${JSON.stringify({ maxPages, probePages, delayMs })};
+    const options=${JSON.stringify({ maxPages, probePages, delayMs, boundaryProductIds })};
     async function fetchKind(hiddenFlag){
       const pages=[];
       let expectedPages=null;
@@ -56,10 +57,13 @@ function scanExpression({ maxPages, probePages, delayMs }) {
           products:data.products||[],
         });
         expectedPages=data.totalPages||0;
+        if(options.boundaryProductIds.length&&(data.products||[]).some((product)=>options.boundaryProductIds.includes(String(product.id)))){
+          return {pages,expectedPages,stopReason:'reached-incremental-checkpoint',truncated:false};
+        }
         if(page>=expectedPages)break;
         await sleep(options.delayMs+Math.floor(Math.random()*180));
       }
-      return {pages,expectedPages,truncated:!!options.probePages&&(options.probePages<(expectedPages||0))};
+      return {pages,expectedPages,stopReason:'completed-pages',truncated:!!options.probePages&&(options.probePages<(expectedPages||0))};
     }
     return {visible:await fetchKind(0),hidden:await fetchKind(1)};
   })()`;
@@ -69,11 +73,28 @@ function pagesFor(capture, kind) {
   return capture?.result?.[kind]?.pages || capture?.[kind]?.pages || [];
 }
 
-export function normalizeGogCapture(capture, { capturedAt = null } = {}) {
+function productsFor(capture, kind) {
+  const mergedKey = kind === 'visible' ? 'mergedVisibleProducts' : 'mergedHiddenProducts';
+  if (Array.isArray(capture?.[mergedKey])) return capture[mergedKey];
+  return pagesFor(capture, kind).flatMap((page) => page.products || []);
+}
+
+function productKey(product) {
+  return product?.id != null ? `product:${product.id}` : null;
+}
+
+export function normalizeGogCapture(capture, {
+  capturedAt = null,
+  visibleProductsOverride = null,
+  hiddenProductsOverride = null,
+  scanMode = 'full',
+} = {}) {
   const visiblePages = pagesFor(capture, 'visible');
   const hiddenPages = pagesFor(capture, 'hidden');
-  const visibleProducts = visiblePages.flatMap((page) => page.products || []);
-  const hiddenProducts = hiddenPages.flatMap((page) => page.products || []);
+  const scannedVisibleProducts = visiblePages.flatMap((page) => page.products || []);
+  const scannedHiddenProducts = hiddenPages.flatMap((page) => page.products || []);
+  const visibleProducts = visibleProductsOverride || scannedVisibleProducts;
+  const hiddenProducts = hiddenProductsOverride || scannedHiddenProducts;
   const warnings = [];
   for (const [kind, result] of [['visible', capture?.result?.visible || capture?.visible], ['hidden', capture?.result?.hidden || capture?.hidden]]) {
     if (result?.error) warnings.push({ type: 'gog-page-error', kind, error: result.error });
@@ -118,10 +139,13 @@ export function normalizeGogCapture(capture, { capturedAt = null } = {}) {
   const hiddenTotal = hiddenPages[0]?.totalProducts ?? null;
   const visibleTotalPages = visiblePages[0]?.totalPages ?? null;
   const validation = {
+    scanMode,
     visibleReportedTotal: visibleTotal,
     visibleProducts: visibleProducts.length,
+    scannedVisibleProducts: scannedVisibleProducts.length,
     hiddenReportedTotal: hiddenTotal,
     hiddenProducts: hiddenProducts.length,
+    scannedHiddenProducts: scannedHiddenProducts.length,
     visiblePages: visiblePages.length,
     visibleTotalPages,
     hiddenPages: hiddenPages.length,
@@ -148,7 +172,7 @@ export function normalizeGogCapture(capture, { capturedAt = null } = {}) {
     coverage: {
       ...validation,
       notes: [
-        'The account library endpoint is the same endpoint the GOG account page uses for its paginated collection.',
+        'The account library endpoint is the same endpoint the GOG account page uses for its paginated collection. The UI explicitly exposes sort choices for title, purchase date, tags order and release date; the collector pins sortBy=date_purchased, which is newest-purchase-first in the observed endpoint. Rows do not expose the purchase date itself, so incremental scans use exact product-ID boundary overlap rather than a date cutoff.',
         'hiddenFlag=0 and hiddenFlag=1 are separate visible/hidden ownership partitions; both must be collected because hidden games are still owned.',
         'Rows expose exact numeric GOG product IDs and slugs; no per-game detail pages are needed for ownership import.',
         'The library row set is ownership evidence, but it does not expose purchase dates or current entitlement revocation detail.',
@@ -160,10 +184,13 @@ export function normalizeGogCapture(capture, { capturedAt = null } = {}) {
   };
 }
 
-async function collectLive({ args, outputRoot, runId, eventsFile }) {
+async function collectLive({ args, outputRoot, runId, eventsFile, incrementalPlan }) {
   const maxPages = Number(args.get('max-pages') || 50);
   const probePages = Number(args.get('probe-pages') || 0);
   const delayMs = Number(args.get('delay-ms') || 220);
+  const boundaryProductIds = incrementalPlan?.mode === 'incremental'
+    ? (incrementalPlan.checkpoint?.boundaryKeys || []).map((key) => String(key).replace(/^product:/, '')).filter(Boolean)
+    : [];
   const interrupted = abortSignalFromProcess('gog-library-collector');
   const session = await PageSession.open(args.get('match') || 'gog.com/en/account');
   await session.enableNetwork({ maxEvents: 2000 });
@@ -191,8 +218,11 @@ async function collectLive({ args, outputRoot, runId, eventsFile }) {
     stoppedReason: 'completed',
   };
   if (interrupted()) raw.stoppedReason = 'interrupted-before-scan';
-  else raw.result = await session.evaluate(scanExpression({ maxPages, probePages, delayMs }), Math.max(30000, (maxPages * 2 + 8) * 1000));
+  else raw.result = await session.evaluate(scanExpression({ maxPages, probePages, delayMs, boundaryProductIds }), Math.max(30000, (maxPages * 2 + 8) * 1000));
   raw.finishedAt = new Date().toISOString();
+  const resultStopReasons = [raw.result?.visible?.stopReason, raw.result?.hidden?.stopReason].filter(Boolean);
+  if (resultStopReasons.includes('reached-incremental-checkpoint')) raw.stoppedReason = 'reached-incremental-checkpoint';
+  else if (resultStopReasons.length) raw.stoppedReason = resultStopReasons[0];
   const records = session.exportNetworkRecords();
   raw.network = summarizeNetworkRecords(records, /gog\.com|gog-statics\.com/i);
   raw.networkRecords = records;
@@ -208,16 +238,102 @@ export async function main(argv = process.argv.slice(2)) {
   const dataFile = `${outputRoot}/data/gog-library.json`;
   const stateFile = `${outputRoot}/state/gog-library-state.json`;
   const eventsFile = `${outputRoot}/reports/gog-library-events.jsonl`;
+  const usingInput = !!args.get('input');
+  const incrementalPlan = usingInput
+    ? { requested: false, mode: 'full', checkpoint: null, previous: { state: null, checkpoint: null }, fallbackReason: 'normalizing-input-file' }
+    : resolveIncrementalPlan({ args, stateFile });
+  let previousVisible = [];
+  let previousHidden = [];
+  if (incrementalPlan.mode === 'incremental') {
+    const previousRaw = readJson(incrementalPlan.previous.state?.rawFile, null);
+    previousVisible = productsFor(previousRaw, 'visible');
+    previousHidden = productsFor(previousRaw, 'hidden');
+    if (!previousVisible.length) {
+      incrementalPlan.mode = 'full';
+      incrementalPlan.fallbackReason = 'previous-evidence-missing';
+    }
+  }
   let raw;
-  if (args.get('input')) {
+  if (usingInput) {
     raw = readJson(args.get('input'));
     if (!raw) throw new Error(`Could not read GOG capture input: ${args.get('input')}`);
     raw = { ...raw, runId: raw.runId || runId, stoppedReason: raw.stoppedReason || 'normalized-from-input' };
   } else {
-    raw = await collectLive({ args, outputRoot, runId, eventsFile });
+    raw = await collectLive({ args, outputRoot, runId, eventsFile, incrementalPlan });
   }
-  const normalized = normalizeGogCapture(raw, { capturedAt: raw.finishedAt || raw.capturedAt });
+
+  const scannedVisible = productsFor(raw, 'visible');
+  const scannedHidden = productsFor(raw, 'hidden');
+  let visibleMerge = null;
+  let hiddenMerge = null;
+  let visibleForNormalization = null;
+  let hiddenForNormalization = null;
+  let merge = null;
+  if (incrementalPlan.mode === 'incremental') {
+    visibleMerge = mergeKeyedRows(scannedVisible, previousVisible, productKey);
+    hiddenMerge = mergeKeyedRows(scannedHidden, previousHidden, productKey);
+    visibleForNormalization = visibleMerge.rows;
+    hiddenForNormalization = hiddenMerge.rows;
+    merge = {
+      visible: visibleMerge,
+      hidden: hiddenMerge,
+      scanRows: visibleMerge.scanRows + hiddenMerge.scanRows,
+      scanUniqueRows: visibleMerge.scanUniqueRows + hiddenMerge.scanUniqueRows,
+      previousRows: visibleMerge.previousRows + hiddenMerge.previousRows,
+      previousUniqueRows: visibleMerge.previousUniqueRows + hiddenMerge.previousUniqueRows,
+      overlapRows: visibleMerge.overlapRows + hiddenMerge.overlapRows,
+      mergedRows: visibleMerge.mergedRows + hiddenMerge.mergedRows,
+      newRows: visibleMerge.newRows + hiddenMerge.newRows,
+    };
+  }
+
+  const normalized = normalizeGogCapture(raw, {
+    capturedAt: raw.finishedAt || raw.capturedAt,
+    visibleProductsOverride: visibleForNormalization,
+    hiddenProductsOverride: hiddenForNormalization,
+    scanMode: incrementalPlan.mode,
+  });
+  const checkpointRows = visibleForNormalization || hiddenForNormalization
+    ? [...(visibleForNormalization || []), ...(hiddenForNormalization || [])]
+    : [...scannedVisible, ...scannedHidden];
+  const checkpoint = buildCheckpoint({
+    source: 'gog-library',
+    scanMode: incrementalPlan.mode,
+    rows: checkpointRows,
+    keyOf: productKey,
+    titleOf: (product) => product.title || null,
+    ordering: {
+      field: null,
+      direction: 'descending purchase date',
+      parameter: 'sortBy=date_purchased',
+      reliability: 'explicit-endpoint-sort-without-row-date-field',
+      stopRule: 'scan newest-purchase-first until any checkpoint boundary product ID appears; overlap rows are merged by exact numeric product ID',
+    },
+    previousCheckpoint: incrementalPlan.checkpoint,
+    mergedRowCount: merge?.mergedRows ?? checkpointRows.length,
+    stopReason: raw.stoppedReason || null,
+    notes: ['GOG rows do not expose purchase dates despite the endpoint supporting purchase-date ordering. Incremental scans are addition/update-oriented; periodic full scans are required to reconcile removals, hidden/visible partition moves outside the overlap and other library-state drift.'],
+  });
+  normalized.coverage.incremental = {
+    mode: incrementalPlan.mode,
+    requested: incrementalPlan.requested,
+    fallbackReason: incrementalPlan.fallbackReason,
+    merge,
+    checkpoint,
+  };
   raw.validation = normalized.validation;
+  if (merge) {
+    raw.scanEvidence = {
+      scanMode: incrementalPlan.mode,
+      scannedVisibleProducts: scannedVisible.length,
+      scannedHiddenProducts: scannedHidden.length,
+      previousRows: merge.previousRows,
+      overlapRows: merge.overlapRows,
+      mergedRows: merge.mergedRows,
+    };
+    raw.mergedVisibleProducts = visibleForNormalization;
+    raw.mergedHiddenProducts = hiddenForNormalization;
+  }
   writeJsonAtomic(rawFile, raw);
   writeJsonAtomic(dataFile, normalized);
   writeJsonAtomic(stateFile, {
@@ -227,6 +343,12 @@ export async function main(argv = process.argv.slice(2)) {
     rawFile,
     dataFile,
     validation: normalized.validation,
+    incremental: incrementalStateBlock({
+      plan: incrementalPlan,
+      checkpoint,
+      merge,
+      implementation: 'sortBy=date_purchased; stop when a checkpoint boundary product ID appears in either visible or hidden partition',
+    }),
   });
   logEvent(eventsFile, { event: 'finished', validation: normalized.validation, rawFile, dataFile });
   if (!normalized.validation.complete) process.exitCode = 2;

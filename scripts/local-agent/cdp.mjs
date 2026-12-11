@@ -190,6 +190,18 @@ export class PageSession {
     return this.cdp.evaluate(expression, timeoutMs);
   }
 
+  async navigate(url) {
+    await this.connect();
+    await this.cdp.call('Page.enable', {}, 10000);
+    return this.cdp.call('Page.navigate', { url }, 10000);
+  }
+
+  async reload() {
+    await this.connect();
+    await this.cdp.call('Page.enable', {}, 10000);
+    return this.cdp.call('Page.reload', { ignoreCache: false }, 10000);
+  }
+
   async enableNetwork({ maxEvents = 2000 } = {}) {
     await this.connect();
     await this.cdp.call('Network.enable', {}, 10000);

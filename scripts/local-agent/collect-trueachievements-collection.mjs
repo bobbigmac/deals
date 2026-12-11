@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { appendJsonl, PageSession, sleep, jitter, stamp, writeJsonAtomic, abortSignalFromProcess, outputRootFromArgv } from './cdp.mjs';
+import { incrementalStateBlock } from './incremental.mjs';
 
 const ROOT = outputRootFromArgv();
 const args = new Map();
@@ -358,6 +359,11 @@ writeJsonAtomic(stateFile, {
   rawFile,
   dataFile,
   validation: raw.validation,
+  incremental: incrementalStateBlock({
+    plan: { requested: false, mode: 'full', fallbackReason: 'activity-sorts-are-not-acquisition-ordering' },
+    checkpoint: null,
+    implementation: 'full-scan-required: collection rows are mutable and Lastunlock/Datestarted/Datecompleted sorts are activity metadata, not ownership-addition order',
+  }),
 });
 logEvent({ event: 'finished', stoppedReason, validation: raw.validation, rawFile, dataFile });
 session.close();

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { appendJsonl, PageSession, sleep, jitter, stamp, writeJsonAtomic, abortSignalFromProcess, outputRootFromArgv } from './cdp.mjs';
+import { appendJsonl, PageSession, sleep, jitter, stamp, writeJsonAtomic, abortSignalFromProcess, outputRootFromArgv, readJson } from './cdp.mjs';
+import { buildCheckpoint, incrementalStateBlock, mergeKeyedRows, resolveIncrementalPlan } from './incremental.mjs';
 
 const ROOT = outputRootFromArgv();
 const args = new Map();
@@ -17,6 +18,7 @@ const rawFile = `${ROOT}/raw/playstation-library-${runId}.json`;
 const dataFile = `${ROOT}/data/playstation-library.json`;
 const stateFile = `${ROOT}/state/playstation-library-state.json`;
 const eventsFile = `${ROOT}/reports/playstation-library-events.jsonl`;
+const incrementalPlan = resolveIncrementalPlan({ args, stateFile });
 
 function logEvent(event) {
   const row = { at: new Date().toISOString(), ...event };
@@ -172,17 +174,19 @@ function mergeGames(items, games) {
   let added = 0;
   for (const game of games || []) {
     const key = keyFor(game);
-    if (!items.has(key)) {
-      items.set(key, {
-        source: 'playstation-library',
-        key,
-        ...game,
-        storeUrl: game.productId ? `https://store.playstation.com/en-gb/product/${game.productId}` : null,
-      });
-      added++;
-    }
+    if (!items.has(key)) added++;
+    items.set(key, {
+      source: 'playstation-library',
+      key,
+      ...game,
+      storeUrl: game.productId ? `https://store.playstation.com/en-gb/product/${game.productId}` : null,
+    });
   }
   return { added };
+}
+
+function playstationKey(game) {
+  return game?.key || keyFor(game || {});
 }
 
 function deriveProducts(items) {
@@ -233,7 +237,18 @@ const raw = {
   finishedAt: null,
 };
 
+let previousItems = [];
+if (incrementalPlan.mode === 'incremental') {
+  const previousData = readJson(incrementalPlan.previous.state?.dataFile || dataFile, null);
+  previousItems = Array.isArray(previousData?.items) ? previousData.items : [];
+  if (!previousItems.length) {
+    incrementalPlan.mode = 'full';
+    incrementalPlan.fallbackReason = 'previous-data-missing';
+  }
+}
 const items = new Map();
+mergeGames(items, previousItems);
+const scannedRows = [];
 const seenPages = new Map();
 let stoppedReason = 'completed';
 let totalPages = null;
@@ -261,25 +276,18 @@ logEvent({ event: 'initial-inspection', href: first.href, heading: first.heading
 if (!first.react?.games?.length) throw new Error('Could not read PlayStation purchased games from React page state');
 
 if ((first.activePage || 1) !== 1) {
-  for (let guard = 0; guard < 12; guard++) {
-    const current = await session.evaluate(extractExpression);
-    if ((current.activePage || 1) === 1) break;
-    const clickedPrevious = await session.evaluate(`(() => {
-      const button = [...document.querySelectorAll('button[aria-label="Go to previous page"]')].find((candidate) => !candidate.disabled);
-      if (!button) return false;
-      button.click();
-      return true;
-    })()`);
-    if (!clickedPrevious) break;
-    const expectedPage = (current.activePage || 2) - 1;
-    const waitStarted = Date.now();
-    while (Date.now() - waitStarted < 9000) {
-      await sleep(500);
-      const settled = await session.evaluate(extractExpression);
-      if ((settled.activePage || 0) === expectedPage && settled.react?.games?.length) break;
-    }
-    await sleep(jitter(900, 500));
+  const firstPageUrl = new URL('/recently-purchased/1', session.target.url).toString();
+  logEvent({ event: 'navigate-first-page', fromPage: first.activePage || null, url: firstPageUrl });
+  await session.navigate(firstPageUrl);
+  const started = Date.now();
+  let settled = null;
+  while (Date.now() - started < 15000) {
+    await sleep(600);
+    try { settled = await session.evaluate(extractExpression, 5000); } catch {}
+    if ((settled?.activePage || 0) === 1 && settled.react?.games?.length) break;
   }
+  if ((settled?.activePage || 0) !== 1 || !settled.react?.games?.length) throw new Error(`Could not return PlayStation purchased-library tab to page 1; observed page ${settled?.activePage || 'unknown'}`);
+  await sleep(jitter(900, 500));
 }
 
 for (let pageIndex = 0; pageIndex < maxPages; pageIndex++) {
@@ -298,6 +306,7 @@ for (let pageIndex = 0; pageIndex < maxPages; pageIndex++) {
     totalPages = Math.max(...numericButtons, activePage);
     if (expectedTotal) totalPages = Math.max(totalPages, Math.ceil(expectedTotal / 24));
   }
+  scannedRows.push(...(page.react?.games || []));
   const merge = mergeGames(items, page.react?.games || []);
   const network = session.networkSince(beforeNetwork);
   const sample = {
@@ -318,6 +327,13 @@ for (let pageIndex = 0; pageIndex < maxPages; pageIndex++) {
   if (activePage <= 3) raw.probePages.push(sample);
   logEvent({ event: 'page-sample', ...sample });
   checkpoint('running');
+
+  if (incrementalPlan.mode === 'incremental'
+    && incrementalPlan.checkpoint?.boundaryKeys?.length
+    && (page.react?.games || []).some((game) => incrementalPlan.checkpoint.boundaryKeys.includes(playstationKey(game)))) {
+    stoppedReason = 'reached-incremental-checkpoint';
+    break;
+  }
 
   const networkSummary = summarizeNetwork(session);
   const severe = networkSummary.failures.find((failure) => failure.status === 429 || failure.status === 403 || failure.status === 418);
@@ -374,18 +390,47 @@ raw.finishedAt = new Date().toISOString();
 raw.stoppedReason = stoppedReason;
 raw.network = summarizeNetwork(session);
 raw.networkRecords = session.exportNetworkRecords();
-const itemList = [...items.values()];
+let itemList = [...items.values()];
+const merge = incrementalPlan.mode === 'incremental' ? mergeKeyedRows(scannedRows, previousItems, playstationKey) : null;
+if (merge) {
+  const order = new Map(merge.rows.map((row, index) => [playstationKey(row), index]));
+  itemList = itemList.sort((a, b) => (order.get(a.key) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.key) ?? Number.MAX_SAFE_INTEGER));
+  merge.mergedRows = itemList.length;
+}
+const fullScanComplete = expectedTotal != null && itemList.length >= expectedTotal && /^completed/.test(stoppedReason);
+const incrementalComplete = incrementalPlan.mode === 'incremental' && stoppedReason === 'reached-incremental-checkpoint' && itemList.length > 0;
 raw.validation = {
   expectedTotal,
   totalPages,
+  scanMode: incrementalPlan.mode,
   pagesCollected: seenPages.size,
+  scannedItems: scannedRows.length,
+  previousItems: previousItems.length,
   itemCount: itemList.length,
   uniqueProductIds: new Set(itemList.map((item) => item.productId).filter(Boolean)).size,
   uniqueTitleIds: new Set(itemList.map((item) => item.titleId).filter(Boolean)).size,
   membershipCounts: countBy(itemList, (item) => item.membership || 'none'),
   platformCounts: countBy(itemList, (item) => item.platform || 'unknown'),
-  complete: expectedTotal != null && itemList.length >= expectedTotal && /^completed/.test(stoppedReason),
+  complete: fullScanComplete || incrementalComplete,
 };
+const checkpointMetadata = buildCheckpoint({
+  source: 'playstation-library',
+  scanMode: incrementalPlan.mode,
+  rows: itemList,
+  keyOf: playstationKey,
+  titleOf: (row) => row.name || null,
+  ordering: {
+    field: null,
+    direction: 'descending acquisition/purchase order',
+    parameter: '/recently-purchased/<page>; no exposed sort control',
+    reliability: 'observed-page-order-without-row-date-field',
+    stopRule: 'scan newest-first until any checkpoint boundary row key appears; overlap rows are merged by entitlementId/productId + titleId + platform',
+  },
+  previousCheckpoint: incrementalPlan.checkpoint,
+  mergedRowCount: itemList.length,
+  stopReason: stoppedReason,
+  notes: ['PlayStation rows do not expose acquisition dates. Incremental scans are addition/update-oriented; periodic full scans are required to reconcile removals, PS Plus/state transitions and ordering drift outside the overlap.'],
+});
 writeJsonAtomic(rawFile, { ...raw, items: itemList });
 
 const products = deriveProducts(items);
@@ -408,7 +453,15 @@ writeJsonAtomic(dataFile, {
       'Rows are entitlement/platform variants, so one game can appear once for PS4 and once for PS5.',
       'membership=PS_PLUS distinguishes subscription-linked entitlements from direct purchase rows where Sony exposes that distinction.',
       'The collector uses the existing authenticated browser session and native pagination; it does not call GraphQL out-of-context.',
+      'The purchased surface is observed newest-first but rows do not expose acquisition dates or a sort parameter. Incremental scans use exact row-key boundary overlap and are not a substitute for periodic full reconciliation.',
     ],
+    incremental: {
+      mode: incrementalPlan.mode,
+      requested: incrementalPlan.requested,
+      fallbackReason: incrementalPlan.fallbackReason,
+      merge,
+      checkpoint: checkpointMetadata,
+    },
   },
   validation: raw.validation,
   items: itemList,
@@ -422,6 +475,12 @@ writeJsonAtomic(stateFile, {
   rawFile,
   dataFile,
   validation: raw.validation,
+  incremental: incrementalStateBlock({
+    plan: incrementalPlan,
+    checkpoint: checkpointMetadata,
+    merge,
+    implementation: '/recently-purchased/<page>; stop when a checkpoint boundary row key appears',
+  }),
 });
 logEvent({ event: 'finished', stoppedReason, validation: raw.validation, rawFile, dataFile });
 session.close();

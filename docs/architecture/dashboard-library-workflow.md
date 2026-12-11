@@ -21,7 +21,8 @@ scripts/
     render-data.js
     publish-file.js
     thumbnails.js
-    render-misc.js
+    render-agent-layer.js
+    render-crawler-files.js
     validate.js
   cache/
     io.js                      atomic JSON read/write
@@ -239,6 +240,8 @@ Different platforms provide different evidence quality:
 | Google Play | Google Takeout with only Google Play Store selected, processing only `Takeout/Google Play Store/Purchase History.json`; package inventories only as secondary evidence | purchase rows usually lack package IDs; in-app purchases/subscriptions are not proof of base-game ownership; never process payment/order/device/settings data |
 | GOG | existing authenticated `gog.com/en/account` library page through localhost CDP; the page's own `getFilteredProducts` endpoint exposes exact numeric product IDs for visible and hidden partitions | library rows prove presence but do not expose purchase dates or refund/revocation detail |
 | Epic | existing authenticated `accounts.epicgames.com/account/transactions/purchases?productName=egs` page through localhost CDP; the page's own `ajaxGetOrderHistory` pagination exposes order evidence and can expose exact `offerId`/`namespace` values | transaction rows are purchase/free-claim evidence, not a live entitlement ledger; filter non-EGS marketplace rows, exclude gift recipients and do not copy payment details |
+| itch.io | existing authenticated `itch.io/my-purchases` page through localhost CDP; explicit `/my-purchases?page=<n>` HTML pagination exposes exact `data-game_id` values, creator/date evidence and canonical project URLs | rows are heterogeneous bought/claimed/gift projects, not a games-only catalogue; user-specific download tokens must never be exported |
+| Amazon Luna / Prime Gaming | existing authenticated `luna.amazon.co.uk/claims/my-collection` page through localhost CDP; the page's lean `ClaimsContextQuery` pagination exposes exact `amzn1.pg` claim/item/offer/game IDs and delivery-routing metadata | rows are claim/acquisition evidence, not a live entitlement ledger; access persistence is uncertain especially for direct Amazon Games App entitlements, claim codes/account names/deep links must not be exported, and in-game content is not base-game ownership |
 | PlayStation | account/export data where available, or the existing authenticated purchased-library page through localhost CDP | title match may be the only practical evidence for some rows |
 | Nintendo | account/export data where available, or the existing authenticated transaction-history page through localhost CDP | visible transaction windows are incomplete; storefront product IDs usually are not exposed |
 
@@ -252,9 +255,9 @@ There is no settled web standard for page-level agent instructions. The closest 
 - Vercel's proposed inline `<script type="text/llms.txt">` blocks, which browsers ignore but agents can read directly from fetched HTML;
 - proposed `llms:description` / `llms:instructions` meta tags, which are not a finished web standard but are harmless discovery hints.
 
-This project deliberately layers all three rather than inventing a single undocumented mechanism. The page head contains only a small bootstrap. Task-specific machine instructions are distributed beside the user-visible feature they describe as scoped `script[type="text/llms.txt"][data-agent-scope]` blocks. Full details live in generated `agent-instructions.md`; exact input shape lives in `ownership.schema.json`; implementation-specific notes live as comments in `assets/library.js`, `assets/view.js`, `assets/library-view.js` and `assets/agent-api.js`. This avoids one giant hidden wall of text while letting an agent that downloads the HTML discover the next layer without executing JavaScript.
+This project deliberately layers all three rather than inventing a single undocumented mechanism. The page head contains only a small bootstrap. Task-specific machine instructions are distributed beside the user-visible feature they describe as scoped `script[type="text/llms.txt"][data-agent-scope]` blocks. The deployed `agent-instructions.md` is a concise router, not a combined prompt; `agent/index.json` is the machine-readable resource graph; exact input shape lives in `ownership.schema.json`; browser/import/matching concerns live in separate deployed `agent/*.md` documents sourced from `docs/agents/`; implementation-specific notes live as comments in `assets/library.js`, `assets/view.js`, `assets/library-view.js` and `assets/agent-api.js`. This avoids one giant hidden wall of text while letting an agent that downloads the HTML discover the next layer without executing JavaScript.
 
-The build also publishes `agent/local-agent/index.json` plus byte-for-byte `.mjs.txt` copies of the standalone `scripts/local-agent/*.mjs` ownership collectors. These are reference implementations for a user-controlled local IDE/agent operating on external storefront/account pages. They are not browser runtime modules, are never imported by the Deals client, and must remain free of personal account names, owned titles, private output paths and collected rows.
+The build also publishes `agent/local-agent/index.json`, byte-for-byte `.mjs.txt` copies of the standalone `scripts/local-agent/*.mjs` ownership collectors, and the paired source-specific acquisition guides from `scripts/local-agent/guides/*.md`. Collector index entries link their guide explicitly and carry machine-readable `incrementalSupport` metadata: strong timestamp/ID checkpoints, weak exact-ID-overlap checkpoints, or explicit full-scan-required surfaces. These are reference implementations for a user-controlled local IDE/agent operating on external storefront/account pages. They are not browser runtime modules, are never imported by the Deals client, and must remain free of personal account names, owned titles, private output paths and collected rows.
 
 Human users should only need to know that they can point a local IDE/browser agent at the site. The machine layer tells that agent how to acquire evidence, produce a file, or use CDP.
 
@@ -263,6 +266,9 @@ Human users should only need to know that they can point a local IDE/browser age
 The primary client API after boot is `window.dealsAgent`:
 
 ```js
+await window.dealsAgent.instructions()
+await window.dealsAgent.agentIndex()
+await window.dealsAgent.schema()
 await window.dealsAgent.summary()
 await window.dealsAgent.importState(objectOrText, { source: 'cdp', merge: true })
 await window.dealsAgent.exportState()

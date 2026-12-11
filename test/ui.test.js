@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { buildCrossStorePriceIndex } from '../src/assets/cross-store.js';
 import { dealCardHtml, libraryCardHtml } from '../src/assets/deal-card.js';
 import { isDlcLikeTitle, publishContentKind } from '../scripts/build/render-data.js';
@@ -180,4 +181,11 @@ test('deals and library filter settings persist independently', () => {
     if (original === undefined) delete globalThis.localStorage;
     else Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: original });
   }
+});
+
+test('browser agent API exposes the machine resource graph as structured data', () => {
+  const source = fs.readFileSync(new URL('../src/assets/agent-api.js', import.meta.url), 'utf8');
+  assert.ok(source.includes('async function agentIndex()'));
+  assert.ok(source.includes("agent/index.json"));
+  assert.ok(source.includes('agentIndex,'));
 });
