@@ -52,7 +52,7 @@ function sourceLabel(source) {
 }
 
 async function fetchJson(file) {
-  const response = await fetch(new URL(file, DATA_BASE));
+  const response = await fetch(new URL(file, DATA_BASE), { cache: 'no-cache' });
   if (!response.ok) throw new Error(`Unable to load ${file}: HTTP ${response.status}`);
   return response.json();
 }

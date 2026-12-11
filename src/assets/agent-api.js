@@ -27,7 +27,7 @@ function clone(value) {
 }
 
 async function fetchJson(url) {
-  const response = await fetch(url);
+  const response = await fetch(url, { cache: 'no-cache' });
   if (!response.ok) throw new Error(`Unable to load ${url}: HTTP ${response.status}`);
   return response.json();
 }
@@ -192,7 +192,7 @@ async function setDealState(key, state) {
 }
 
 async function instructions() {
-  const response = await fetch(new URL('../agent-instructions.md', import.meta.url));
+  const response = await fetch(new URL('../agent-instructions.md', import.meta.url), { cache: 'no-cache' });
   if (!response.ok) throw new Error(`Unable to load agent instructions: HTTP ${response.status}`);
   return response.text();
 }
