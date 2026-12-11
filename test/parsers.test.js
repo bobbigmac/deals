@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseGooglePlayCollection } from '../scripts/sources/google-play.js';
+import { parseGooglePlayCollection, parseGooglePlayClusterSaleRows, parseGooglePlayDetail, parseGooglePlaySaleEnd, parseGooglePlayStructuredOffer, parsePlayStoreSalesProducts } from '../scripts/sources/google-play.js';
 import { parseSteamResults } from '../scripts/sources/steam.js';
 import { parseLibraryInput, titleKey, matchLibrary } from '../src/assets/library.js';
 import { ownershipTitleKey } from '../src/assets/title-key.js';
@@ -14,6 +14,84 @@ test('Google Play collection parser extracts sale card fields', () => {
   assert.equal(items[0].sourceId, 'com.example.game');
   assert.equal(items[0].offers[0].price.currentMinor, 120);
   assert.equal(items[0].offers[0].price.originalMinor, 479);
+});
+
+test('Google Play cluster parser keeps only explicit sale rows as candidates', () => {
+  const html = `<div class="ULeU3b" role="listitem"><a href="/store/apps/details?id=com.example.sale"><img src="https://example.com/icon.png" class="T75of etjhNc"><div class="Epkrse ">Sale Game</div><span aria-label="Was £3.39, now reduced to £1.70"><span>£3.39</span><span>£1.70</span></span></a></div><div class="ULeU3b" role="listitem"><a href="/store/apps/details?id=com.example.full"><div class="Epkrse ">Full Price Game</div><span class="VfPpfd VixbEe"><span>£8.99</span></span></a></div>`;
+  const rows = parseGooglePlayClusterSaleRows(html);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].packageId, 'com.example.sale');
+  assert.equal(rows[0].title, 'Sale Game');
+  assert.equal(rows[0].saleLabel, 'Was £3.39, now reduced to £1.70');
+});
+
+test('PlayStoreSales product parser extracts discovery package IDs without treating USD as GBP', () => {
+  const rows = parsePlayStoreSalesProducts([
+    {
+      id: 40022,
+      name: 'Earthlings Beware!',
+      slug: 'earthlings-beware',
+      permalink: 'https://playstoresales.com/app/earthlings-beware/',
+      on_sale: true,
+      prices: { price: '45', regular_price: '299', sale_price: '45', currency_code: 'USD' },
+      images: [{ thumbnail: 'https://example.com/thumb.jpg' }],
+      categories: [{ name: 'Casual' }],
+      tags: [{ name: 'Play Pass' }],
+      add_to_cart: { url: 'https://play.google.com/store/apps/details?id=com.example.earthlings' }
+    }
+  ]);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].packageId, 'com.example.earthlings');
+  assert.equal(rows[0].usdRegularMinor, 299);
+  assert.equal(rows[0].usdSaleMinor, 45);
+  assert.equal(rows[0].categories[0], 'Casual');
+});
+
+test('Google Play detail parser extracts verified GB sale price and expiry', () => {
+  const html = `<button aria-label="Was £2.29, now reduced to £0.34 Buy"><span>£2.29</span> £0.34 Buy</button><div><span><span class="Rn9Ol"><span>85% off</span><span>•</span>Offer ends 22/12/2026, 23:59</span></span></div><script type="application/ld+json">{"@type":"SoftwareApplication","name":"Earthlings Beware!","applicationCategory":"GAME_ARCADE","image":"https://example.com/icon.png","author":{"name":"Marconi Loures"},"offers":[{"price":"0.34","priceCurrency":"GBP"}]}</script>`;
+  const detail = parseGooglePlayDetail(html, 'com.example.earthlings');
+  assert.equal(detail.title, 'Earthlings Beware!');
+  assert.equal(detail.currentMinor, 34);
+  assert.equal(detail.originalMinor, 229);
+  assert.equal(detail.discountPercent, 85);
+  assert.equal(detail.endsAt, '2026-12-22T23:59:00.000Z');
+});
+
+test('Google Play structured offer parser verifies the main app offer without using related-app sales', () => {
+  const relatedSale = '[[2250000,"GBP","£2.25"],[7490000,"GBP","£7.49"],null,[70,null,null,"70% off"]],null,[null,"Buy"],null,2,[null,null,null,null,null,[null,null,"https://play.google.com/store/apps/details?id\\u003dcom.example.related\\u0026rdid\\u003dcom.example.related\\u0026feature\\u003dmd\\u0026offerId"]],null,["CAE\\u003d"],null,null,null,null,null,[[1797292799],"Sale ends in 4 days","Offer ends 14/12/2026, 23:59"]';
+  const mainSale = '[[340000,"GBP","£0.34"],[2290000,"GBP","£2.29"],null,[85,null,null,"85% off"]],null,[null,"Buy"],null,2,[null,null,null,null,null,[null,null,"https://play.google.com/store/apps/details?id\\u003dcom.example.sale\\u0026rdid\\u003dcom.example.sale\\u0026feature\\u003dmd\\u0026offerId"]],null,["CAE\\u003d"],null,null,null,null,null,[[1797983999],"Sale ends in 12 days","Offer ends 22/12/2026, 23:59"]';
+  const jsonLd = '<script type="application/ld+json">{"@type":"SoftwareApplication","name":"Structured Sale","offers":[{"price":"0.34","priceCurrency":"GBP"}]}</script>';
+  const detail = parseGooglePlayDetail(`${relatedSale}${mainSale}${jsonLd}`, 'com.example.sale');
+  assert.equal(detail.currentMinor, 34);
+  assert.equal(detail.originalMinor, 229);
+  assert.equal(detail.discountPercent, 85);
+  assert.equal(detail.endsAt, '2026-12-22T23:59:00.000Z');
+  assert.equal(detail.evidence, 'structured-offer');
+
+  const mainFullPrice = '[[5990000,"GBP","£5.99"]],null,[null,"Buy"],null,2,[null,null,null,null,null,[null,null,"https://play.google.com/store/apps/details?id\\u003dcom.example.full\\u0026rdid\\u003dcom.example.full\\u0026feature\\u003dmd\\u0026offerId"]]';
+  assert.equal(parseGooglePlayDetail(`${relatedSale}${mainFullPrice}${jsonLd}`, 'com.example.full'), null);
+
+  const freeSale = '[[0,"GBP","£0.00"],[1390000,"GBP","£1.39"],1,[100,null,null,"100% off"]],null,[null,"Buy"],null,1,[null,null,null,null,null,[null,null,"https://play.google.com/store/apps/details?id\\u003dcom.example.free\\u0026rdid\\u003dcom.example.free\\u0026feature\\u003dmd\\u0026offerId"]],null,["CAE\\u003d"],null,null,null,null,null,[[1797206399],"Sale ends in 3 days","Offer ends 13/12/2026, 23:59"]';
+  const structured = parseGooglePlayStructuredOffer(freeSale, 'com.example.free');
+  assert.equal(structured.currentMicros, 0);
+  assert.equal(structured.originalMicros, 1390000);
+  assert.equal(structured.discountPercent, 100);
+});
+
+test('Google Play detail parser accepts a verified free sale but rejects non-sales', () => {
+  const freeHtml = `<button aria-label="Was £1.39, now reduced to Install">Install</button><span><span class="Rn9Ol"><span>100% off</span><span>•</span>Offer ends 13/12/2026, 23:59</span></span><script type="application/ld+json">{"@type":"SoftwareApplication","name":"Minesweeper Pro","offers":[{"price":"0","priceCurrency":"GBP"}]}</script>`;
+  const free = parseGooglePlayDetail(freeHtml, 'com.example.free');
+  assert.equal(free.currentMinor, 0);
+  assert.equal(free.originalMinor, 139);
+  assert.equal(free.discountPercent, 100);
+
+  const notOnSale = `<button aria-label="£2.29 Buy">£2.29 Buy</button><script type="application/ld+json">{"@type":"SoftwareApplication","name":"Full Price","offers":[{"price":"2.29","priceCurrency":"GBP"}]}</script>`;
+  assert.equal(parseGooglePlayDetail(notOnSale, 'com.example.fullprice'), null);
+});
+
+test('Google Play sale end parsing uses Europe/London local time', () => {
+  assert.equal(parseGooglePlaySaleEnd('Offer ends 22/12/2026, 23:59'), '2026-12-22T23:59:00.000Z');
+  assert.equal(parseGooglePlaySaleEnd('Offer ends 22/06/2026, 23:59'), '2026-06-22T22:59:00.000Z');
 });
 
 test('Steam parser extracts sale rows from results_html', () => {

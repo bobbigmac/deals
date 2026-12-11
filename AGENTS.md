@@ -241,10 +241,10 @@ Suspect empty full snapshots do not wipe a previously non-empty market.
 | `nintendo:gb` | `nintendo-solr` | 360 min | 10 | high-priority full snapshot |
 | `playstation:gb` | `playstation-graphql` | 360 min | 4 | two large pages in practice |
 | `xbox:gb` | `xbox-catalog` | 360 min | 70 | discovery plus detail/price refresh |
-| `google-play:gb` | `google-play-collection` | 360 min | 3 | small collection slice |
+| `google-play:gb` | `google-play-sales` | 360 min | 115 | broad discovery plus paced GB detail verification |
 | `steam:gb` | `steam-specials` | 1440 min | 24 | paced resumable games-only sweep |
 
-Steam also has `maxItems: 13000`, `maxDurationMs: 240000`, `requestDelayMs: 2000`, `sortBy: Name_ASC`.
+Steam also has `maxItems: 13000`, `maxDurationMs: 240000`, `requestDelayMs: 2000`, `sortBy: Name_ASC`. Google Play has `maxDurationMs: 150000`, `priceTtlHours: 20`, `negativeTtlHours: 12`, `expiryRefreshWindowHours: 36` and `requestDelayMs: 300`.
 
 Planner rules:
 
@@ -324,10 +324,13 @@ Pagination uses response header `x-ms-ct`, sent back as `x-ms-ct`. Do not bulk c
 
 ### Google Play
 
-- Current collection URL: `https://play.google.com/store/apps/collection/promotion_3002a18_gamesonsale?hl=en_GB&gl=GB`.
-- The adapter parses first-party HTML cards for package ID, title, prices, image, category and rating label.
-- This is complete only for that curated collection, not complete Play Store sale coverage.
-- Recent cache contained 8 cards. Treat that as a small collection slice.
+- First-party collection URLs: `promotion_3002a18_gamesonsale` and `promotion_3002a18_onsaleclustertest`, both pinned to `hl=en_GB&gl=GB`. The latter embeds a dynamic `collection/cluster?gsr=...` URL; following it currently exposes a larger compact sale cluster. Treat the `test` collection as unstable and degrade explicitly if it disappears.
+- Additional candidate discovery uses the public WooCommerce Store API behind PlayStoreSales Android Game Sales. That index exposes package IDs through each external product's `add_to_cart.url`, but its prices are USD and are never republished.
+- Every candidate must verify against an anonymous Google Play detail page pinned to `hl=en_GB&gl=GB`; only visible GB markdowns are published.
+- Detail verification prefers the exact package-bound structured purchase offer in the embedded page data (micro-unit current/original GBP prices, discount metadata and expiry), with the accessible purchase-button label (`Was £x, now reduced to £y Buy` or free-install markdowns) as fallback evidence. JSON-LD supplies application metadata. Offer end times are interpreted in `Europe/London`.
+- Signed-in Play Pass browser rendering can mask the ordinary purchase offer. Do not use account-personalized browser rendering as the ingestion input.
+- Not every PlayStoreSales row is a GB sale. Before adding the first-party cluster, 49 of 75 combined candidates verified as GBP markdowns; 25 had no GB markdown and one package was HTTP 404. The combined collection+cluster+PlayStoreSales validation pass then saw 94 candidates, 68 active verified rows and 26 non-GB/unavailable rows. The 25 reachable non-GB rows were additionally checked for hidden package-bound structured markdowns. Counts are point-in-time evidence, not fixed expectations.
+- Detail pages are large, so collection is serial and budgeted. Positive detail data is normally refreshed after 20 hours or earlier within 36 hours of expiry; candidates recently verified as not discounted in GB are negative-cached for 12 hours in `cache/sweeps/google-play-gb-negative-verification.json`.
 - Google Play ownership evidence uses Google Takeout only; see section 13.
 
 ### Steam
@@ -676,7 +679,7 @@ These counts are operational observations, not permanent expectations:
 - Nintendo: 3,004 published items, full coverage.
 - PlayStation: 341 published ordinary discounted offers from 1,705 category rows, full category coverage but filtered content.
 - Xbox: 780 published items from the latest cache-data baseline; advertised/exposed ID mismatch remains documented.
-- Google Play: 8 collection items; collection-scoped coverage only.
+- Google Play: combined validation discovered 94 candidates across the two first-party collections and PlayStoreSales, verified 68 active GBP markdowns, and negative-cached 26 candidates verified not discounted/unavailable in GB. Locale-filtered candidates are intentional exclusions.
 - Steam: 4,779 partial-sweep items preserved from 11,047 reported specials, degraded/partial until rolling sweep completes; latest logged local run resumed at 2,400 and stopped at the 24-request budget with cursor 4,800 after 24 clean HTTP 200 responses.
 
 Do not hard-code these counts as validation expectations. Validate shape, coverage semantics and degradation reporting instead.

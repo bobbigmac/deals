@@ -8,7 +8,7 @@ Observations are from 2026-12-10 unless otherwise stated. Requests were anonymou
 
 | Market | Discovery source | Price detail source | Coverage observed | Main constraint | Status |
 | --- | --- | --- | --- | --- | --- |
-| Google Play games | Public `promotion_3002a18_gamesonsale` HTML collection | Same HTML cards; details pages have more data | 20 cards in initial HTML | Small curated collection; no verified pagination yet | Workable, partial catalogue |
+| Google Play games | First-party `gamesonsale` and dynamic `onsaleclustertest` HTML collections plus PlayStoreSales WooCommerce game-sale index as candidate discovery | Anonymous Google Play detail pages pinned to `hl=en_GB&gl=GB` | 94 combined candidates, 68 verified GBP discounts in the first combined validation pass | PlayStoreSales prices are USD and several US-discovered rows have no GB markdown; detail pages are large, so positive/negative verification must be cached and paced | Workable discover-detail source |
 | Xbox | Emerald channel service behind `DYNAMICCHANNEL.GAMEDEALS`; Microsoft Reco endpoint also documented | `displaycatalog.mp.microsoft.com/v7.0/products` | 783 unique visible sale IDs against 902 reported `totalItems` | Reco hostname was DNS-blocked locally; discovery/count semantics are inconsistent; product details are batched and expensive | Workable with incremental detail refresh |
 | PlayStation | `categoryGridRetrieve` persisted GraphQL category `803cee19-e5a1-4d59-a463-0b6b2701bf7c` | Same response | 1,705 rows in All Deals category | Requires anti-CSRF header; category includes non-discounted rows | Strong first-party source |
 | Nintendo Switch/Switch 2 | Nintendo Europe Solr `searching.nintendo-europe.com/en/select` | Same response | 3,022 discounted game rows across systems | Legacy eShop API is dead; Solr fields are internal | Strong first-party source |
@@ -32,22 +32,43 @@ Common constraints: use the user's existing browser tab; serial pacing; capture 
 
 ## Google Play
 
-### Discovery endpoint
+### Discovery endpoints
+
+The collector combines a narrow first-party collection with a broader third-party candidate index.
 
 ```http
 GET https://play.google.com/store/apps/collection/promotion_3002a18_gamesonsale?hl=en_GB&gl=GB
 ```
 
-Observed response:
+Observed collection response:
 
 - HTTP 200, `text/html`, about 1.3 MB.
 - Anonymous request; no Google cookies or account state.
-- 20 `<div class="ULeU3b" role="listitem">` cards in the initial HTML.
-- 20 unique `/store/apps/details?id={package}` links.
+- 8 `<div class="ULeU3b" role="listitem">` cards in the current pass; earlier probing saw 20.
+- Unique `/store/apps/details?id={package}` links.
 - No bot block observed.
-- No pagination marker or working continuation was identified in the initial pass.
+- No pagination marker or working continuation was identified.
 
-The response is not merely a shell. Cards are present in the HTML and can be extracted without executing JavaScript.
+The response is not merely a shell. Cards are present in the HTML and can be extracted without executing JavaScript. It remains a small curated collection, not broad Play Store sale coverage.
+
+A second first-party collection is currently available:
+
+```http
+GET https://play.google.com/store/apps/collection/promotion_3002a18_onsaleclustertest?hl=en_GB&gl=GB
+```
+
+The initial HTML exposes about 20 compact cards in a different markup shape. More importantly, its embedded data contains a dynamic `/store/apps/collection/cluster?gsr=...` URL. Following that URL with `hl=en_GB&gl=GB` exposed 50 compact rows in validation, of which 42 had explicit `Was £x, now reduced to £y` sale labels. No continuation token or next-page marker was found in the resolved cluster HTML. The `onsaleclustertest` name is experimental-looking and must be treated as unstable; failure degrades coverage but does not invalidate the other discovery surfaces.
+
+Broader third-party candidate discovery uses the public WordPress/WooCommerce Store API behind `playstoresales.com/game-sales/`:
+
+```http
+GET https://playstoresales.com/wp-json/wc/store/v1/products/categories?per_page=100
+GET https://playstoresales.com/wp-json/wc/store/v1/products?category=191&per_page=100&page=1&orderby=date&order=desc
+```
+
+Browser/CDP inspection showed the human page initially renders 15 cards and then loads subsequent cards with `mwsg_load_more_main_grid` AJAX posts. The WooCommerce Store API exposes the same catalogue more directly. In validation the `Android Game Sales` category was id `191` and reported 71, later 72, active game products. Each product is `type: "external"` and its `add_to_cart.url` is the real Google Play detail URL containing the package ID.
+
+PlayStoreSales product prices are USD. They are useful candidate evidence only. They must never be republished as GBP prices, and their existence does not prove a GB discount.
 
 Example card data observed for `com.AlexeySuslin.RunicCurse`:
 
@@ -80,15 +101,27 @@ Useful card fields:
 GET https://play.google.com/store/apps/details?id={PACKAGE_ID}&hl=en_GB&gl=GB
 ```
 
-Observed response for `com.AlexeySuslin.RunicCurse`:
+Observed anonymous responses include the verified purchase offer directly in HTML:
 
-- HTTP 200, about 1.36 MB.
-- Contains microdata and `AF_initDataCallback` blocks.
-- Purchase button includes an accessible label such as `Was £4.79, now reduced to £1.20 Buy`.
-- `<meta itemprop="price" content="£1.20">` appears inside an Offer microdata block.
-- `ds:5` is present as a JavaScript data block, not clean JSON.
+- HTTP 200, about 1.3 MB uncompressed per detail page.
+- Purchase buttons include accessible labels such as `Was £2.29, now reduced to £0.34 Buy`.
+- Free markdowns use labels such as `Was £1.39, now reduced to Install`, while the JSON-LD Offer price is `0` GBP.
+- A nearby offer line contains text such as `85% off • Offer ends 22/12/2026, 23:59`.
+- JSON-LD `SoftwareApplication` data exposes title, developer/author, application category, image, content rating, rating summary and current GBP offer price.
+- `ds:5`/`AF_initDataCallback` blocks also contain the main purchase offer as micro-unit price arrays, for example current `340000` micros plus original `2290000` micros, discount metadata and expiry. These arrays are useful corroborating/fallback evidence, but the page also contains offers for related apps. Extraction must bind the price array to the exact package-specific offer URL (`id\u003d{PACKAGE_ID}`) and must not use the first sale/expiry found anywhere on the page.
 
-The extraction notes recorded these discount paths inside `ds:5[1][2]`:
+Example validated GB markdown for `com.MarconiLoures.EarthlingsBeware`:
+
+```text
+Was £2.29, now reduced to £0.34 Buy
+85% off • Offer ends 22/12/2026, 23:59
+```
+
+The `en-GB` date/time is interpreted in `Europe/London`, not naive UTC, so BST rows end at the correct instant.
+
+A signed-in browser with Play Pass can display the Play Pass offer instead of the ordinary purchase markdown. For example, a detail page in the user's browser showed a struck price plus Install/free-with-Pass presentation even though the anonymous GB detail page exposed the actual ordinary sale (`£3.39 → £1.70`). Server-side anonymous detail fetches are therefore the safer verification surface for purchase-price deals; browser CDP is for inspection/provenance, not for replaying user account state.
+
+The older extraction notes recorded these discount paths inside `ds:5[1][2]`:
 
 ```text
 current price    57/0/0/0/0/1/0/0
@@ -96,19 +129,21 @@ original price   57/0/0/0/0/1/1/0
 discount expiry  57/0/0/0/0/14/0/0
 ```
 
-Prices in those arrays are micros. That structured extraction should be treated as a later hardening step: the arrays are JavaScript literals and may contain Google-specific escaping or non-JSON tokens, so blindly `eval`ing them is not acceptable.
+Prices in those arrays are micros. The implementation now extracts them with a bounded local pattern rather than evaluating JavaScript. The structured offer is preferred when it proves a markdown; the accessible purchase-button label remains fallback evidence when the structured array is absent or changed.
 
 ### Content boundaries
 
-- `promotion_3002a18_gamesonsale` is a games collection.
-- No equivalent universal Apps on Sale collection was verified.
+- `promotion_3002a18_gamesonsale` is a curated games collection, not broad coverage.
+- PlayStoreSales is broader but is a third-party US-priced index. It is candidate discovery only, never final price truth for this UK dashboard.
 - The Play Store Offers tab can be account-personalised; it is not part of this anonymous source.
 - `hl` controls interface language; `gl` selects the storefront market. Earlier experiments without `gl` produced non-UK storefront prices, so both parameters must be pinned.
-- Collection extraction gives current price/original price but not necessarily expiry unless details-page structured data is parsed.
+- Play Pass presentation in an authenticated browser can mask the ordinary purchase offer; do not use the user's account-personalized detail rendering as the price pipeline input.
+- Not every PlayStoreSales row is discounted in GB. Before the first-party cluster was added, 49 of 75 combined candidates verified as GBP markdowns, 25 did not show a GB markdown, and one package returned HTTP 404. With the dynamic first-party cluster included, the combined validation pass saw 94 candidates: 68 active verified rows and 26 non-GB/unavailable rows. The 25 reachable non-GB rows were also checked against their exact package-bound structured offers; none had a hidden original-price markdown. These are point-in-time counts, not quotas or fixed expectations.
+- Google detail pages are large. The collector therefore uses serial pacing, a request/duration budget, positive price TTL, earlier refresh near expiry, and a short-lived negative-verification cache for candidates recently found not discounted in GB.
 
 ### Provenance judgement
 
-Use this as a high-confidence but partial Google Play games source. The initial implementation should not claim complete Play Store coverage. The collection is small enough that a full fetch each run is cheap, but the normalized merge should still be incremental because storefront order and card membership can change independently of price changes.
+Use Google Play detail pages as the high-confidence GBP price source, with the first-party curated/resolved sale collections and PlayStoreSales product index acting as complementary discovery surfaces. A row should be published only when the anonymous GB detail page verifies an active markdown. This is much broader than the original eight-card collection while remaining conservative about locale mismatch: US aggregator prices and sale existence are not extrapolated into UK prices.
 
 ## Xbox / Microsoft Store
 
@@ -736,7 +771,7 @@ The pipeline should record failures using these categories rather than collapsin
 | `http-block` | storefront returns 401/403/429 or an explicit block page | Steam search results HTTP 429 after roughly 30 rapid pages |
 | `anti-csrf` | endpoint requires a preflight/custom header | PlayStation GraphQL 400 without Apollo header |
 | `stale-contract` | old endpoint/hash/category no longer exists or shape changed | Nintendo legacy eShop API 404 |
-| `partial-coverage` | source works but exposes only a slice | Google Play's 20-card collection; Xbox HTML fallback's first 25 of 902 |
+| `partial-coverage` | source works but exposes only a slice | Google Play's curated collection without the broader discovery layer; Xbox HTML fallback's first 25 of 902 |
 | `shape-drift` | response parses but expected fields are missing or renamed | not yet encountered; validation must detect it |
 | `degraded-content` | rows returned but not all rows are true discounts | PlayStation All Deals includes equal-price rows |
 

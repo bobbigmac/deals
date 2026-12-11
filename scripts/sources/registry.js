@@ -8,7 +8,7 @@ const ADAPTERS = {
   'nintendo-solr': collectNintendo,
   'playstation-graphql': collectPlayStation,
   'xbox-catalog': collectXbox,
-  'google-play-collection': collectGooglePlay,
+  'google-play-sales': collectGooglePlay,
   'steam-specials': collectSteam
 };
 
