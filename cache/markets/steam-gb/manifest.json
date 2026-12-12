@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "market": "steam:gb",
+  "source": "steam",
+  "region": "GB",
+  "generatedAt": "2026-12-12T08:55:55.097Z",
+  "itemCount": 11301,
+  "activeCount": 11301,
+  "shardCount": 16,
+  "shards": [
+    {
+      "file": "items.00.json",
+      "items": 691,
+      "bytes": 1039357,
+      "sha256": "26dfde004c364853fb5938d18fbc2b96d829e5f98ea00b2d9c1dc856ecf3fed2"
+    },
+    {
+      "file": "items.01.json",
+      "items": 670,
+      "bytes": 1008955,
+      "sha256": "daaf87d76079a32eebb3090a7d02bda359f7a74c1d7e8997a3a3e208aacdb521"
+    },
+    {
+      "file": "items.02.json",
+      "items": 720,
+      "bytes": 1082310,
+      "sha256": "2c5e5efd385a3703d71fd688efacf265789d98993917651c51cd1ebff6b43311"
+    },
+    {
+      "file": "items.03.json",
+      "items": 730,
+      "bytes": 1101013,
+      "sha256": "792df32bbad65b03dc02a0aab16d5c32ae83cd46a4bd2f9ac48a86ae7e72ce40"
+    },
+    {
+      "file": "items.04.json",
+      "items": 706,
+      "bytes": 1064191,
+      "sha256": "4a157afff2ae1879cb3b2405e8ee96687628401dd43a3de7f0a20dbe507e8d61"
+    },
+    {
+      "file": "items.05.json",
+      "items": 694,
+      "bytes": 1045608,
+      "sha256": "d0a4919590527b0da30f71b31cde10d29da530f825a59fa8d574d7080ee9efc3"
+    },
+    {
+      "file": "items.06.json",
+      "items": 741,
+      "bytes": 1115719,
+      "sha256": "03260b155a584f4307e2386816c70cea713ac792d99d4836f89c0c8a2712f7ee"
+    },
+    {
+      "file": "items.07.json",
+      "items": 691,
+      "bytes": 1040042,
+      "sha256": "389b63c59c7eb3300689c0bd516dcfdd2eb82f25d69423cf2d509e8d7c3d88c9"
+    },
+    {
+      "file": "items.08.json",
+      "items": 730,
+      "bytes": 1096049,
+      "sha256": "4993cbceb9c4f7816a895a856ddb4b54b524eeaae4e97e27eecbdc32875faa5c"
+    },
+    {
+      "file": "items.09.json",
+      "items": 695,
+      "bytes": 1044032,
+      "sha256": "64f66cd139166c3ae85370fcd8a1620767d4595c4ca1106a8809c8243bd4ddfd"
+    },
+    {
+      "file": "items.10.json",
+      "items": 694,
+      "bytes": 1044385,
+      "sha256": "a6727ae765a8edbeb107893f5ee972247dd579bdc5c56e66bff08c7f13d772a1"
+    },
+    {
+      "file": "items.11.json",
+      "items": 708,
+      "bytes": 1062760,
+      "sha256": "1b29d874828a7ac76444c2efe0fbd51065f1b05cd940ffdd1d45e56eb38b1087"
+    },
+    {
+      "file": "items.12.json",
+      "items": 753,
+      "bytes": 1133633,
+      "sha256": "d823bbb5b4c4eb89f1ce545cd73d8ec6ebf0c783a6bfe230c18c456d5a311da6"
+    },
+    {
+      "file": "items.13.json",
+      "items": 646,
+      "bytes": 971717,
+      "sha256": "6784445ae5039df9531175b6cc026440c786c751dd46a14968bd93137cedce25"
+    },
+    {
+      "file": "items.14.json",
+      "items": 742,
+      "bytes": 1116969,
+      "sha256": "9fc7706aa791ac252c65c54ad6529fae63d996546243a18e0e23c68cc56166e5"
+    },
+    {
+      "file": "items.15.json",
+      "items": 690,
+      "bytes": 1037424,
+      "sha256": "1de42b3b5bcaeaf63c30192a3443dfb5689c80a97d10bebb688a45c138a84074"
+    }
+  ],
+  "coverage": {
+    "mode": "partial-sweep",
+    "complete": false,
+    "expectedRows": 10991,
+    "fetchedRows": 2396,
+    "pagesFetched": 24,
+    "resumeStart": 0,
+    "nextStart": 2400,
+    "stoppedEarly": true
+  },
+  "adapter": {
+    "name": "steam-specials",
+    "version": 3,
+    "sortBy": "Name_ASC",
+    "resumableSweep": true
+  },
+  "contentHash": "d2eb2889122ecc94cbffce64548a5c7398497164754eb55b8598a02e1d977735"
+}

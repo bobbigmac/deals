@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "formatVersion": 2,
+  "catalog": "nintendo",
+  "generatedAt": "2026-12-11T18:16:08.868Z",
+  "fetchedAt": "2026-12-11T18:16:08.868Z",
+  "upstream": "ephellon-game-store-catalog",
+  "upstreamUpdatedAt": "2026-12-08T07:05:53.449Z",
+  "upstreamSize": 13302,
+  "itemCount": 13300,
+  "shardCount": 16,
+  "shards": [
+    {
+      "file": "items.00.json",
+      "items": 829,
+      "bytes": 336399,
+      "sha256": "ba0050d8ffd270cbe6968fe444da40c1246d71c1f7bc625d40a5652aae6e13d8"
+    },
+    {
+      "file": "items.01.json",
+      "items": 830,
+      "bytes": 335755,
+      "sha256": "3633b0cd5073477f6e226cf49ea53b0da99f8af5e46e5963904cefa913dad735"
+    },
+    {
+      "file": "items.02.json",
+      "items": 777,
+      "bytes": 314836,
+      "sha256": "7c2aa2783bf0d5cc7f61d67163ce4d3f3399b356454759f65345df593ab2af3c"
+    },
+    {
+      "file": "items.03.json",
+      "items": 833,
+      "bytes": 334361,
+      "sha256": "0b71ca062c7cc2cfb55d5ee1605a6a0d60cdc0c627f518375726ab96092601c9"
+    },
+    {
+      "file": "items.04.json",
+      "items": 833,
+      "bytes": 336996,
+      "sha256": "2cc5a71a0b3a9f166c3afdd9f0a1f86ae4861e0db3e0afb771136243571b77d9"
+    },
+    {
+      "file": "items.05.json",
+      "items": 877,
+      "bytes": 355055,
+      "sha256": "0a7a135cdd7154fa3eb779af6c94ea95d256a9e6ed71649d36b07ccea0e6e5cd"
+    },
+    {
+      "file": "items.06.json",
+      "items": 800,
+      "bytes": 322861,
+      "sha256": "adc129106b7f28c424ac7ce55ea3a347792184fe09ce1fd0d2b2b54b67eae5a8"
+    },
+    {
+      "file": "items.07.json",
+      "items": 858,
+      "bytes": 346888,
+      "sha256": "b487793174c6ffd72301f7c01650b1c08d6e62633f8fe731874b61db69a602e3"
+    },
+    {
+      "file": "items.08.json",
+      "items": 829,
+      "bytes": 335150,
+      "sha256": "6129e09a4ffcca6f5cc7a6a9f577f3567db7367e575533216be48d8150bb8f38"
+    },
+    {
+      "file": "items.09.json",
+      "items": 866,
+      "bytes": 351130,
+      "sha256": "6772e4c5bb16e6f600916c4ee9986776fd2f3b8ccf7e04e1f329f723f3419d9f"
+    },
+    {
+      "file": "items.10.json",
+      "items": 817,
+      "bytes": 329903,
+      "sha256": "f61b670f6b9b7e830ac30642fa846c604da57bd9cb6e9b97b021f95a65dc4ea3"
+    },
+    {
+      "file": "items.11.json",
+      "items": 831,
+      "bytes": 338275,
+      "sha256": "1f9a85d12bbebfb206a8e91874c015ca70dfad70a12f20243184a24d86656f8b"
+    },
+    {
+      "file": "items.12.json",
+      "items": 824,
+      "bytes": 337263,
+      "sha256": "da91b72c95272d9060de8e6a850a4db7a90f241107455de314805d8c20c86cc8"
+    },
+    {
+      "file": "items.13.json",
+      "items": 839,
+      "bytes": 339020,
+      "sha256": "66db32cfab4298ece437fa792a9f75f7d39f93a20d5f73672d373a37384633a1"
+    },
+    {
+      "file": "items.14.json",
+      "items": 845,
+      "bytes": 343144,
+      "sha256": "a2237b4387dfd20d6a2fa661a84a24a680ab565d792702282e44938223012232"
+    },
+    {
+      "file": "items.15.json",
+      "items": 812,
+      "bytes": 327892,
+      "sha256": "d5a1448ef8acea267fba43bab280cb41143ff32cfb0c5bc9174e9b750bf4f327"
+    }
+  ],
+  "contentHash": "da8d41a5001db0f188222356363a2630ebdf5ef46650f8616c4b4492f9a40e6c"
+}

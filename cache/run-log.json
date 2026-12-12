@@ -1,0 +1,3690 @@
+[
+  {
+    "schemaVersion": 1,
+    "kind": "run",
+    "runId": "20261212085501-a96165c2",
+    "startedAt": "2026-12-12T08:55:01.572Z",
+    "finishedAt": "2026-12-12T08:55:56.921Z",
+    "status": "degraded",
+    "inputs": {
+      "source": null,
+      "legacyFullRefreshRequested": false,
+      "cacheRoot": "cache"
+    },
+    "environment": {
+      "node": "v22.23.5",
+      "githubActions": true,
+      "workflow": "Build & Deploy",
+      "runAttempt": "1"
+    },
+    "plan": {
+      "blocks": 1,
+      "skipped": [
+        {
+          "id": "nintendo:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-12T04:30:44.161Z"
+        },
+        {
+          "id": "playstation:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-12T04:30:49.179Z"
+        },
+        {
+          "id": "xbox:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-12T04:31:18.345Z"
+        },
+        {
+          "id": "google-play:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-12T04:31:54.316Z"
+        }
+      ]
+    },
+    "catalogs": [
+      {
+        "catalog": "xbox",
+        "status": "fresh",
+        "itemCount": 18106,
+        "fetchedAt": "2026-12-11T18:16:08.868Z"
+      },
+      {
+        "catalog": "playstation",
+        "status": "fresh",
+        "itemCount": 18946,
+        "fetchedAt": "2026-12-11T18:16:08.868Z"
+      },
+      {
+        "catalog": "nintendo",
+        "status": "fresh",
+        "itemCount": 13300,
+        "fetchedAt": "2026-12-11T18:16:08.868Z"
+      }
+    ],
+    "results": [
+      {
+        "block": "steam:gb:snapshot",
+        "market": "steam:gb",
+        "status": "partial",
+        "items": 2396,
+        "error": null,
+        "http": {
+          "requests": 24,
+          "statusCounts": {
+            "200": 24
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      }
+    ],
+    "totals": {
+      "planned": 1,
+      "succeeded": 0,
+      "partial": 1,
+      "failed": 0,
+      "skipped": 4,
+      "requests": 24,
+      "bytes": 5762471,
+      "statusCounts": {
+        "200": 24
+      }
+    },
+    "http": {
+      "requests": 24,
+      "bytes": 5762471,
+      "statusCounts": {
+        "200": 24
+      },
+      "successfulResponses": 24,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "markets": [
+        {
+          "market": "google-play:gb",
+          "items": 118,
+          "active": 115
+        },
+        {
+          "market": "nintendo:gb",
+          "items": 3379,
+          "active": 3283
+        },
+        {
+          "market": "playstation:gb",
+          "items": 344,
+          "active": 344
+        },
+        {
+          "market": "steam:gb",
+          "items": 11301,
+          "active": 11301
+        },
+        {
+          "market": "xbox:gb",
+          "items": 817,
+          "active": 801
+        }
+      ]
+    },
+    "sourceStatusGeneratedAt": "2026-12-12T08:55:56.672Z",
+    "fatalError": null,
+    "durationMs": 55349
+  },
+  {
+    "kind": "block",
+    "runId": "20261212085501-a96165c2",
+    "startedAt": "2026-12-12T08:55:01.750Z",
+    "finishedAt": "2026-12-12T08:55:56.668Z",
+    "block": "steam:gb:snapshot",
+    "market": "steam:gb",
+    "status": "partial",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "steam-specials",
+      "version": 3,
+      "sortBy": "Name_ASC",
+      "resumableSweep": true
+    },
+    "coverage": {
+      "mode": "partial-sweep",
+      "complete": false,
+      "expectedRows": 10991,
+      "fetchedRows": 2396,
+      "pagesFetched": 24,
+      "resumeStart": 0,
+      "nextStart": 2400,
+      "stoppedEarly": true
+    },
+    "rowsRead": 10991,
+    "itemsAccepted": 2396,
+    "inserted": 281,
+    "changed": 2115,
+    "unchanged": 0,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 0,
+    "warnings": [
+      "Stopped Steam collection at request budget 24; sweep resumes at 2400.",
+      "Steam coverage is partial: 2396 unique rows preserved from 10991 reported game specials; next run resumes at 2400."
+    ],
+    "metrics": {
+      "requests": 24,
+      "bytes": 5762471,
+      "durationMs": 53158
+    },
+    "http": {
+      "requests": 24,
+      "bytes": 5762471,
+      "statusCounts": {
+        "200": 24
+      },
+      "successfulResponses": 24,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": {
+      "nextStart": 2400,
+      "total": 10991,
+      "sortBy": "Name_ASC",
+      "sweepStartedAt": "2026-12-12T08:55:02.063Z"
+    },
+    "durationMs": 54918
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "run",
+    "runId": "20261212043036-05b42da8",
+    "startedAt": "2026-12-12T04:30:36.025Z",
+    "finishedAt": "2026-12-12T04:31:54.481Z",
+    "status": "ok",
+    "inputs": {
+      "source": null,
+      "legacyFullRefreshRequested": false,
+      "cacheRoot": "cache"
+    },
+    "environment": {
+      "node": "v22.23.5",
+      "githubActions": true,
+      "workflow": "Build & Deploy",
+      "runAttempt": "1"
+    },
+    "plan": {
+      "blocks": 4,
+      "skipped": [
+        {
+          "id": "steam:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-11T08:39:14.490Z"
+        }
+      ]
+    },
+    "catalogs": [
+      {
+        "catalog": "xbox",
+        "status": "fresh",
+        "itemCount": 18106,
+        "fetchedAt": "2026-12-11T18:16:08.868Z"
+      },
+      {
+        "catalog": "playstation",
+        "status": "fresh",
+        "itemCount": 18946,
+        "fetchedAt": "2026-12-11T18:16:08.868Z"
+      },
+      {
+        "catalog": "nintendo",
+        "status": "fresh",
+        "itemCount": 13300,
+        "fetchedAt": "2026-12-11T18:16:08.868Z"
+      }
+    ],
+    "results": [
+      {
+        "block": "nintendo:gb:snapshot",
+        "market": "nintendo:gb",
+        "status": "success",
+        "items": 3283,
+        "error": null,
+        "http": {
+          "requests": 7,
+          "statusCounts": {
+            "200": 7
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      },
+      {
+        "block": "playstation:gb:snapshot",
+        "market": "playstation:gb",
+        "status": "success",
+        "items": 344,
+        "error": null,
+        "http": {
+          "requests": 2,
+          "statusCounts": {
+            "200": 2
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      },
+      {
+        "block": "xbox:gb:discover-detail",
+        "market": "xbox:gb",
+        "status": "success",
+        "items": 801,
+        "error": null,
+        "http": {
+          "requests": 35,
+          "statusCounts": {
+            "200": 35
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      },
+      {
+        "block": "google-play:gb:discover-detail",
+        "market": "google-play:gb",
+        "status": "success",
+        "items": 115,
+        "error": null,
+        "http": {
+          "requests": 79,
+          "statusCounts": {
+            "200": 79
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      }
+    ],
+    "totals": {
+      "planned": 4,
+      "succeeded": 4,
+      "partial": 0,
+      "failed": 0,
+      "skipped": 1,
+      "requests": 123,
+      "bytes": 126010507,
+      "statusCounts": {
+        "200": 123
+      }
+    },
+    "http": {
+      "requests": 123,
+      "bytes": 126010507,
+      "statusCounts": {
+        "200": 123
+      },
+      "successfulResponses": 123,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "markets": [
+        {
+          "market": "google-play:gb",
+          "items": 118,
+          "active": 115
+        },
+        {
+          "market": "nintendo:gb",
+          "items": 3379,
+          "active": 3283
+        },
+        {
+          "market": "playstation:gb",
+          "items": 344,
+          "active": 344
+        },
+        {
+          "market": "steam:gb",
+          "items": 11020,
+          "active": 11020
+        },
+        {
+          "market": "xbox:gb",
+          "items": 817,
+          "active": 801
+        }
+      ]
+    },
+    "sourceStatusGeneratedAt": "2026-12-12T04:31:54.319Z",
+    "fatalError": null,
+    "durationMs": 78456
+  },
+  {
+    "kind": "block",
+    "runId": "20261212043036-05b42da8",
+    "startedAt": "2026-12-12T04:31:18.346Z",
+    "finishedAt": "2026-12-12T04:31:54.316Z",
+    "block": "google-play:gb:discover-detail",
+    "market": "google-play:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "google-play-sales",
+      "version": 3,
+      "collection": "promotion_3002a18_gamesonsale",
+      "cluster": "promotion_3002a18_onsaleclustertest",
+      "discovery": "google-play-collections+playstoresales-wc-store-api+google-play-detail-verification+observed-price-drops"
+    },
+    "coverage": {
+      "mode": "discover-detail",
+      "scope": "google-play-collections+playstoresales-game-sales",
+      "complete": true,
+      "expectedRows": 116,
+      "collectionRows": 9,
+      "clusterRows": 48,
+      "playStoreSalesRows": 90,
+      "detailRows": 67,
+      "priceDropRows": 7,
+      "carriedRows": 41,
+      "fetchedRows": 115,
+      "notDiscountedInGb": 0,
+      "expiredInGb": 0,
+      "detailFailures": 0,
+      "negativeCarried": 1,
+      "budgetExhausted": false,
+      "durationExhausted": false,
+      "pagesFetched": 4
+    },
+    "rowsRead": 116,
+    "itemsAccepted": 115,
+    "inserted": 6,
+    "changed": 68,
+    "unchanged": 41,
+    "retired": 1,
+    "rejected": 0,
+    "missing": 1,
+    "warnings": [
+      "7 PlayStoreSales candidate(s) were published as observed price drops because Google Play verified the UK current price but exposed no UK original-price markdown.",
+      "1 candidate(s) were skipped because a recent GB detail check already found no active discount."
+    ],
+    "metrics": {
+      "requests": 79,
+      "bytes": 102341211,
+      "durationMs": 35948
+    },
+    "http": {
+      "requests": 79,
+      "bytes": 102341211,
+      "statusCounts": {
+        "200": 79
+      },
+      "successfulResponses": 79,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 35970
+  },
+  {
+    "kind": "block",
+    "runId": "20261212043036-05b42da8",
+    "startedAt": "2026-12-12T04:30:49.180Z",
+    "finishedAt": "2026-12-12T04:31:18.345Z",
+    "block": "xbox:gb:discover-detail",
+    "market": "xbox:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "xbox-catalog",
+      "version": 2,
+      "discovery": "emerald",
+      "detailRows": 14,
+      "priceRows": 2
+    },
+    "coverage": {
+      "mode": "emerald",
+      "complete": true,
+      "expectedRows": 920,
+      "discoveredIds": 801,
+      "catalogRows": 16,
+      "detailRows": 14,
+      "priceRows": 2,
+      "carriedRows": 785,
+      "fetchedRows": 801,
+      "missingIds": 0
+    },
+    "rowsRead": 920,
+    "itemsAccepted": 801,
+    "inserted": 14,
+    "changed": 2,
+    "unchanged": 785,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 1,
+    "warnings": [
+      "Xbox discovery reported totalItems=920 but pagination exhausted after 801 unique visible IDs."
+    ],
+    "metrics": {
+      "requests": 35,
+      "bytes": 6330563,
+      "durationMs": 29030
+    },
+    "http": {
+      "requests": 35,
+      "bytes": 6330563,
+      "statusCounts": {
+        "200": 35
+      },
+      "successfulResponses": 35,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 29165
+  },
+  {
+    "kind": "block",
+    "runId": "20261212043036-05b42da8",
+    "startedAt": "2026-12-12T04:30:44.163Z",
+    "finishedAt": "2026-12-12T04:30:49.179Z",
+    "block": "playstation:gb:snapshot",
+    "market": "playstation:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "playstation-graphql",
+      "version": 1,
+      "categoryId": "803cee19-e5a1-4d59-a463-0b6b2701bf7c",
+      "persistedHash": "4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35"
+    },
+    "coverage": {
+      "mode": "full",
+      "complete": true,
+      "expectedRows": 1705,
+      "fetchedRows": 344,
+      "categoryRows": 1705,
+      "pagesFetched": 2
+    },
+    "rowsRead": 1705,
+    "itemsAccepted": 344,
+    "inserted": 0,
+    "changed": 0,
+    "unchanged": 344,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 0,
+    "warnings": [
+      "1361 PlayStation category rows were not ordinary discounted purchase offers."
+    ],
+    "metrics": {
+      "requests": 2,
+      "bytes": 4140882,
+      "durationMs": 4971
+    },
+    "http": {
+      "requests": 2,
+      "bytes": 4140882,
+      "statusCounts": {
+        "200": 2
+      },
+      "successfulResponses": 2,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 5016
+  },
+  {
+    "kind": "block",
+    "runId": "20261212043036-05b42da8",
+    "startedAt": "2026-12-12T04:30:36.138Z",
+    "finishedAt": "2026-12-12T04:30:44.161Z",
+    "block": "nintendo:gb:snapshot",
+    "market": "nintendo:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "nintendo-solr",
+      "version": 1,
+      "queryHash": "type-game-discount-v1"
+    },
+    "coverage": {
+      "mode": "full",
+      "complete": true,
+      "expectedRows": 3303,
+      "fetchedRows": 3283,
+      "pagesFetched": 7
+    },
+    "rowsRead": 3303,
+    "itemsAccepted": 3283,
+    "inserted": 22,
+    "changed": 0,
+    "unchanged": 3261,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 19,
+    "warnings": [],
+    "metrics": {
+      "requests": 7,
+      "bytes": 13197851,
+      "durationMs": 7513
+    },
+    "http": {
+      "requests": 7,
+      "bytes": 13197851,
+      "statusCounts": {
+        "200": 7
+      },
+      "successfulResponses": 7,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 8023
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "run",
+    "runId": "20261211220739-c71d0b88",
+    "startedAt": "2026-12-11T22:07:39.478Z",
+    "finishedAt": "2026-12-11T22:08:35.256Z",
+    "status": "degraded",
+    "inputs": {
+      "source": null,
+      "legacyFullRefreshRequested": false,
+      "cacheRoot": "cache"
+    },
+    "environment": {
+      "node": "v22.23.5",
+      "githubActions": true,
+      "workflow": "Build & Deploy",
+      "runAttempt": "1"
+    },
+    "plan": {
+      "blocks": 4,
+      "skipped": [
+        {
+          "id": "steam:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-11T08:39:14.490Z"
+        }
+      ]
+    },
+    "catalogs": [
+      {
+        "catalog": "xbox",
+        "status": "fresh",
+        "itemCount": 18106,
+        "fetchedAt": "2026-12-11T18:16:08.868Z"
+      },
+      {
+        "catalog": "playstation",
+        "status": "fresh",
+        "itemCount": 18946,
+        "fetchedAt": "2026-12-11T18:16:08.868Z"
+      },
+      {
+        "catalog": "nintendo",
+        "status": "fresh",
+        "itemCount": 13300,
+        "fetchedAt": "2026-12-11T18:16:08.868Z"
+      }
+    ],
+    "results": [
+      {
+        "block": "nintendo:gb:snapshot",
+        "market": "nintendo:gb",
+        "status": "success",
+        "items": 3280,
+        "error": null,
+        "http": {
+          "requests": 7,
+          "statusCounts": {
+            "200": 7
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      },
+      {
+        "block": "playstation:gb:snapshot",
+        "market": "playstation:gb",
+        "status": "success",
+        "items": 344,
+        "error": null,
+        "http": {
+          "requests": 2,
+          "statusCounts": {
+            "200": 2
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      },
+      {
+        "block": "xbox:gb:discover-detail",
+        "market": "xbox:gb",
+        "status": "success",
+        "items": 788,
+        "error": null,
+        "http": {
+          "requests": 34,
+          "statusCounts": {
+            "200": 34
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      },
+      {
+        "block": "google-play:gb:discover-detail",
+        "market": "google-play:gb",
+        "status": "success",
+        "items": 104,
+        "error": null,
+        "http": {
+          "requests": 22,
+          "statusCounts": {
+            "200": 21,
+            "404": 1
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      }
+    ],
+    "totals": {
+      "planned": 4,
+      "succeeded": 4,
+      "partial": 0,
+      "failed": 0,
+      "skipped": 1,
+      "requests": 65,
+      "bytes": 50030254,
+      "statusCounts": {
+        "200": 64,
+        "404": 1
+      }
+    },
+    "http": {
+      "requests": 65,
+      "bytes": 50030254,
+      "statusCounts": {
+        "200": 64,
+        "404": 1
+      },
+      "successfulResponses": 64,
+      "clientErrors": 1,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": false,
+      "anomalies": [
+        "other client-error responses: 1"
+      ]
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "markets": [
+        {
+          "market": "google-play:gb",
+          "items": 112,
+          "active": 104
+        },
+        {
+          "market": "nintendo:gb",
+          "items": 3357,
+          "active": 3280
+        },
+        {
+          "market": "playstation:gb",
+          "items": 344,
+          "active": 344
+        },
+        {
+          "market": "steam:gb",
+          "items": 11020,
+          "active": 11020
+        },
+        {
+          "market": "xbox:gb",
+          "items": 803,
+          "active": 788
+        }
+      ]
+    },
+    "sourceStatusGeneratedAt": "2026-12-11T22:08:34.997Z",
+    "fatalError": null,
+    "durationMs": 55778
+  },
+  {
+    "kind": "block",
+    "runId": "20261211220739-c71d0b88",
+    "startedAt": "2026-12-11T22:08:23.858Z",
+    "finishedAt": "2026-12-11T22:08:34.993Z",
+    "block": "google-play:gb:discover-detail",
+    "market": "google-play:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "google-play-sales",
+      "version": 3,
+      "collection": "promotion_3002a18_gamesonsale",
+      "cluster": "promotion_3002a18_onsaleclustertest",
+      "discovery": "google-play-collections+playstoresales-wc-store-api+google-play-detail-verification+observed-price-drops"
+    },
+    "coverage": {
+      "mode": "discover-detail",
+      "scope": "google-play-collections+playstoresales-game-sales",
+      "complete": true,
+      "expectedRows": 112,
+      "collectionRows": 7,
+      "clusterRows": 46,
+      "playStoreSalesRows": 89,
+      "detailRows": 5,
+      "priceDropRows": 4,
+      "carriedRows": 95,
+      "fetchedRows": 104,
+      "notDiscountedInGb": 1,
+      "expiredInGb": 7,
+      "detailFailures": 0,
+      "negativeCarried": 0,
+      "budgetExhausted": false,
+      "durationExhausted": false,
+      "pagesFetched": 4
+    },
+    "rowsRead": 112,
+    "itemsAccepted": 104,
+    "inserted": 8,
+    "changed": 4,
+    "unchanged": 92,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 8,
+    "warnings": [
+      "4 PlayStoreSales candidate(s) were published as observed price drops because Google Play verified the UK current price but exposed no UK original-price markdown.",
+      "1 discovered candidate(s) had neither a GB Google Play markdown nor usable PlayStoreSales price-drop evidence.",
+      "7 discovered candidate(s) had already expired in the GB Google Play detail page."
+    ],
+    "metrics": {
+      "requests": 22,
+      "bytes": 25734083,
+      "durationMs": 11101
+    },
+    "http": {
+      "requests": 22,
+      "bytes": 25734083,
+      "statusCounts": {
+        "200": 21,
+        "404": 1
+      },
+      "successfulResponses": 21,
+      "clientErrors": 1,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": false,
+      "anomalies": [
+        "other client-error responses: 1"
+      ]
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 11135
+  },
+  {
+    "kind": "block",
+    "runId": "20261211220739-c71d0b88",
+    "startedAt": "2026-12-11T22:07:55.498Z",
+    "finishedAt": "2026-12-11T22:08:23.857Z",
+    "block": "xbox:gb:discover-detail",
+    "market": "xbox:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "xbox-catalog",
+      "version": 2,
+      "discovery": "emerald",
+      "detailRows": 3,
+      "priceRows": 32
+    },
+    "coverage": {
+      "mode": "emerald",
+      "complete": true,
+      "expectedRows": 907,
+      "discoveredIds": 788,
+      "catalogRows": 35,
+      "detailRows": 3,
+      "priceRows": 32,
+      "carriedRows": 753,
+      "fetchedRows": 788,
+      "missingIds": 0
+    },
+    "rowsRead": 907,
+    "itemsAccepted": 788,
+    "inserted": 3,
+    "changed": 32,
+    "unchanged": 753,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 0,
+    "warnings": [
+      "Xbox discovery reported totalItems=907 but pagination exhausted after 788 unique visible IDs."
+    ],
+    "metrics": {
+      "requests": 34,
+      "bytes": 6970041,
+      "durationMs": 28146
+    },
+    "http": {
+      "requests": 34,
+      "bytes": 6970041,
+      "statusCounts": {
+        "200": 34
+      },
+      "successfulResponses": 34,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 28359
+  },
+  {
+    "kind": "block",
+    "runId": "20261211220739-c71d0b88",
+    "startedAt": "2026-12-11T22:07:50.407Z",
+    "finishedAt": "2026-12-11T22:07:55.497Z",
+    "block": "playstation:gb:snapshot",
+    "market": "playstation:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "playstation-graphql",
+      "version": 1,
+      "categoryId": "803cee19-e5a1-4d59-a463-0b6b2701bf7c",
+      "persistedHash": "4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35"
+    },
+    "coverage": {
+      "mode": "full",
+      "complete": true,
+      "expectedRows": 1705,
+      "fetchedRows": 344,
+      "categoryRows": 1705,
+      "pagesFetched": 2
+    },
+    "rowsRead": 1705,
+    "itemsAccepted": 344,
+    "inserted": 0,
+    "changed": 0,
+    "unchanged": 344,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 0,
+    "warnings": [
+      "1361 PlayStation category rows were not ordinary discounted purchase offers."
+    ],
+    "metrics": {
+      "requests": 2,
+      "bytes": 4140882,
+      "durationMs": 5023
+    },
+    "http": {
+      "requests": 2,
+      "bytes": 4140882,
+      "statusCounts": {
+        "200": 2
+      },
+      "successfulResponses": 2,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 5090
+  },
+  {
+    "kind": "block",
+    "runId": "20261211220739-c71d0b88",
+    "startedAt": "2026-12-11T22:07:39.638Z",
+    "finishedAt": "2026-12-11T22:07:50.406Z",
+    "block": "nintendo:gb:snapshot",
+    "market": "nintendo:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "nintendo-solr",
+      "version": 1,
+      "queryHash": "type-game-discount-v1"
+    },
+    "coverage": {
+      "mode": "full",
+      "complete": true,
+      "expectedRows": 3300,
+      "fetchedRows": 3280,
+      "pagesFetched": 7
+    },
+    "rowsRead": 3300,
+    "itemsAccepted": 3280,
+    "inserted": 91,
+    "changed": 0,
+    "unchanged": 3189,
+    "retired": 2,
+    "rejected": 0,
+    "missing": 0,
+    "warnings": [],
+    "metrics": {
+      "requests": 7,
+      "bytes": 13185248,
+      "durationMs": 10051
+    },
+    "http": {
+      "requests": 7,
+      "bytes": 13185248,
+      "statusCounts": {
+        "200": 7
+      },
+      "successfulResponses": 7,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 10768
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "run",
+    "runId": "20261211181608-df6aa994",
+    "startedAt": "2026-12-11T18:16:08.865Z",
+    "finishedAt": "2026-12-11T18:16:12.406Z",
+    "status": "ok",
+    "inputs": {
+      "source": "steam:gb",
+      "legacyFullRefreshRequested": false,
+      "cacheRoot": "cache"
+    },
+    "environment": {
+      "node": "v22.23.5",
+      "githubActions": true,
+      "workflow": "Build & Deploy",
+      "runAttempt": "1"
+    },
+    "plan": {
+      "blocks": 0,
+      "skipped": [
+        {
+          "id": "steam:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-11T08:39:14.490Z"
+        }
+      ]
+    },
+    "catalogs": [
+      {
+        "catalog": "xbox",
+        "status": "refreshed",
+        "itemCount": 18106,
+        "upstreamUpdatedAt": "2026-12-08T07:10:07.070Z",
+        "metrics": {
+          "requests": 4,
+          "bytes": 7692025,
+          "statusCounts": {
+            "200": 4
+          },
+          "events": [
+            {
+              "at": "2026-12-11T18:16:09.110Z",
+              "method": "GET",
+              "endpoint": "raw.githubusercontent.com/Ephellon/game-store-catalog/main/xbox/%24.json",
+              "status": 200,
+              "ok": true,
+              "bytes": 127,
+              "durationMs": 199,
+              "attempt": 1,
+              "error": null,
+              "botHint": false
+            },
+            {
+              "at": "2026-12-11T18:16:09.113Z",
+              "method": "GET",
+              "endpoint": "raw.githubusercontent.com/Ephellon/game-store-catalog/main/xbox/!.json",
+              "status": 200,
+              "ok": true,
+              "bytes": 132,
+              "durationMs": 168,
+              "attempt": 1,
+              "error": null,
+              "botHint": false
+            },
+            {
+              "at": "2026-12-11T18:16:09.636Z",
+              "method": "GET",
+              "endpoint": "media.githubusercontent.com/media/Ephellon/game-store-catalog/main/xbox/%24.json",
+              "status": 200,
+              "ok": true,
+              "bytes": 81,
+              "durationMs": 526,
+              "attempt": 1,
+              "error": null,
+              "botHint": false
+            },
+            {
+              "at": "2026-12-11T18:16:10.002Z",
+              "method": "GET",
+              "endpoint": "media.githubusercontent.com/media/Ephellon/game-store-catalog/main/xbox/!.json",
+              "status": 200,
+              "ok": true,
+              "bytes": 7691685,
+              "durationMs": 889,
+              "attempt": 1,
+              "error": null,
+              "botHint": false
+            }
+          ]
+        },
+        "filesWritten": 16,
+        "bytesWritten": 7473893
+      },
+      {
+        "catalog": "playstation",
+        "status": "refreshed",
+        "itemCount": 18946,
+        "upstreamUpdatedAt": "2026-12-08T07:10:14.594Z",
+        "metrics": {
+          "requests": 4,
+          "bytes": 7381391,
+          "statusCounts": {
+            "200": 4
+          },
+          "events": [
+            {
+              "at": "2026-12-11T18:16:10.470Z",
+              "method": "GET",
+              "endpoint": "raw.githubusercontent.com/Ephellon/game-store-catalog/main/psn/!.json",
+              "status": 200,
+              "ok": true,
+              "bytes": 132,
+              "durationMs": 131,
+              "attempt": 1,
+              "error": null,
+              "botHint": false
+            },
+            {
+              "at": "2026-12-11T18:16:10.504Z",
+              "method": "GET",
+              "endpoint": "raw.githubusercontent.com/Ephellon/game-store-catalog/main/psn/%24.json",
+              "status": 200,
+              "ok": true,
+              "bytes": 127,
+              "durationMs": 165,
+              "attempt": 1,
+              "error": null,
+              "botHint": false
+            },
+            {
+              "at": "2026-12-11T18:16:10.822Z",
+              "method": "GET",
+              "endpoint": "media.githubusercontent.com/media/Ephellon/game-store-catalog/main/psn/%24.json",
+              "status": 200,
+              "ok": true,
+              "bytes": 82,
+              "durationMs": 318,
+              "attempt": 1,
+              "error": null,
+              "botHint": false
+            },
+            {
+              "at": "2026-12-11T18:16:11.076Z",
+              "method": "GET",
+              "endpoint": "media.githubusercontent.com/media/Ephellon/game-store-catalog/main/psn/!.json",
+              "status": 200,
+              "ok": true,
+              "bytes": 7381050,
+              "durationMs": 606,
+              "attempt": 1,
+              "error": null,
+              "botHint": false
+            }
+          ]
+        },
+        "filesWritten": 16,
+        "bytesWritten": 7175153
+      },
+      {
+        "catalog": "nintendo",
+        "status": "refreshed",
+        "itemCount": 13300,
+        "upstreamUpdatedAt": "2026-12-08T07:05:53.449Z",
+        "metrics": {
+          "requests": 4,
+          "bytes": 5537217,
+          "statusCounts": {
+            "200": 4
+          },
+          "events": [
+            {
+              "at": "2026-12-11T18:16:11.434Z",
+              "method": "GET",
+              "endpoint": "raw.githubusercontent.com/Ephellon/game-store-catalog/main/nintendo/!.json",
+              "status": 200,
+              "ok": true,
+              "bytes": 132,
+              "durationMs": 91,
+              "attempt": 1,
+              "error": null,
+              "botHint": false
+            },
+            {
+              "at": "2026-12-11T18:16:11.435Z",
+              "method": "GET",
+              "endpoint": "raw.githubusercontent.com/Ephellon/game-store-catalog/main/nintendo/%24.json",
+              "status": 200,
+              "ok": true,
+              "bytes": 127,
+              "durationMs": 93,
+              "attempt": 1,
+              "error": null,
+              "botHint": false
+            },
+            {
+              "at": "2026-12-11T18:16:11.742Z",
+              "method": "GET",
+              "endpoint": "media.githubusercontent.com/media/Ephellon/game-store-catalog/main/nintendo/%24.json",
+              "status": 200,
+              "ok": true,
+              "bytes": 81,
+              "durationMs": 307,
+              "attempt": 1,
+              "error": null,
+              "botHint": false
+            },
+            {
+              "at": "2026-12-11T18:16:11.979Z",
+              "method": "GET",
+              "endpoint": "media.githubusercontent.com/media/Ephellon/game-store-catalog/main/nintendo/!.json",
+              "status": 200,
+              "ok": true,
+              "bytes": 5536877,
+              "durationMs": 545,
+              "attempt": 1,
+              "error": null,
+              "botHint": false
+            }
+          ]
+        },
+        "filesWritten": 16,
+        "bytesWritten": 5384928
+      }
+    ],
+    "results": [],
+    "totals": {
+      "planned": 0,
+      "succeeded": 0,
+      "partial": 0,
+      "failed": 0,
+      "skipped": 1,
+      "requests": 12,
+      "bytes": 20610633,
+      "statusCounts": {
+        "200": 12
+      }
+    },
+    "http": {
+      "requests": 12,
+      "bytes": 20610633,
+      "statusCounts": {
+        "200": 12
+      },
+      "successfulResponses": 12,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "markets": [
+        {
+          "market": "google-play:gb",
+          "items": 104,
+          "active": 104
+        },
+        {
+          "market": "nintendo:gb",
+          "items": 3266,
+          "active": 3189
+        },
+        {
+          "market": "playstation:gb",
+          "items": 344,
+          "active": 344
+        },
+        {
+          "market": "steam:gb",
+          "items": 11020,
+          "active": 11020
+        },
+        {
+          "market": "xbox:gb",
+          "items": 800,
+          "active": 785
+        }
+      ]
+    },
+    "sourceStatusGeneratedAt": "2026-12-11T18:16:12.155Z",
+    "fatalError": null,
+    "durationMs": 3542
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "run",
+    "runId": "20261211114952-76aa5fe2",
+    "startedAt": "2026-12-11T11:49:52.411Z",
+    "finishedAt": "2026-12-11T11:50:31.259Z",
+    "status": "ok",
+    "inputs": {
+      "source": null,
+      "legacyFullRefreshRequested": false,
+      "cacheRoot": "cache"
+    },
+    "environment": {
+      "node": "v22.23.5",
+      "githubActions": true,
+      "workflow": "Build & Deploy",
+      "runAttempt": "1"
+    },
+    "plan": {
+      "blocks": 3,
+      "skipped": [
+        {
+          "id": "google-play:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-11T09:16:48.241Z"
+        },
+        {
+          "id": "steam:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-11T08:39:14.490Z"
+        }
+      ]
+    },
+    "catalogs": [
+      {
+        "catalog": "xbox",
+        "status": "fresh",
+        "itemCount": 17983,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      },
+      {
+        "catalog": "playstation",
+        "status": "fresh",
+        "itemCount": 18748,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      },
+      {
+        "catalog": "nintendo",
+        "status": "fresh",
+        "itemCount": 13150,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      }
+    ],
+    "results": [
+      {
+        "block": "nintendo:gb:snapshot",
+        "market": "nintendo:gb",
+        "status": "success",
+        "items": 3189,
+        "error": null,
+        "http": {
+          "requests": 7,
+          "statusCounts": {
+            "200": 7
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      },
+      {
+        "block": "playstation:gb:snapshot",
+        "market": "playstation:gb",
+        "status": "success",
+        "items": 344,
+        "error": null,
+        "http": {
+          "requests": 2,
+          "statusCounts": {
+            "200": 2
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      },
+      {
+        "block": "xbox:gb:discover-detail",
+        "market": "xbox:gb",
+        "status": "success",
+        "items": 785,
+        "error": null,
+        "http": {
+          "requests": 47,
+          "statusCounts": {
+            "200": 47
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      }
+    ],
+    "totals": {
+      "planned": 3,
+      "succeeded": 3,
+      "partial": 0,
+      "failed": 0,
+      "skipped": 2,
+      "requests": 56,
+      "bytes": 48310327,
+      "statusCounts": {
+        "200": 56
+      }
+    },
+    "http": {
+      "requests": 56,
+      "bytes": 48310327,
+      "statusCounts": {
+        "200": 56
+      },
+      "successfulResponses": 56,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "markets": [
+        {
+          "market": "google-play:gb",
+          "items": 104,
+          "active": 104
+        },
+        {
+          "market": "nintendo:gb",
+          "items": 3266,
+          "active": 3189
+        },
+        {
+          "market": "playstation:gb",
+          "items": 344,
+          "active": 344
+        },
+        {
+          "market": "steam:gb",
+          "items": 11020,
+          "active": 11020
+        },
+        {
+          "market": "xbox:gb",
+          "items": 800,
+          "active": 785
+        }
+      ]
+    },
+    "sourceStatusGeneratedAt": "2026-12-11T11:50:31.003Z",
+    "fatalError": null,
+    "durationMs": 38849
+  },
+  {
+    "kind": "block",
+    "runId": "20261211114952-76aa5fe2",
+    "startedAt": "2026-12-11T11:50:05.840Z",
+    "finishedAt": "2026-12-11T11:50:31.000Z",
+    "block": "xbox:gb:discover-detail",
+    "market": "xbox:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "xbox-catalog",
+      "version": 2,
+      "discovery": "emerald",
+      "detailRows": 0,
+      "priceRows": 741
+    },
+    "coverage": {
+      "mode": "emerald",
+      "complete": true,
+      "expectedRows": 904,
+      "discoveredIds": 785,
+      "catalogRows": 741,
+      "detailRows": 0,
+      "priceRows": 741,
+      "carriedRows": 44,
+      "fetchedRows": 785,
+      "missingIds": 0
+    },
+    "rowsRead": 904,
+    "itemsAccepted": 785,
+    "inserted": 0,
+    "changed": 741,
+    "unchanged": 44,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 4,
+    "warnings": [
+      "Xbox discovery reported totalItems=904 but pagination exhausted after 785 unique visible IDs."
+    ],
+    "metrics": {
+      "requests": 47,
+      "bytes": 31356756,
+      "durationMs": 24977
+    },
+    "http": {
+      "requests": 47,
+      "bytes": 31356756,
+      "statusCounts": {
+        "200": 47
+      },
+      "successfulResponses": 47,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 25160
+  },
+  {
+    "kind": "block",
+    "runId": "20261211114952-76aa5fe2",
+    "startedAt": "2026-12-11T11:50:00.605Z",
+    "finishedAt": "2026-12-11T11:50:05.839Z",
+    "block": "playstation:gb:snapshot",
+    "market": "playstation:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "playstation-graphql",
+      "version": 1,
+      "categoryId": "803cee19-e5a1-4d59-a463-0b6b2701bf7c",
+      "persistedHash": "4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35"
+    },
+    "coverage": {
+      "mode": "full",
+      "complete": true,
+      "expectedRows": 1705,
+      "fetchedRows": 344,
+      "categoryRows": 1705,
+      "pagesFetched": 2
+    },
+    "rowsRead": 1705,
+    "itemsAccepted": 344,
+    "inserted": 0,
+    "changed": 344,
+    "unchanged": 0,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 0,
+    "warnings": [
+      "1361 PlayStation category rows were not ordinary discounted purchase offers."
+    ],
+    "metrics": {
+      "requests": 2,
+      "bytes": 4140882,
+      "durationMs": 5162
+    },
+    "http": {
+      "requests": 2,
+      "bytes": 4140882,
+      "statusCounts": {
+        "200": 2
+      },
+      "successfulResponses": 2,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 5234
+  },
+  {
+    "kind": "block",
+    "runId": "20261211114952-76aa5fe2",
+    "startedAt": "2026-12-11T11:49:52.548Z",
+    "finishedAt": "2026-12-11T11:50:00.603Z",
+    "block": "nintendo:gb:snapshot",
+    "market": "nintendo:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "nintendo-solr",
+      "version": 1,
+      "queryHash": "type-game-discount-v1"
+    },
+    "coverage": {
+      "mode": "full",
+      "complete": true,
+      "expectedRows": 3208,
+      "fetchedRows": 3189,
+      "pagesFetched": 7
+    },
+    "rowsRead": 3208,
+    "itemsAccepted": 3189,
+    "inserted": 2,
+    "changed": 3187,
+    "unchanged": 0,
+    "retired": 75,
+    "rejected": 0,
+    "missing": 2,
+    "warnings": [],
+    "metrics": {
+      "requests": 7,
+      "bytes": 12812689,
+      "durationMs": 7340
+    },
+    "http": {
+      "requests": 7,
+      "bytes": 12812689,
+      "statusCounts": {
+        "200": 7
+      },
+      "successfulResponses": 7,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 8055
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "run",
+    "runId": "20261211091624-89eb90d4",
+    "startedAt": "2026-12-11T09:16:24.715Z",
+    "finishedAt": "2026-12-11T09:16:48.403Z",
+    "status": "degraded",
+    "inputs": {
+      "source": "google-play:gb",
+      "legacyFullRefreshRequested": false,
+      "cacheRoot": "cache"
+    },
+    "environment": {
+      "node": "v22.23.5",
+      "githubActions": true,
+      "workflow": "Build & Deploy",
+      "runAttempt": "1"
+    },
+    "plan": {
+      "blocks": 1,
+      "skipped": []
+    },
+    "catalogs": [
+      {
+        "catalog": "xbox",
+        "status": "fresh",
+        "itemCount": 17983,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      },
+      {
+        "catalog": "playstation",
+        "status": "fresh",
+        "itemCount": 18748,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      },
+      {
+        "catalog": "nintendo",
+        "status": "fresh",
+        "itemCount": 13150,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      }
+    ],
+    "results": [
+      {
+        "block": "google-play:gb:discover-detail",
+        "market": "google-play:gb",
+        "status": "success",
+        "items": 104,
+        "error": null,
+        "http": {
+          "requests": 49,
+          "statusCounts": {
+            "200": 48,
+            "404": 1
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      }
+    ],
+    "totals": {
+      "planned": 1,
+      "succeeded": 1,
+      "partial": 0,
+      "failed": 0,
+      "skipped": 0,
+      "requests": 49,
+      "bytes": 60759371,
+      "statusCounts": {
+        "200": 48,
+        "404": 1
+      }
+    },
+    "http": {
+      "requests": 49,
+      "bytes": 60759371,
+      "statusCounts": {
+        "200": 48,
+        "404": 1
+      },
+      "successfulResponses": 48,
+      "clientErrors": 1,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": false,
+      "anomalies": [
+        "other client-error responses: 1"
+      ]
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "markets": [
+        {
+          "market": "google-play:gb",
+          "items": 104,
+          "active": 104
+        },
+        {
+          "market": "nintendo:gb",
+          "items": 3264,
+          "active": 3189
+        },
+        {
+          "market": "playstation:gb",
+          "items": 344,
+          "active": 344
+        },
+        {
+          "market": "steam:gb",
+          "items": 11020,
+          "active": 11020
+        },
+        {
+          "market": "xbox:gb",
+          "items": 800,
+          "active": 789
+        }
+      ]
+    },
+    "sourceStatusGeneratedAt": "2026-12-11T09:16:48.243Z",
+    "fatalError": null,
+    "durationMs": 23689
+  },
+  {
+    "kind": "block",
+    "runId": "20261211091624-89eb90d4",
+    "startedAt": "2026-12-11T09:16:24.801Z",
+    "finishedAt": "2026-12-11T09:16:48.241Z",
+    "block": "google-play:gb:discover-detail",
+    "market": "google-play:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "google-play-sales",
+      "version": 3,
+      "collection": "promotion_3002a18_gamesonsale",
+      "cluster": "promotion_3002a18_onsaleclustertest",
+      "discovery": "google-play-collections+playstoresales-wc-store-api+google-play-detail-verification+observed-price-drops"
+    },
+    "coverage": {
+      "mode": "discover-detail",
+      "scope": "google-play-collections+playstoresales-game-sales",
+      "complete": true,
+      "expectedRows": 105,
+      "collectionRows": 7,
+      "clusterRows": 47,
+      "playStoreSalesRows": 78,
+      "detailRows": 11,
+      "priceDropRows": 32,
+      "carriedRows": 61,
+      "fetchedRows": 104,
+      "notDiscountedInGb": 1,
+      "expiredInGb": 0,
+      "detailFailures": 0,
+      "negativeCarried": 0,
+      "budgetExhausted": false,
+      "durationExhausted": false,
+      "pagesFetched": 4
+    },
+    "rowsRead": 105,
+    "itemsAccepted": 104,
+    "inserted": 35,
+    "changed": 8,
+    "unchanged": 61,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 0,
+    "warnings": [
+      "32 PlayStoreSales candidate(s) were published as observed price drops because Google Play verified the UK current price but exposed no UK original-price markdown.",
+      "1 discovered candidate(s) had neither a GB Google Play markdown nor usable PlayStoreSales price-drop evidence."
+    ],
+    "metrics": {
+      "requests": 49,
+      "bytes": 60759371,
+      "durationMs": 23410
+    },
+    "http": {
+      "requests": 49,
+      "bytes": 60759371,
+      "statusCounts": {
+        "200": 48,
+        "404": 1
+      },
+      "successfulResponses": 48,
+      "clientErrors": 1,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": false,
+      "anomalies": [
+        "other client-error responses: 1"
+      ]
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 23440
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "run",
+    "runId": "20261211083835-565d1bc8",
+    "startedAt": "2026-12-11T08:38:35.566Z",
+    "finishedAt": "2026-12-11T08:39:14.742Z",
+    "status": "ok",
+    "inputs": {
+      "source": null,
+      "legacyFullRefreshRequested": false,
+      "cacheRoot": "cache"
+    },
+    "environment": {
+      "node": "v22.23.5",
+      "githubActions": true,
+      "workflow": "Build & Deploy",
+      "runAttempt": "1"
+    },
+    "plan": {
+      "blocks": 1,
+      "skipped": [
+        {
+          "id": "nintendo:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-11T04:44:29.996Z"
+        },
+        {
+          "id": "playstation:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-11T04:44:37.569Z"
+        },
+        {
+          "id": "xbox:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-11T04:44:45.018Z"
+        },
+        {
+          "id": "google-play:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-11T04:45:32.608Z"
+        }
+      ]
+    },
+    "catalogs": [
+      {
+        "catalog": "xbox",
+        "status": "fresh",
+        "itemCount": 17983,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      },
+      {
+        "catalog": "playstation",
+        "status": "fresh",
+        "itemCount": 18748,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      },
+      {
+        "catalog": "nintendo",
+        "status": "fresh",
+        "itemCount": 13150,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      }
+    ],
+    "results": [
+      {
+        "block": "steam:gb:snapshot",
+        "market": "steam:gb",
+        "status": "success",
+        "items": 11020,
+        "error": null,
+        "http": {
+          "requests": 17,
+          "statusCounts": {
+            "200": 17
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      }
+    ],
+    "totals": {
+      "planned": 1,
+      "succeeded": 1,
+      "partial": 0,
+      "failed": 0,
+      "skipped": 4,
+      "requests": 17,
+      "bytes": 3904790,
+      "statusCounts": {
+        "200": 17
+      }
+    },
+    "http": {
+      "requests": 17,
+      "bytes": 3904790,
+      "statusCounts": {
+        "200": 17
+      },
+      "successfulResponses": 17,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "markets": [
+        {
+          "market": "google-play:gb",
+          "items": 69,
+          "active": 69
+        },
+        {
+          "market": "nintendo:gb",
+          "items": 3264,
+          "active": 3189
+        },
+        {
+          "market": "playstation:gb",
+          "items": 344,
+          "active": 344
+        },
+        {
+          "market": "steam:gb",
+          "items": 11020,
+          "active": 11020
+        },
+        {
+          "market": "xbox:gb",
+          "items": 800,
+          "active": 789
+        }
+      ]
+    },
+    "sourceStatusGeneratedAt": "2026-12-11T08:39:14.493Z",
+    "fatalError": null,
+    "durationMs": 39176
+  },
+  {
+    "kind": "block",
+    "runId": "20261211083835-565d1bc8",
+    "startedAt": "2026-12-11T08:38:35.691Z",
+    "finishedAt": "2026-12-11T08:39:14.490Z",
+    "block": "steam:gb:snapshot",
+    "market": "steam:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "steam-specials",
+      "version": 3,
+      "sortBy": "Name_ASC",
+      "resumableSweep": true
+    },
+    "coverage": {
+      "mode": "full",
+      "complete": true,
+      "expectedRows": 11226,
+      "fetchedRows": 11020,
+      "pagesFetched": 17,
+      "resumeStart": 9600,
+      "nextStart": null,
+      "stoppedEarly": false
+    },
+    "rowsRead": 11226,
+    "itemsAccepted": 11020,
+    "inserted": 1614,
+    "changed": 8,
+    "unchanged": 9398,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 0,
+    "warnings": [],
+    "metrics": {
+      "requests": 17,
+      "bytes": 3904790,
+      "durationMs": 36859
+    },
+    "http": {
+      "requests": 17,
+      "bytes": 3904790,
+      "statusCounts": {
+        "200": 17
+      },
+      "successfulResponses": 17,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 38799
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "run",
+    "runId": "20261211044423-ff28ddd8",
+    "startedAt": "2026-12-11T04:44:23.804Z",
+    "finishedAt": "2026-12-11T04:46:28.861Z",
+    "status": "degraded",
+    "inputs": {
+      "source": null,
+      "legacyFullRefreshRequested": false,
+      "cacheRoot": "cache"
+    },
+    "environment": {
+      "node": "v22.23.5",
+      "githubActions": true,
+      "workflow": "Build & Deploy",
+      "runAttempt": "1"
+    },
+    "plan": {
+      "blocks": 5,
+      "skipped": []
+    },
+    "catalogs": [
+      {
+        "catalog": "xbox",
+        "status": "fresh",
+        "itemCount": 17983,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      },
+      {
+        "catalog": "playstation",
+        "status": "fresh",
+        "itemCount": 18748,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      },
+      {
+        "catalog": "nintendo",
+        "status": "fresh",
+        "itemCount": 13150,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      }
+    ],
+    "results": [
+      {
+        "block": "nintendo:gb:snapshot",
+        "market": "nintendo:gb",
+        "status": "success",
+        "items": 3189,
+        "error": null,
+        "http": {
+          "requests": 7,
+          "statusCounts": {
+            "200": 7
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      },
+      {
+        "block": "playstation:gb:snapshot",
+        "market": "playstation:gb",
+        "status": "success",
+        "items": 344,
+        "error": null,
+        "http": {
+          "requests": 2,
+          "statusCounts": {
+            "200": 2
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      },
+      {
+        "block": "xbox:gb:discover-detail",
+        "market": "xbox:gb",
+        "status": "success",
+        "items": 789,
+        "error": null,
+        "http": {
+          "requests": 34,
+          "statusCounts": {
+            "200": 34
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      },
+      {
+        "block": "google-play:gb:discover-detail",
+        "market": "google-play:gb",
+        "status": "success",
+        "items": 69,
+        "error": null,
+        "http": {
+          "requests": 107,
+          "statusCounts": {
+            "200": 106,
+            "404": 1
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      },
+      {
+        "block": "steam:gb:snapshot",
+        "market": "steam:gb",
+        "status": "partial",
+        "items": 9406,
+        "error": null,
+        "http": {
+          "requests": 24,
+          "statusCounts": {
+            "200": 24
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      }
+    ],
+    "totals": {
+      "planned": 5,
+      "succeeded": 4,
+      "partial": 1,
+      "failed": 0,
+      "skipped": 0,
+      "requests": 174,
+      "bytes": 166817139,
+      "statusCounts": {
+        "200": 173,
+        "404": 1
+      }
+    },
+    "http": {
+      "requests": 174,
+      "bytes": 166817139,
+      "statusCounts": {
+        "200": 173,
+        "404": 1
+      },
+      "successfulResponses": 173,
+      "clientErrors": 1,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": false,
+      "anomalies": [
+        "other client-error responses: 1"
+      ]
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "markets": [
+        {
+          "market": "google-play:gb",
+          "items": 69,
+          "active": 69
+        },
+        {
+          "market": "nintendo:gb",
+          "items": 3264,
+          "active": 3189
+        },
+        {
+          "market": "playstation:gb",
+          "items": 344,
+          "active": 344
+        },
+        {
+          "market": "steam:gb",
+          "items": 9406,
+          "active": 9406
+        },
+        {
+          "market": "xbox:gb",
+          "items": 800,
+          "active": 789
+        }
+      ]
+    },
+    "sourceStatusGeneratedAt": "2026-12-11T04:46:28.702Z",
+    "fatalError": null,
+    "durationMs": 125057
+  },
+  {
+    "kind": "block",
+    "runId": "20261211044423-ff28ddd8",
+    "startedAt": "2026-12-11T04:45:32.610Z",
+    "finishedAt": "2026-12-11T04:46:28.697Z",
+    "block": "steam:gb:snapshot",
+    "market": "steam:gb",
+    "status": "partial",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "steam-specials",
+      "version": 3,
+      "sortBy": "Name_ASC",
+      "resumableSweep": true
+    },
+    "coverage": {
+      "mode": "partial-sweep",
+      "complete": false,
+      "expectedRows": 11212,
+      "fetchedRows": 9406,
+      "pagesFetched": 24,
+      "resumeStart": 7200,
+      "nextStart": 9600,
+      "stoppedEarly": true
+    },
+    "rowsRead": 11212,
+    "itemsAccepted": 9406,
+    "inserted": 2238,
+    "changed": 150,
+    "unchanged": 7018,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 0,
+    "warnings": [
+      "Stopped Steam collection at request budget 24; sweep resumes at 9600.",
+      "Steam coverage is partial: 9406 unique rows preserved from 11212 reported game specials; next run resumes at 9600."
+    ],
+    "metrics": {
+      "requests": 24,
+      "bytes": 5794209,
+      "durationMs": 54921
+    },
+    "http": {
+      "requests": 24,
+      "bytes": 5794209,
+      "statusCounts": {
+        "200": 24
+      },
+      "successfulResponses": 24,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": {
+      "nextStart": 9600,
+      "total": 11212,
+      "sortBy": "Name_ASC",
+      "sweepStartedAt": "2026-12-10T06:05:11.211Z"
+    },
+    "durationMs": 56087
+  },
+  {
+    "kind": "block",
+    "runId": "20261211044423-ff28ddd8",
+    "startedAt": "2026-12-11T04:44:45.019Z",
+    "finishedAt": "2026-12-11T04:45:32.608Z",
+    "block": "google-play:gb:discover-detail",
+    "market": "google-play:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "google-play-sales",
+      "version": 2,
+      "collection": "promotion_3002a18_gamesonsale",
+      "cluster": "promotion_3002a18_onsaleclustertest",
+      "discovery": "google-play-collections+playstoresales-wc-store-api+google-play-detail-verification"
+    },
+    "coverage": {
+      "mode": "discover-detail",
+      "scope": "google-play-collections+playstoresales-game-sales",
+      "complete": true,
+      "expectedRows": 102,
+      "collectionRows": 7,
+      "clusterRows": 44,
+      "playStoreSalesRows": 78,
+      "detailRows": 69,
+      "carriedRows": 0,
+      "fetchedRows": 69,
+      "notDiscountedInGb": 33,
+      "expiredInGb": 0,
+      "detailFailures": 0,
+      "negativeCarried": 0,
+      "budgetExhausted": false,
+      "durationExhausted": false,
+      "pagesFetched": 4
+    },
+    "rowsRead": 102,
+    "itemsAccepted": 69,
+    "inserted": 61,
+    "changed": 8,
+    "unchanged": 0,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 0,
+    "warnings": [
+      "33 discovered candidate(s) did not verify as discounted in the GB Google Play detail page."
+    ],
+    "metrics": {
+      "requests": 107,
+      "bytes": 137533984,
+      "durationMs": 47575
+    },
+    "http": {
+      "requests": 107,
+      "bytes": 137533984,
+      "statusCounts": {
+        "200": 106,
+        "404": 1
+      },
+      "successfulResponses": 106,
+      "clientErrors": 1,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": false,
+      "anomalies": [
+        "other client-error responses: 1"
+      ]
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 47589
+  },
+  {
+    "kind": "block",
+    "runId": "20261211044423-ff28ddd8",
+    "startedAt": "2026-12-11T04:44:37.570Z",
+    "finishedAt": "2026-12-11T04:44:45.018Z",
+    "block": "xbox:gb:discover-detail",
+    "market": "xbox:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "xbox-catalog",
+      "version": 2,
+      "discovery": "emerald",
+      "detailRows": 15,
+      "priceRows": 7
+    },
+    "coverage": {
+      "mode": "emerald",
+      "complete": true,
+      "expectedRows": 908,
+      "discoveredIds": 789,
+      "catalogRows": 22,
+      "detailRows": 15,
+      "priceRows": 7,
+      "carriedRows": 767,
+      "fetchedRows": 789,
+      "missingIds": 0
+    },
+    "rowsRead": 908,
+    "itemsAccepted": 789,
+    "inserted": 15,
+    "changed": 7,
+    "unchanged": 767,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 4,
+    "warnings": [
+      "Xbox discovery reported totalItems=908 but pagination exhausted after 789 unique visible IDs."
+    ],
+    "metrics": {
+      "requests": 34,
+      "bytes": 6536172,
+      "durationMs": 7317
+    },
+    "http": {
+      "requests": 34,
+      "bytes": 6536172,
+      "statusCounts": {
+        "200": 34
+      },
+      "successfulResponses": 34,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 7448
+  },
+  {
+    "kind": "block",
+    "runId": "20261211044423-ff28ddd8",
+    "startedAt": "2026-12-11T04:44:29.997Z",
+    "finishedAt": "2026-12-11T04:44:37.569Z",
+    "block": "playstation:gb:snapshot",
+    "market": "playstation:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "playstation-graphql",
+      "version": 1,
+      "categoryId": "803cee19-e5a1-4d59-a463-0b6b2701bf7c",
+      "persistedHash": "4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35"
+    },
+    "coverage": {
+      "mode": "full",
+      "complete": true,
+      "expectedRows": 1705,
+      "fetchedRows": 344,
+      "categoryRows": 1705,
+      "pagesFetched": 2
+    },
+    "rowsRead": 1705,
+    "itemsAccepted": 344,
+    "inserted": 0,
+    "changed": 0,
+    "unchanged": 344,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 0,
+    "warnings": [
+      "1361 PlayStation category rows were not ordinary discounted purchase offers."
+    ],
+    "metrics": {
+      "requests": 2,
+      "bytes": 4140882,
+      "durationMs": 7523
+    },
+    "http": {
+      "requests": 2,
+      "bytes": 4140882,
+      "statusCounts": {
+        "200": 2
+      },
+      "successfulResponses": 2,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 7572
+  },
+  {
+    "kind": "block",
+    "runId": "20261211044423-ff28ddd8",
+    "startedAt": "2026-12-11T04:44:23.902Z",
+    "finishedAt": "2026-12-11T04:44:29.996Z",
+    "block": "nintendo:gb:snapshot",
+    "market": "nintendo:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "nintendo-solr",
+      "version": 1,
+      "queryHash": "type-game-discount-v1"
+    },
+    "coverage": {
+      "mode": "full",
+      "complete": true,
+      "expectedRows": 3207,
+      "fetchedRows": 3189,
+      "pagesFetched": 7
+    },
+    "rowsRead": 3207,
+    "itemsAccepted": 3189,
+    "inserted": 44,
+    "changed": 2,
+    "unchanged": 3143,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 75,
+    "warnings": [],
+    "metrics": {
+      "requests": 7,
+      "bytes": 12811892,
+      "durationMs": 5547
+    },
+    "http": {
+      "requests": 7,
+      "bytes": 12811892,
+      "statusCounts": {
+        "200": 7
+      },
+      "successfulResponses": 7,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 6094
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "run",
+    "runId": "20261210210020-ae767dda",
+    "startedAt": "2026-12-10T21:00:20.029Z",
+    "finishedAt": "2026-12-10T21:02:02.259Z",
+    "status": "degraded",
+    "inputs": {
+      "source": null,
+      "legacyFullRefreshRequested": false,
+      "cacheRoot": "cache"
+    },
+    "environment": {
+      "node": "v22.23.5",
+      "githubActions": true,
+      "workflow": "Build & Deploy",
+      "runAttempt": "1"
+    },
+    "plan": {
+      "blocks": 4,
+      "skipped": [
+        {
+          "id": "nintendo:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-10T18:57:30.741Z"
+        }
+      ]
+    },
+    "catalogs": [
+      {
+        "catalog": "xbox",
+        "status": "fresh",
+        "itemCount": 17983,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      },
+      {
+        "catalog": "playstation",
+        "status": "fresh",
+        "itemCount": 18748,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      },
+      {
+        "catalog": "nintendo",
+        "status": "fresh",
+        "itemCount": 13150,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      }
+    ],
+    "results": [
+      {
+        "block": "playstation:gb:snapshot",
+        "market": "playstation:gb",
+        "status": "success",
+        "items": 344,
+        "error": null,
+        "http": {
+          "requests": 2,
+          "statusCounts": {
+            "200": 2
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      },
+      {
+        "block": "xbox:gb:discover-detail",
+        "market": "xbox:gb",
+        "status": "success",
+        "items": 778,
+        "error": null,
+        "http": {
+          "requests": 34,
+          "statusCounts": {
+            "200": 34
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      },
+      {
+        "block": "google-play:gb:sample",
+        "market": "google-play:gb",
+        "status": "success",
+        "items": 8,
+        "error": null,
+        "http": {
+          "requests": 1,
+          "statusCounts": {
+            "200": 1
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      },
+      {
+        "block": "steam:gb:snapshot",
+        "market": "steam:gb",
+        "status": "partial",
+        "items": 7168,
+        "error": null,
+        "http": {
+          "requests": 24,
+          "statusCounts": {
+            "200": 24
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      }
+    ],
+    "totals": {
+      "planned": 4,
+      "succeeded": 3,
+      "partial": 1,
+      "failed": 0,
+      "skipped": 1,
+      "requests": 61,
+      "bytes": 18276315,
+      "statusCounts": {
+        "200": 61
+      }
+    },
+    "http": {
+      "requests": 61,
+      "bytes": 18276315,
+      "statusCounts": {
+        "200": 61
+      },
+      "successfulResponses": 61,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "markets": [
+        {
+          "market": "google-play:gb",
+          "items": 8,
+          "active": 8
+        },
+        {
+          "market": "nintendo:gb",
+          "items": 3220,
+          "active": 3220
+        },
+        {
+          "market": "playstation:gb",
+          "items": 344,
+          "active": 344
+        },
+        {
+          "market": "steam:gb",
+          "items": 7168,
+          "active": 7168
+        },
+        {
+          "market": "xbox:gb",
+          "items": 785,
+          "active": 778
+        }
+      ]
+    },
+    "sourceStatusGeneratedAt": "2026-12-10T21:02:02.127Z",
+    "fatalError": null,
+    "durationMs": 102230
+  },
+  {
+    "kind": "block",
+    "runId": "20261210210020-ae767dda",
+    "startedAt": "2026-12-10T21:01:05.281Z",
+    "finishedAt": "2026-12-10T21:02:02.124Z",
+    "block": "steam:gb:snapshot",
+    "market": "steam:gb",
+    "status": "partial",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "steam-specials",
+      "version": 3,
+      "sortBy": "Name_ASC",
+      "resumableSweep": true
+    },
+    "coverage": {
+      "mode": "partial-sweep",
+      "complete": false,
+      "expectedRows": 10972,
+      "fetchedRows": 7168,
+      "pagesFetched": 24,
+      "resumeStart": 4800,
+      "nextStart": 7200,
+      "stoppedEarly": true
+    },
+    "rowsRead": 10972,
+    "itemsAccepted": 7168,
+    "inserted": 2389,
+    "changed": 0,
+    "unchanged": 4779,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 0,
+    "warnings": [
+      "Stopped Steam collection at request budget 24; sweep resumes at 7200.",
+      "Steam coverage is partial: 7168 unique rows preserved from 10972 reported game specials; next run resumes at 7200."
+    ],
+    "metrics": {
+      "requests": 24,
+      "bytes": 5764888,
+      "durationMs": 55959
+    },
+    "http": {
+      "requests": 24,
+      "bytes": 5764888,
+      "statusCounts": {
+        "200": 24
+      },
+      "successfulResponses": 24,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": {
+      "nextStart": 7200,
+      "total": 10972,
+      "sortBy": "Name_ASC",
+      "sweepStartedAt": "2026-12-10T06:05:11.211Z"
+    },
+    "durationMs": 56843
+  },
+  {
+    "kind": "block",
+    "runId": "20261210210020-ae767dda",
+    "startedAt": "2026-12-10T21:01:04.990Z",
+    "finishedAt": "2026-12-10T21:01:05.280Z",
+    "block": "google-play:gb:sample",
+    "market": "google-play:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "google-play-collection",
+      "version": 1,
+      "collection": "promotion_3002a18_gamesonsale"
+    },
+    "coverage": {
+      "mode": "collection",
+      "scope": "promotion_3002a18_gamesonsale",
+      "complete": true,
+      "expectedRows": 8,
+      "fetchedRows": 8,
+      "pagesFetched": 1
+    },
+    "rowsRead": 8,
+    "itemsAccepted": 8,
+    "inserted": 0,
+    "changed": 0,
+    "unchanged": 8,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 0,
+    "warnings": [
+      "Google Play collection exposes 8 curated cards; this is complete for that collection but not complete Play Store sale coverage."
+    ],
+    "metrics": {
+      "requests": 1,
+      "bytes": 1330743,
+      "durationMs": 284
+    },
+    "http": {
+      "requests": 1,
+      "bytes": 1330743,
+      "statusCounts": {
+        "200": 1
+      },
+      "successfulResponses": 1,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 290
+  },
+  {
+    "kind": "block",
+    "runId": "20261210210020-ae767dda",
+    "startedAt": "2026-12-10T21:00:25.562Z",
+    "finishedAt": "2026-12-10T21:01:04.987Z",
+    "block": "xbox:gb:discover-detail",
+    "market": "xbox:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "xbox-catalog",
+      "version": 2,
+      "discovery": "emerald",
+      "detailRows": 5,
+      "priceRows": 33
+    },
+    "coverage": {
+      "mode": "emerald",
+      "complete": true,
+      "expectedRows": 899,
+      "discoveredIds": 778,
+      "catalogRows": 38,
+      "detailRows": 5,
+      "priceRows": 33,
+      "carriedRows": 740,
+      "fetchedRows": 778,
+      "missingIds": 0
+    },
+    "rowsRead": 899,
+    "itemsAccepted": 778,
+    "inserted": 5,
+    "changed": 33,
+    "unchanged": 740,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 7,
+    "warnings": [
+      "Xbox discovery reported totalItems=899 but pagination exhausted after 778 unique visible IDs."
+    ],
+    "metrics": {
+      "requests": 34,
+      "bytes": 7039838,
+      "durationMs": 39266
+    },
+    "http": {
+      "requests": 34,
+      "bytes": 7039838,
+      "statusCounts": {
+        "200": 34
+      },
+      "successfulResponses": 34,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 39425
+  },
+  {
+    "kind": "block",
+    "runId": "20261210210020-ae767dda",
+    "startedAt": "2026-12-10T21:00:20.123Z",
+    "finishedAt": "2026-12-10T21:00:25.561Z",
+    "block": "playstation:gb:snapshot",
+    "market": "playstation:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "playstation-graphql",
+      "version": 1,
+      "categoryId": "803cee19-e5a1-4d59-a463-0b6b2701bf7c",
+      "persistedHash": "4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35"
+    },
+    "coverage": {
+      "mode": "full",
+      "complete": true,
+      "expectedRows": 1705,
+      "fetchedRows": 344,
+      "categoryRows": 1705,
+      "pagesFetched": 2
+    },
+    "rowsRead": 1705,
+    "itemsAccepted": 344,
+    "inserted": 3,
+    "changed": 0,
+    "unchanged": 341,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 0,
+    "warnings": [
+      "1361 PlayStation category rows were not ordinary discounted purchase offers."
+    ],
+    "metrics": {
+      "requests": 2,
+      "bytes": 4140846,
+      "durationMs": 5368
+    },
+    "http": {
+      "requests": 2,
+      "bytes": 4140846,
+      "statusCounts": {
+        "200": 2
+      },
+      "successfulResponses": 2,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 5438
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "run",
+    "runId": "20261210185724-49e68f5d",
+    "startedAt": "2026-12-10T18:57:24.576Z",
+    "finishedAt": "2026-12-10T18:57:30.873Z",
+    "status": "ok",
+    "inputs": {
+      "source": "nintendo:gb",
+      "legacyFullRefreshRequested": false,
+      "cacheRoot": "cache"
+    },
+    "environment": {
+      "node": "v22.23.5",
+      "githubActions": true,
+      "workflow": "Build & Deploy",
+      "runAttempt": "1"
+    },
+    "plan": {
+      "blocks": 1,
+      "skipped": []
+    },
+    "catalogs": [
+      {
+        "catalog": "xbox",
+        "status": "fresh",
+        "itemCount": 17983,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      },
+      {
+        "catalog": "playstation",
+        "status": "fresh",
+        "itemCount": 18748,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      },
+      {
+        "catalog": "nintendo",
+        "status": "fresh",
+        "itemCount": 13150,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      }
+    ],
+    "results": [
+      {
+        "block": "nintendo:gb:snapshot",
+        "market": "nintendo:gb",
+        "status": "success",
+        "items": 3220,
+        "error": null,
+        "http": {
+          "requests": 7,
+          "statusCounts": {
+            "200": 7
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      }
+    ],
+    "totals": {
+      "planned": 1,
+      "succeeded": 1,
+      "partial": 0,
+      "failed": 0,
+      "skipped": 0,
+      "requests": 7,
+      "bytes": 12920799,
+      "statusCounts": {
+        "200": 7
+      }
+    },
+    "http": {
+      "requests": 7,
+      "bytes": 12920799,
+      "statusCounts": {
+        "200": 7
+      },
+      "successfulResponses": 7,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "markets": [
+        {
+          "market": "google-play:gb",
+          "items": 8,
+          "active": 8
+        },
+        {
+          "market": "nintendo:gb",
+          "items": 3220,
+          "active": 3220
+        },
+        {
+          "market": "playstation:gb",
+          "items": 341,
+          "active": 341
+        },
+        {
+          "market": "steam:gb",
+          "items": 4779,
+          "active": 4779
+        },
+        {
+          "market": "xbox:gb",
+          "items": 780,
+          "active": 780
+        }
+      ]
+    },
+    "sourceStatusGeneratedAt": "2026-12-10T18:57:30.743Z",
+    "fatalError": null,
+    "durationMs": 6298
+  },
+  {
+    "kind": "block",
+    "runId": "20261210185724-49e68f5d",
+    "startedAt": "2026-12-10T18:57:24.701Z",
+    "finishedAt": "2026-12-10T18:57:30.741Z",
+    "block": "nintendo:gb:snapshot",
+    "market": "nintendo:gb",
+    "status": "success",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "nintendo-solr",
+      "version": 1,
+      "queryHash": "type-game-discount-v1"
+    },
+    "coverage": {
+      "mode": "full",
+      "complete": true,
+      "expectedRows": 3238,
+      "fetchedRows": 3220,
+      "pagesFetched": 7
+    },
+    "rowsRead": 3238,
+    "itemsAccepted": 3220,
+    "inserted": 216,
+    "changed": 0,
+    "unchanged": 3004,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 0,
+    "warnings": [],
+    "metrics": {
+      "requests": 7,
+      "bytes": 12920799,
+      "durationMs": 5368
+    },
+    "http": {
+      "requests": 7,
+      "bytes": 12920799,
+      "statusCounts": {
+        "200": 7
+      },
+      "successfulResponses": 7,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": null,
+    "durationMs": 6040
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "run",
+    "runId": "20261210115129-26d8c880",
+    "startedAt": "2026-12-10T11:51:29.068Z",
+    "finishedAt": "2026-12-10T11:51:29.319Z",
+    "status": "ok",
+    "inputs": {
+      "source": "nintendo:gb",
+      "legacyFullRefreshRequested": false,
+      "cacheRoot": "cache"
+    },
+    "environment": {
+      "node": "v22.23.5",
+      "githubActions": true,
+      "workflow": "Build & Deploy",
+      "runAttempt": "1"
+    },
+    "plan": {
+      "blocks": 0,
+      "skipped": [
+        {
+          "id": "nintendo:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-10T06:04:34.283Z"
+        }
+      ]
+    },
+    "catalogs": [
+      {
+        "catalog": "xbox",
+        "status": "fresh",
+        "itemCount": 17983,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      },
+      {
+        "catalog": "playstation",
+        "status": "fresh",
+        "itemCount": 18748,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      },
+      {
+        "catalog": "nintendo",
+        "status": "fresh",
+        "itemCount": 13150,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      }
+    ],
+    "results": [],
+    "totals": {
+      "planned": 0,
+      "succeeded": 0,
+      "partial": 0,
+      "failed": 0,
+      "skipped": 1,
+      "requests": 0,
+      "bytes": 0,
+      "statusCounts": {}
+    },
+    "http": {
+      "requests": 0,
+      "bytes": 0,
+      "statusCounts": {},
+      "successfulResponses": 0,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "markets": [
+        {
+          "market": "google-play:gb",
+          "items": 8,
+          "active": 8
+        },
+        {
+          "market": "nintendo:gb",
+          "items": 3004,
+          "active": 3004
+        },
+        {
+          "market": "playstation:gb",
+          "items": 341,
+          "active": 341
+        },
+        {
+          "market": "steam:gb",
+          "items": 4779,
+          "active": 4779
+        },
+        {
+          "market": "xbox:gb",
+          "items": 780,
+          "active": 780
+        }
+      ]
+    },
+    "sourceStatusGeneratedAt": "2026-12-10T11:51:29.179Z",
+    "fatalError": null,
+    "durationMs": 251
+  },
+  {
+    "schemaVersion": 1,
+    "kind": "run",
+    "runId": "20261210111441-ba045718",
+    "startedAt": "2026-12-10T11:14:41.975Z",
+    "finishedAt": "2026-12-10T11:15:43.576Z",
+    "status": "degraded",
+    "inputs": {
+      "source": null,
+      "fullRefresh": false,
+      "cacheRoot": "cache"
+    },
+    "environment": {
+      "node": "v24.16.0",
+      "githubActions": false,
+      "workflow": null,
+      "runAttempt": null
+    },
+    "plan": {
+      "blocks": 1,
+      "skipped": [
+        {
+          "id": "nintendo:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-10T06:04:34.283Z"
+        },
+        {
+          "id": "playstation:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-10T06:04:40.165Z"
+        },
+        {
+          "id": "xbox:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-10T06:05:10.989Z"
+        },
+        {
+          "id": "google-play:gb",
+          "reason": "fresh",
+          "lastSuccessAt": "2026-12-10T06:05:11.210Z"
+        }
+      ]
+    },
+    "catalogs": [
+      {
+        "catalog": "xbox",
+        "status": "fresh",
+        "itemCount": 17983,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      },
+      {
+        "catalog": "playstation",
+        "status": "fresh",
+        "itemCount": 18748,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      },
+      {
+        "catalog": "nintendo",
+        "status": "fresh",
+        "itemCount": 13150,
+        "fetchedAt": "2026-12-10T06:04:21.615Z"
+      }
+    ],
+    "results": [
+      {
+        "block": "steam:gb:snapshot",
+        "market": "steam:gb",
+        "status": "partial",
+        "items": 4779,
+        "error": null,
+        "http": {
+          "requests": 24,
+          "statusCounts": {
+            "200": 24
+          },
+          "rateLimited": false,
+          "botBlockSuspected": false
+        }
+      }
+    ],
+    "totals": {
+      "planned": 1,
+      "succeeded": 0,
+      "partial": 1,
+      "failed": 0,
+      "skipped": 4,
+      "requests": 24,
+      "bytes": 5785662,
+      "statusCounts": {
+        "200": 24
+      }
+    },
+    "http": {
+      "requests": 24,
+      "bytes": 5785662,
+      "statusCounts": {
+        "200": 24
+      },
+      "successfulResponses": 24,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "markets": [
+        {
+          "market": "google-play:gb",
+          "items": 8,
+          "active": 8
+        },
+        {
+          "market": "nintendo:gb",
+          "items": 3004,
+          "active": 3004
+        },
+        {
+          "market": "playstation:gb",
+          "items": 341,
+          "active": 341
+        },
+        {
+          "market": "steam:gb",
+          "items": 4779,
+          "active": 4779
+        },
+        {
+          "market": "xbox:gb",
+          "items": 780,
+          "active": 780
+        }
+      ]
+    },
+    "sourceStatusGeneratedAt": "2026-12-10T11:15:43.246Z",
+    "fatalError": null,
+    "durationMs": 61602
+  },
+  {
+    "kind": "block",
+    "runId": "20261210111441-ba045718",
+    "startedAt": "2026-12-10T11:14:42.320Z",
+    "finishedAt": "2026-12-10T11:15:43.239Z",
+    "block": "steam:gb:snapshot",
+    "market": "steam:gb",
+    "status": "partial",
+    "error": null,
+    "errorStatus": null,
+    "adapter": {
+      "name": "steam-specials",
+      "version": 3,
+      "sortBy": "Name_ASC",
+      "resumableSweep": true
+    },
+    "coverage": {
+      "mode": "partial-sweep",
+      "complete": false,
+      "expectedRows": 11047,
+      "fetchedRows": 4779,
+      "pagesFetched": 24,
+      "resumeStart": 2400,
+      "nextStart": 4800,
+      "stoppedEarly": true
+    },
+    "rowsRead": 11047,
+    "itemsAccepted": 4779,
+    "inserted": 2382,
+    "changed": 7,
+    "unchanged": 2390,
+    "retired": 0,
+    "rejected": 0,
+    "missing": 0,
+    "warnings": [
+      "Stopped Steam collection at request budget 24; sweep resumes at 4800.",
+      "Steam coverage is partial: 4779 unique rows preserved from 11047 reported game specials; next run resumes at 4800."
+    ],
+    "metrics": {
+      "requests": 24,
+      "bytes": 5785662,
+      "durationMs": 58915
+    },
+    "http": {
+      "requests": 24,
+      "bytes": 5785662,
+      "statusCounts": {
+        "200": 24
+      },
+      "successfulResponses": 24,
+      "clientErrors": 0,
+      "serverErrors": 0,
+      "networkErrors": 0,
+      "rateLimited": false,
+      "botBlockSuspected": false,
+      "clean": true,
+      "anomalies": []
+    },
+    "retryAfterMinutes": 0,
+    "nextCursor": {
+      "nextStart": 4800,
+      "total": 11047,
+      "sortBy": "Name_ASC",
+      "sweepStartedAt": "2026-12-10T06:05:11.211Z"
+    },
+    "durationMs": 60919
+  },
+  {
+    "timestamp": "2026-12-10T06:06:04.395Z",
+    "startedAt": "2026-12-10T06:05:11.210Z",
+    "block": "steam:gb:snapshot",
+    "market": "steam:gb",
+    "status": "partial",
+    "error": null,
+    "coverage": {
+      "mode": "partial-sweep",
+      "complete": false,
+      "expectedRows": 11007,
+      "fetchedRows": 2397,
+      "pagesFetched": 24,
+      "resumeStart": 0,
+      "nextStart": 2400,
+      "stoppedEarly": true
+    },
+    "rowsRead": 11007,
+    "itemsAccepted": 2397,
+    "inserted": 2397,
+    "changed": 0,
+    "unchanged": 0,
+    "retired": 0,
+    "rejected": 0,
+    "warnings": [
+      "Stopped Steam collection at request budget 24; sweep resumes at 2400.",
+      "Steam coverage is partial: 2397 unique rows preserved from 11007 reported game specials; next run resumes at 2400."
+    ],
+    "metrics": {
+      "requests": 24,
+      "bytes": 5768856,
+      "durationMs": 53031
+    },
+    "durationMs": 53186
+  },
+  {
+    "timestamp": "2026-12-10T06:05:11.210Z",
+    "startedAt": "2026-12-10T06:05:10.990Z",
+    "block": "google-play:gb:sample",
+    "market": "google-play:gb",
+    "status": "success",
+    "error": null,
+    "coverage": {
+      "mode": "collection",
+      "scope": "promotion_3002a18_gamesonsale",
+      "complete": true,
+      "expectedRows": 8,
+      "fetchedRows": 8,
+      "pagesFetched": 1
+    },
+    "rowsRead": 8,
+    "itemsAccepted": 8,
+    "inserted": 8,
+    "changed": 0,
+    "unchanged": 0,
+    "retired": 0,
+    "rejected": 0,
+    "warnings": [
+      "Google Play collection exposes 8 curated cards; this is complete for that collection but not complete Play Store sale coverage."
+    ],
+    "metrics": {
+      "requests": 1,
+      "bytes": 1330784,
+      "durationMs": 218
+    },
+    "durationMs": 220
+  },
+  {
+    "timestamp": "2026-12-10T06:05:10.989Z",
+    "startedAt": "2026-12-10T06:04:40.166Z",
+    "block": "xbox:gb:discover-detail",
+    "market": "xbox:gb",
+    "status": "success",
+    "error": null,
+    "coverage": {
+      "mode": "emerald",
+      "complete": true,
+      "expectedRows": 903,
+      "discoveredIds": 780,
+      "catalogRows": 780,
+      "detailRows": 780,
+      "priceRows": 0,
+      "carriedRows": 0,
+      "fetchedRows": 780,
+      "missingIds": 0
+    },
+    "rowsRead": 903,
+    "itemsAccepted": 780,
+    "inserted": 780,
+    "changed": 0,
+    "unchanged": 0,
+    "retired": 0,
+    "rejected": 0,
+    "warnings": [
+      "Xbox discovery reported totalItems=903 but pagination exhausted after 780 unique visible IDs."
+    ],
+    "metrics": {
+      "requests": 48,
+      "bytes": 32712241,
+      "durationMs": 30758
+    },
+    "durationMs": 30823
+  },
+  {
+    "timestamp": "2026-12-10T06:04:40.165Z",
+    "startedAt": "2026-12-10T06:04:34.283Z",
+    "block": "playstation:gb:snapshot",
+    "market": "playstation:gb",
+    "status": "success",
+    "error": null,
+    "coverage": {
+      "mode": "full",
+      "complete": true,
+      "expectedRows": 1705,
+      "fetchedRows": 341,
+      "categoryRows": 1705,
+      "pagesFetched": 2
+    },
+    "rowsRead": 1705,
+    "itemsAccepted": 341,
+    "inserted": 341,
+    "changed": 0,
+    "unchanged": 0,
+    "retired": 0,
+    "rejected": 0,
+    "warnings": [
+      "1364 PlayStation category rows were not ordinary discounted purchase offers."
+    ],
+    "metrics": {
+      "requests": 2,
+      "bytes": 4140005,
+      "durationMs": 5854
+    },
+    "durationMs": 5882
+  },
+  {
+    "timestamp": "2026-12-10T06:04:34.283Z",
+    "startedAt": "2026-12-10T06:04:25.354Z",
+    "block": "nintendo:gb:snapshot",
+    "market": "nintendo:gb",
+    "status": "success",
+    "error": null,
+    "coverage": {
+      "mode": "full",
+      "complete": true,
+      "expectedRows": 3022,
+      "fetchedRows": 3004,
+      "pagesFetched": 7
+    },
+    "rowsRead": 3022,
+    "itemsAccepted": 3004,
+    "inserted": 3004,
+    "changed": 0,
+    "unchanged": 0,
+    "retired": 0,
+    "rejected": 0,
+    "warnings": [],
+    "metrics": {
+      "requests": 7,
+      "bytes": 12094741,
+      "durationMs": 8718
+    },
+    "durationMs": 8929
+  }
+]

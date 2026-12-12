@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-12T08:55:56.921Z",
+  "runId": "20261212085501-a96165c2",
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "markets": [
+    {
+      "market": "google-play:gb",
+      "items": 118,
+      "active": 115
+    },
+    {
+      "market": "nintendo:gb",
+      "items": 3379,
+      "active": 3283
+    },
+    {
+      "market": "playstation:gb",
+      "items": 344,
+      "active": 344
+    },
+    {
+      "market": "steam:gb",
+      "items": 11301,
+      "active": 11301
+    },
+    {
+      "market": "xbox:gb",
+      "items": 817,
+      "active": 801
+    }
+  ]
+}

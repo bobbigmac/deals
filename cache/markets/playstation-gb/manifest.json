@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "market": "playstation:gb",
+  "source": "playstation",
+  "region": "GB",
+  "generatedAt": "2026-12-12T04:30:49.137Z",
+  "itemCount": 344,
+  "activeCount": 344,
+  "shardCount": 16,
+  "shards": [
+    {
+      "file": "items.00.json",
+      "items": 16,
+      "bytes": 27653,
+      "sha256": "bd6b6f0bdd58f75119ab036730e14d36eff36e63392e05443c5f5457b2da2771"
+    },
+    {
+      "file": "items.01.json",
+      "items": 19,
+      "bytes": 32504,
+      "sha256": "7e6c3a98288869ca9558cc81bdfd3fbbabca4351b1ed31e4b2926325157220f7"
+    },
+    {
+      "file": "items.02.json",
+      "items": 21,
+      "bytes": 35954,
+      "sha256": "ae83f9bb77b80cb1ec4d0288f385a3c8e190a70c369a639352fa9300cb2b6773"
+    },
+    {
+      "file": "items.03.json",
+      "items": 22,
+      "bytes": 38100,
+      "sha256": "275fae1c0a09ef322cc0775cd9498466e3bcd620617723d9461c3c314812e3da"
+    },
+    {
+      "file": "items.04.json",
+      "items": 20,
+      "bytes": 34133,
+      "sha256": "f54836c8dbe404c67ccb107336b1fe9b56b5344b0ced071562fb89e28bc674f7"
+    },
+    {
+      "file": "items.05.json",
+      "items": 19,
+      "bytes": 32621,
+      "sha256": "d708533ed94c352fae841142545785666f405e455c95c3839a2130650e6d706f"
+    },
+    {
+      "file": "items.06.json",
+      "items": 18,
+      "bytes": 30596,
+      "sha256": "6ed34a062a8d1908d10a27aa7dc79b077c0359ce7fde07332df3c0a5d85237a6"
+    },
+    {
+      "file": "items.07.json",
+      "items": 24,
+      "bytes": 41193,
+      "sha256": "fd6e4fd17138a8f3ca82c48addf116ae8f91c355b630e07a7e48360f34356b06"
+    },
+    {
+      "file": "items.08.json",
+      "items": 26,
+      "bytes": 44516,
+      "sha256": "db4a1ab305b03190711bfb64cdd6178f7e7bc2f949379eaa431bff020d83d15b"
+    },
+    {
+      "file": "items.09.json",
+      "items": 19,
+      "bytes": 32188,
+      "sha256": "614448cade3969981d26eddcb2e9ca9f078094875d00042326499da72619477b"
+    },
+    {
+      "file": "items.10.json",
+      "items": 19,
+      "bytes": 32538,
+      "sha256": "91d9489c6782aa5419092cfb9c1c69bfe5fdb7a8a16a79b75cbba259b290205f"
+    },
+    {
+      "file": "items.11.json",
+      "items": 27,
+      "bytes": 46290,
+      "sha256": "cbb73debde6f67a96d499933538ceb6292aa93f310d126fac6015d23eeb132a4"
+    },
+    {
+      "file": "items.12.json",
+      "items": 17,
+      "bytes": 29276,
+      "sha256": "f81bab412e42fb93bdc0a576638d3f70756109875dec8620fe05050a02a43cf1"
+    },
+    {
+      "file": "items.13.json",
+      "items": 23,
+      "bytes": 39375,
+      "sha256": "a5a93e4d25df14a5941944a65461d81fe41390e0fdd744f070634bb631df5d28"
+    },
+    {
+      "file": "items.14.json",
+      "items": 29,
+      "bytes": 49508,
+      "sha256": "9c131c168b40ce9cee40d29d2ec42a641914318524cabbbaab462133df4305bc"
+    },
+    {
+      "file": "items.15.json",
+      "items": 25,
+      "bytes": 42823,
+      "sha256": "d98dd695e8fc97fb0568a984409f3cebd3152708dd9c3b413f875a5a0855415a"
+    }
+  ],
+  "coverage": {
+    "mode": "full",
+    "complete": true,
+    "expectedRows": 1705,
+    "fetchedRows": 344,
+    "categoryRows": 1705,
+    "pagesFetched": 2
+  },
+  "adapter": {
+    "name": "playstation-graphql",
+    "version": 1,
+    "categoryId": "803cee19-e5a1-4d59-a463-0b6b2701bf7c",
+    "persistedHash": "4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35"
+  },
+  "contentHash": "3dd0e09317dbbebd7240c4062dc7850d7a0155bbeb8a0726007e2f6108b8c183"
+}

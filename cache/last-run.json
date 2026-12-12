@@ -1,0 +1,513 @@
+{
+  "schemaVersion": 1,
+  "kind": "run",
+  "runId": "20261212085501-a96165c2",
+  "startedAt": "2026-12-12T08:55:01.572Z",
+  "finishedAt": "2026-12-12T08:55:56.921Z",
+  "status": "degraded",
+  "inputs": {
+    "source": null,
+    "legacyFullRefreshRequested": false,
+    "cacheRoot": "cache"
+  },
+  "environment": {
+    "node": "v22.23.5",
+    "githubActions": true,
+    "workflow": "Build & Deploy",
+    "runAttempt": "1"
+  },
+  "plan": {
+    "generatedAt": "2026-12-12T08:55:01.572Z",
+    "blocks": [
+      {
+        "id": "steam:gb:snapshot",
+        "market": "steam:gb",
+        "reason": "ttl-expired",
+        "budget": {
+          "maxRequests": 24,
+          "maxItems": 13000,
+          "maxDurationMs": 240000
+        }
+      }
+    ],
+    "skipped": [
+      {
+        "id": "nintendo:gb",
+        "reason": "fresh",
+        "lastSuccessAt": "2026-12-12T04:30:44.161Z"
+      },
+      {
+        "id": "playstation:gb",
+        "reason": "fresh",
+        "lastSuccessAt": "2026-12-12T04:30:49.179Z"
+      },
+      {
+        "id": "xbox:gb",
+        "reason": "fresh",
+        "lastSuccessAt": "2026-12-12T04:31:18.345Z"
+      },
+      {
+        "id": "google-play:gb",
+        "reason": "fresh",
+        "lastSuccessAt": "2026-12-12T04:31:54.316Z"
+      }
+    ]
+  },
+  "catalogs": [
+    {
+      "catalog": "xbox",
+      "status": "fresh",
+      "itemCount": 18106,
+      "fetchedAt": "2026-12-11T18:16:08.868Z"
+    },
+    {
+      "catalog": "playstation",
+      "status": "fresh",
+      "itemCount": 18946,
+      "fetchedAt": "2026-12-11T18:16:08.868Z"
+    },
+    {
+      "catalog": "nintendo",
+      "status": "fresh",
+      "itemCount": 13300,
+      "fetchedAt": "2026-12-11T18:16:08.868Z"
+    }
+  ],
+  "results": [
+    {
+      "block": "steam:gb:snapshot",
+      "market": "steam:gb",
+      "status": "partial",
+      "items": 2396,
+      "error": null,
+      "http": {
+        "requests": 24,
+        "statusCounts": {
+          "200": 24
+        },
+        "rateLimited": false,
+        "botBlockSuspected": false
+      }
+    }
+  ],
+  "blockDiagnostics": [
+    {
+      "runId": "20261212085501-a96165c2",
+      "startedAt": "2026-12-12T08:55:01.750Z",
+      "finishedAt": "2026-12-12T08:55:56.668Z",
+      "block": "steam:gb:snapshot",
+      "market": "steam:gb",
+      "status": "partial",
+      "error": null,
+      "errorStatus": null,
+      "adapter": {
+        "name": "steam-specials",
+        "version": 3,
+        "sortBy": "Name_ASC",
+        "resumableSweep": true
+      },
+      "coverage": {
+        "mode": "partial-sweep",
+        "complete": false,
+        "expectedRows": 10991,
+        "fetchedRows": 2396,
+        "pagesFetched": 24,
+        "resumeStart": 0,
+        "nextStart": 2400,
+        "stoppedEarly": true
+      },
+      "rowsRead": 10991,
+      "itemsAccepted": 2396,
+      "inserted": 281,
+      "changed": 2115,
+      "unchanged": 0,
+      "retired": 0,
+      "rejected": 0,
+      "missing": 0,
+      "warnings": [
+        "Stopped Steam collection at request budget 24; sweep resumes at 2400.",
+        "Steam coverage is partial: 2396 unique rows preserved from 10991 reported game specials; next run resumes at 2400."
+      ],
+      "metrics": {
+        "requests": 24,
+        "bytes": 5762471,
+        "durationMs": 53158
+      },
+      "http": {
+        "requests": 24,
+        "bytes": 5762471,
+        "statusCounts": {
+          "200": 24
+        },
+        "successfulResponses": 24,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0,
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clean": true,
+        "anomalies": [],
+        "events": [
+          {
+            "at": "2026-12-12T08:55:02.307Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=0&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 239575,
+            "durationMs": 243,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:04.524Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=100&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 241614,
+            "durationMs": 208,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:06.653Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=200&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 241512,
+            "durationMs": 123,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:08.828Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=300&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 241060,
+            "durationMs": 168,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:10.973Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=400&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 240482,
+            "durationMs": 137,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:13.206Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=500&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 238935,
+            "durationMs": 222,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:15.446Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=600&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 241931,
+            "durationMs": 230,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:17.637Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=700&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 237456,
+            "durationMs": 178,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:19.818Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=800&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 239154,
+            "durationMs": 169,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:22.001Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=900&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 240510,
+            "durationMs": 170,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:24.169Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=1000&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 242355,
+            "durationMs": 155,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:26.345Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=1100&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 240306,
+            "durationMs": 162,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:28.537Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=1200&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 241090,
+            "durationMs": 176,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:30.706Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=1300&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 237598,
+            "durationMs": 156,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:32.897Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=1400&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 239960,
+            "durationMs": 174,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:35.131Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=1500&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 239310,
+            "durationMs": 215,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:37.375Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=1600&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 240455,
+            "durationMs": 226,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:39.772Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=1700&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 236458,
+            "durationMs": 380,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:41.968Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=1800&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 240517,
+            "durationMs": 179,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:44.217Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=1900&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 239676,
+            "durationMs": 229,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:46.430Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=2000&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 238752,
+            "durationMs": 191,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:48.605Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=2100&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 243509,
+            "durationMs": 154,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:50.865Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=2200&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 240156,
+            "durationMs": 238,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-12T08:55:53.071Z",
+            "method": "GET",
+            "endpoint": "store.steampowered.com/search/results/?start=2300&count=100&query=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 240100,
+            "durationMs": 185,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          }
+        ]
+      },
+      "retryAfterMinutes": 0,
+      "nextCursor": {
+        "nextStart": 2400,
+        "total": 10991,
+        "sortBy": "Name_ASC",
+        "sweepStartedAt": "2026-12-12T08:55:02.063Z"
+      },
+      "durationMs": 54918
+    }
+  ],
+  "totals": {
+    "planned": 1,
+    "succeeded": 0,
+    "partial": 1,
+    "failed": 0,
+    "skipped": 4,
+    "requests": 24,
+    "bytes": 5762471,
+    "statusCounts": {
+      "200": 24
+    }
+  },
+  "http": {
+    "requests": 24,
+    "bytes": 5762471,
+    "statusCounts": {
+      "200": 24
+    },
+    "successfulResponses": 24,
+    "clientErrors": 0,
+    "serverErrors": 0,
+    "networkErrors": 0,
+    "rateLimited": false,
+    "botBlockSuspected": false,
+    "clean": true,
+    "anomalies": []
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "markets": [
+      {
+        "market": "google-play:gb",
+        "items": 118,
+        "active": 115
+      },
+      {
+        "market": "nintendo:gb",
+        "items": 3379,
+        "active": 3283
+      },
+      {
+        "market": "playstation:gb",
+        "items": 344,
+        "active": 344
+      },
+      {
+        "market": "steam:gb",
+        "items": 11301,
+        "active": 11301
+      },
+      {
+        "market": "xbox:gb",
+        "items": 817,
+        "active": 801
+      }
+    ]
+  },
+  "sourceStatusGeneratedAt": "2026-12-12T08:55:56.672Z",
+  "fatalError": null,
+  "durationMs": 55349
+}

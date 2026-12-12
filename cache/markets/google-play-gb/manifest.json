@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "market": "google-play:gb",
+  "source": "google-play",
+  "region": "GB",
+  "generatedAt": "2026-12-12T04:31:54.296Z",
+  "itemCount": 118,
+  "activeCount": 115,
+  "shardCount": 16,
+  "shards": [
+    {
+      "file": "items.00.json",
+      "items": 10,
+      "bytes": 23826,
+      "sha256": "afb9e4bf9b03282da7ea03fecfd942e0e60d424231d7f3540a3613598a191850"
+    },
+    {
+      "file": "items.01.json",
+      "items": 3,
+      "bytes": 7425,
+      "sha256": "39afd8c8d4d04519bc49148530467e510ec6b98251c2df2cba6c7fd8c98294bd"
+    },
+    {
+      "file": "items.02.json",
+      "items": 7,
+      "bytes": 16668,
+      "sha256": "b6949729f991698f9504f19dcf97dc06e6d67642294dfcf3839e2252cf15c64b"
+    },
+    {
+      "file": "items.03.json",
+      "items": 3,
+      "bytes": 7079,
+      "sha256": "1d1d0e7f9ccb40ab93c25a099f3b042aab4248806c7c19813f8d5bd6bde534af"
+    },
+    {
+      "file": "items.04.json",
+      "items": 8,
+      "bytes": 18239,
+      "sha256": "f154a9e4a4d1734104e4fa1fad927d14a31e4a65e3b07ac03647e8dde81d6ade"
+    },
+    {
+      "file": "items.05.json",
+      "items": 6,
+      "bytes": 12992,
+      "sha256": "8c47ed7b77ca658e1a2c31c28080a9906e813524428cbc7f92e810a491ea87cc"
+    },
+    {
+      "file": "items.06.json",
+      "items": 6,
+      "bytes": 14360,
+      "sha256": "49abc30edd5f2f70a542620d3b011a8e182d6058f611c93a90b2d27f3234f0fd"
+    },
+    {
+      "file": "items.07.json",
+      "items": 10,
+      "bytes": 23422,
+      "sha256": "3b533f1473d4dbb7217d2c063c11b62e2bdc68d2e9ee46ac0cd6b9111ea77c45"
+    },
+    {
+      "file": "items.08.json",
+      "items": 7,
+      "bytes": 15739,
+      "sha256": "27d88b7276344e459238cf0f752e96e2070554a1e15bce8a4f5bcd2aca84de3b"
+    },
+    {
+      "file": "items.09.json",
+      "items": 8,
+      "bytes": 17623,
+      "sha256": "e7afa84e3b08e0153ba38351442c9c46741593b9b83caf6d77ac6e69aabaff2b"
+    },
+    {
+      "file": "items.10.json",
+      "items": 5,
+      "bytes": 11505,
+      "sha256": "751486e88bc2402cba76a48aaa787a40050ad72fe37fb69dfda7f4e5ead52f2d"
+    },
+    {
+      "file": "items.11.json",
+      "items": 12,
+      "bytes": 27249,
+      "sha256": "eba701d50488849109bef5615a8d8f68a5552f713b92de7ba30edb769cd0ee7b"
+    },
+    {
+      "file": "items.12.json",
+      "items": 8,
+      "bytes": 19188,
+      "sha256": "d80067ace2dbf164250193492bc2b1caddb1ff4e830a0a2c4bd5d209e7ad252e"
+    },
+    {
+      "file": "items.13.json",
+      "items": 11,
+      "bytes": 24554,
+      "sha256": "9540ee78bc8bce21bc402b4b6c71d04d16e53c458332031d252be1ed0068dedd"
+    },
+    {
+      "file": "items.14.json",
+      "items": 11,
+      "bytes": 24513,
+      "sha256": "1c47e14349decf74f814377fd02524e9cf98563460406a3011b610bfd668a366"
+    },
+    {
+      "file": "items.15.json",
+      "items": 3,
+      "bytes": 6556,
+      "sha256": "d5cbd00461a2ec5674883257c62fdbdfad33a4ad56ecd7517339091b3f24447f"
+    }
+  ],
+  "coverage": {
+    "mode": "discover-detail",
+    "scope": "google-play-collections+playstoresales-game-sales",
+    "complete": true,
+    "expectedRows": 116,
+    "collectionRows": 9,
+    "clusterRows": 48,
+    "playStoreSalesRows": 90,
+    "detailRows": 67,
+    "priceDropRows": 7,
+    "carriedRows": 41,
+    "fetchedRows": 115,
+    "notDiscountedInGb": 0,
+    "expiredInGb": 0,
+    "detailFailures": 0,
+    "negativeCarried": 1,
+    "budgetExhausted": false,
+    "durationExhausted": false,
+    "pagesFetched": 4
+  },
+  "adapter": {
+    "name": "google-play-sales",
+    "version": 3,
+    "collection": "promotion_3002a18_gamesonsale",
+    "cluster": "promotion_3002a18_onsaleclustertest",
+    "discovery": "google-play-collections+playstoresales-wc-store-api+google-play-detail-verification+observed-price-drops"
+  },
+  "contentHash": "b5ec9592bed4177a1649962ad07040c8be80923ace600914a9de61b05dda27ca"
+}
