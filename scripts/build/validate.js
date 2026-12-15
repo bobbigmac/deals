@@ -54,6 +54,8 @@ export function validateDist(distRoot, manifest) {
   if (files.includes('settings/index.html')) {
     const html = fs.readFileSync(path.join(distRoot, 'settings/index.html'), 'utf8');
     if (!html.includes('data-agent-scope="library-import"')) errors.push('settings HTML missing scoped import agent instructions');
+    if (!html.includes('id="library-upload"') || !html.includes('id="library-file"')) errors.push('settings HTML missing canonical state upload controls');
+    if (html.includes('id="library-paste"')) errors.push('settings HTML should not expose a raw paste import control');
     if (!html.includes('id="data-stats"')) errors.push('settings HTML missing data stats panel');
   }
   for (const image of ['og/index.jpg', 'og/library.jpg', 'og/settings.jpg']) {

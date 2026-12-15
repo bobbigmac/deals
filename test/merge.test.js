@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { mergeMarketBlock } from '../scripts/cache/merge.js';
-import { readMarket } from '../scripts/cache/shards.js';
+import { readMarket, writeMarket } from '../scripts/cache/shards.js';
 import { makeItem, makeOffer, makePrice } from '../scripts/sources/normalize.js';
 
 function fixtureItem(id, price = 100) {
@@ -77,4 +77,68 @@ test('partial coverage does not retire absent items', () => {
   assert.equal(merged.missing, 0);
   const market = readMarket(root, 'test:gb');
   assert.equal(market.items.get('test:gb:2').lifecycle.state, 'active');
+});
+
+test('refresh bookkeeping and non-deal metadata do not count as deal changes', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'deals-cache-'));
+  const firstItem = fixtureItem('1', 100);
+  firstItem.image = 'https://images.example.com/first.jpg';
+  firstItem.sourceMeta = {
+    priceCheckedAt: '2026-01-01T00:00:00.000Z',
+    ratingCount: 100,
+    discoveryChannels: ['collection']
+  };
+  mergeMarketBlock(root, result([firstItem]), { now: '2026-01-01T00:00:00.000Z' });
+
+  const repeat = fixtureItem('1', 100);
+  repeat.image = 'https://images.example.com/changed-cdn-url.jpg';
+  repeat.sourceMeta = {
+    priceCheckedAt: '2026-01-02T00:00:00.000Z',
+    ratingCount: 125,
+    discoveryChannels: ['collection', 'cluster']
+  };
+  const merged = mergeMarketBlock(root, result([repeat]), { now: '2026-01-02T00:00:00.000Z' });
+  assert.equal(merged.changed, 0);
+  assert.equal(merged.unchanged, 1);
+  const item = readMarket(root, 'test:gb').items.get('test:gb:1');
+  assert.equal(item.lifecycle.lastChangedAt, '2026-01-01T00:00:00.000Z');
+  assert.equal(item.lifecycle.lastSeenAt, '2026-01-02T00:00:00.000Z');
+});
+
+test('legacy checksums do not cause a one-day mass change when semantic content is unchanged', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'deals-cache-'));
+  mergeMarketBlock(root, result([fixtureItem('1', 100)]), { now: '2026-01-01T00:00:00.000Z' });
+  const market = readMarket(root, 'test:gb');
+  const stored = market.items.get('test:gb:1');
+  stored.checksum = 'legacy-volatile-content-hash';
+  writeMarket(root, 'test:gb', market.items, { generatedAt: '2026-01-01T01:00:00.000Z' });
+
+  const merged = mergeMarketBlock(root, result([fixtureItem('1', 100)]), { now: '2026-01-02T00:00:00.000Z' });
+  assert.equal(merged.changed, 0);
+  assert.equal(merged.unchanged, 1);
+  const item = readMarket(root, 'test:gb').items.get('test:gb:1');
+  assert.equal(item.lifecycle.lastChangedAt, '2026-01-01T00:00:00.000Z');
+});
+
+test('actual price changes still move the deal change timestamp', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'deals-cache-'));
+  mergeMarketBlock(root, result([fixtureItem('1', 100)]), { now: '2026-01-01T00:00:00.000Z' });
+  const merged = mergeMarketBlock(root, result([fixtureItem('1', 80)]), { now: '2026-01-02T00:00:00.000Z' });
+  assert.equal(merged.changed, 1);
+  const item = readMarket(root, 'test:gb').items.get('test:gb:1');
+  assert.equal(item.lifecycle.lastChangedAt, '2026-01-02T00:00:00.000Z');
+});
+
+test('returning to sale at an unchanged price counts as a new deal change day', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'deals-cache-'));
+  mergeMarketBlock(root, result([fixtureItem('1', 100)]), { now: '2026-01-01T00:00:00.000Z' });
+  mergeMarketBlock(root, result([]), { now: '2026-01-02T00:00:00.000Z' });
+  assert.equal(readMarket(root, 'test:gb').items.get('test:gb:1').lifecycle.state, 'missing');
+
+  const merged = mergeMarketBlock(root, result([fixtureItem('1', 100)]), { now: '2026-01-03T00:00:00.000Z' });
+  assert.equal(merged.changed, 1);
+  const item = readMarket(root, 'test:gb').items.get('test:gb:1');
+  assert.equal(item.lifecycle.state, 'active');
+  assert.equal(item.lifecycle.firstSeenAt, '2026-01-01T00:00:00.000Z');
+  assert.equal(item.lifecycle.lastChangedAt, '2026-01-03T00:00:00.000Z');
 });

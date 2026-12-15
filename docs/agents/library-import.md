@@ -52,7 +52,7 @@ Operate one storefront at a time. Where that collector's guide/index entry adver
 
 ## File handoff
 
-A canonical JSON file is a useful local handoff artifact for an agent. It is not a human upload workflow: the site deliberately has no paste box or file-picker import form. Do not ask the user to paste raw storefront exports. Convert evidence first, strip credentials/payment/purchaser/gift/device data, and preserve only the canonical fields. Include `acquiredAt` only when the source establishes an acquisition/claim/purchase time; use `importedAt`/`updatedAt` for ingestion bookkeeping instead of guessing acquisition time.
+A canonical JSON file is a useful local handoff artifact for an agent and can also be transferred manually between the user's devices. The Settings upload control is only for such an already canonical export and merges it into existing browser state. Do not ask the user to paste or upload raw storefront exports. Convert evidence first, strip credentials/payment/purchaser/gift/device data, and preserve only the canonical fields. Include `acquiredAt` only when the source establishes an acquisition/claim/purchase time; use `importedAt`/`updatedAt` for ingestion bookkeeping instead of guessing acquisition time.
 
 ## CDP import
 

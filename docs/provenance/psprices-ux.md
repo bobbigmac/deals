@@ -82,6 +82,10 @@ Useful distinction: `Discount, %` and `Discount, $` are separate sorts. Percenta
 
 Many sorts are not generally applicable to this project because they depend on PSprices account/community data or trophy metadata. They should not be copied blindly.
 
+## Last-update grouping evidence
+
+Follow-up read-only CDP inspection on 2026-12-15 used the already-open `all-discounts?platform=XOne` tab without navigating or activating it. In `Last update` order the result list opens with a full-width sticky day row before the cards: a `<time datetime="2026-12-15T04:24:29+03:00">December 15</time>` label plus secondary `Updated 7 hours ago` text. The card grid is a child of the same listing structure, so the date row is list grouping chrome rather than per-card metadata. This is the relevant pattern for this project: descending change-day groups, visible date separators, and stable ordering inside each day rather than reshuffling every time a continuing sale is re-verified.
+
 ## View modes
 
 Observed view modes:
@@ -140,7 +144,7 @@ Copy the underlying model, not the clutter:
    - content type/genre where source data is reliable;
    - personal list state.
 4. Support both percentage discount and absolute money saving sorts.
-5. Include `ending soon` and `recently changed/updated` sorts; they are more actionable than alphabetical order.
+5. Include `ending soon` and `recently changed/updated` sorts; they are more actionable than alphabetical order. Render the changed/updated sort as descending day groups with date separators and use greater discount percentage as the deterministic secondary ordering inside each day.
 6. Keep owned/watch/hide as separate personal states. `wishlist` can represent favourite-like positive interest, while `watch` is closer to notification intent.
 7. Do not hide ignored items by destruction. Hide them by default but make "show ignored" explicit.
 8. Add compact cards for scanning plus a dense table view later. Do not pretend the table needs to expose every field.

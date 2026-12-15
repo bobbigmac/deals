@@ -131,8 +131,8 @@ export async function writeOpenGraphImages(distRoot) {
       eyebrow: 'DEALS / SETTINGS',
       badge: 'LOCAL ONLY',
       titleLines: ['Your library', 'stays yours.'],
-      bodyLines: ['Maintain owned, rejected, subscription and watch state through CDP.', 'Inspect data use without uploading personal state.'],
-      footnote: 'JSON · LOCAL AGENT · CDP-NATIVE STATE CONTROL',
+      bodyLines: ['Maintain owned, rejected, subscription and watch state locally.', 'Transfer canonical state files without a server account.'],
+      footnote: 'JSON · LOCAL AGENT · USER-CONTROLLED STATE TRANSFER',
       rightEyebrow: 'READER-OWNED STATE',
       rightTitle: 'No account system.',
       rightBody: 'Canonical export stays under user control'

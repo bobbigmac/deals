@@ -184,7 +184,7 @@ A canonical cache item has:
 - `primaryOfferKey`;
 - `sourceFlags` such as `actualDiscount`, `subscriptionIncluded`, `partialCoverage`;
 - `sourceMeta` for adapter-specific evidence;
-- `checksum` excluding volatile lifecycle/request fields and price-observation bookkeeping;
+- `checksum` over semantic deal content only: identity, title/subtitle, URL, platforms, content kind, offer kind/labels/platforms, price values/dates/evidence basis, availability and sale conditions. It excludes lifecycle, storefront ordering, request/verification timestamps, discovery-channel provenance, ratings/review counts, images and price-observation bookkeeping;
 - `lifecycle` with `state`, `firstSeenAt`, `lastSeenAt`, `lastChangedAt`, `absenceCount`, `seenRuns`.
 
 Current `offerKind` values include `sale`, `free`, `subscription-included`, `subscription-discount`, `bundle`, `multibuy`, `clearance`, `used`, `unknown`. Xbox emits `subscription-discount` for Game Pass/EA Access style markdowns.
@@ -246,11 +246,12 @@ Merge behaviour:
 2. apply price observation;
 3. compute stable checksum;
 4. insert new items;
-5. preserve `firstSeenAt` and `lastChangedAt` for unchanged items;
+5. preserve `firstSeenAt` and `lastChangedAt` for unchanged continuously active items;
 6. update `lastSeenAt`/`seenRuns` for observed items;
-7. increment absence only after complete coverage;
-8. infer expiry from offer end times;
-9. write shard files and market manifest atomically.
+7. advance `lastChangedAt` only for semantic deal changes or when a missing/expired/retired item becomes publishable again; routine verification that the same sale is still present must not advance it;
+8. increment absence only after complete coverage;
+9. infer expiry from offer end times;
+10. write shard files and market manifest atomically.
 
 Suspect empty full snapshots do not wipe a previously non-empty market.
 
@@ -424,9 +425,9 @@ dist/
   og/settings.jpg
 ```
 
-Root HTML contains the Deals explanatory shell, real filter controls and a single explicit loading state. It deliberately does not pre-render deal cards: those rows would trigger unnecessary thumbnail downloads and then be replaced after hydration anyway. The old derived featured payload is omitted too; clients and machine consumers can derive highlights from canonical market payloads without downloading duplicate data. `/library/` is a browser-local owned-library browser that deduplicates owned rows into game cards across storefronts and paginates them rather than mounting the whole library at once; `/settings/` owns CDP operating guidance, state download/clear, data accounting, source status, schema/provenance and privacy explanations. Library import is intentionally agent/CDP-driven; the Settings route does not expose paste or file-upload forms. JSON hydration renders the Deals route client-side after the manifest-addressed market payloads arrive.
+Root HTML contains the Deals explanatory shell, real filter controls and a single explicit loading state. It deliberately does not pre-render deal cards: those rows would trigger unnecessary thumbnail downloads and then be replaced after hydration anyway. The old derived featured payload is omitted too; clients and machine consumers can derive highlights from canonical market payloads without downloading duplicate data. `/library/` is a browser-local owned-library browser that deduplicates owned rows into game cards across storefronts and paginates them rather than mounting the whole library at once; `/settings/` owns CDP operating guidance, canonical state upload/download/clear, data accounting, source status, schema/provenance and privacy explanations. The upload control merges an already canonical export for manual device-to-device transfer; newly collected evidence and larger library operations remain agent/CDP-driven. JSON hydration renders the Deals route client-side after the manifest-addressed market payloads arrive.
 
-`render-data.js` publishes compact item records with current price/offers, flags, `priceObservation`, first/last changed timestamps and manifest coverage/degradation data. Large payloads are byte-stable when substantive data is unchanged and are written to content-addressed filenames by `publish-file.js`; volatile build timestamps stay in the small manifest rather than in those payloads. `thumbnails.js` publishes a separate compact digest of observed market and reference-catalogue image URLs, with repeated endpoint prefixes interned. The digest indexes exact storefront IDs plus the existing conservative ownership title keys strictly for presentation; it is not ownership, deduplication, availability or sale evidence. Browser routes prefer the item's own storefront image, then exact-store evidence, and only then cross-store title fallback. `render-data.js` normalises `kind` for DLC/add-on filtering from storefront metadata where available plus conservative explicit DLC/pass/add-on title phrases; this is a noise filter, not a complete taxonomy. Cache internals and lifecycle shards are not copied into `dist`.
+`render-data.js` publishes compact item records with current price/offers, flags, `priceObservation`, first/last changed timestamps and manifest coverage/degradation data. Large payloads are byte-stable when substantive data is unchanged and are written to content-addressed filenames by `publish-file.js`; volatile build timestamps stay in the small manifest rather than in those payloads. The Deals route's `changed` sort groups rows by their Europe/London `lastChangedAt` day with visible date separators, then orders each day by greater discount percentage; exact ingestion time must not reshuffle rows within a day. `thumbnails.js` publishes a separate compact digest of observed market and reference-catalogue image URLs, with repeated endpoint prefixes interned. The digest indexes exact storefront IDs plus the existing conservative ownership title keys strictly for presentation; it is not ownership, deduplication, availability or sale evidence. Browser routes prefer the item's own storefront image, then exact-store evidence, and only then cross-store title fallback. `render-data.js` normalises `kind` for DLC/add-on filtering from storefront metadata where available plus conservative explicit DLC/pass/add-on title phrases; this is a noise filter, not a complete taxonomy. Cache internals and lifecycle shards are not copied into `dist`.
 
 `validate.js` currently checks, at minimum:
 
@@ -663,7 +664,7 @@ For browser operation, ask the user which browser/profile/tab to use and keep th
 3. Prefer reading DOM/React state and using the page's own controls over screenshots or synthetic bulk clicking. Screenshots are optional verification evidence, not the primary data source.
 4. If the user has their own local helper scripts, they may wrap these same steps, but the public workflow must not depend on private helper paths or one person's folder layout.
 
-Do not expose the debugging port beyond localhost, copy cookies/tokens, or replay session-credentialed requests. File upload/paste remains the fallback for users who do not enable CDP.
+Do not expose the debugging port beyond localhost, copy cookies/tokens, or replay session-credentialed requests. Settings' canonical state-file upload remains the manual fallback for users who do not enable CDP; there is still no raw paste import surface.
 
 ## 15. Dashboard behaviour and UX contract
 

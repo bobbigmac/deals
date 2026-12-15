@@ -42,6 +42,81 @@ function isLowestSeen(item) {
   return ['new-low', 'matches-low'].includes(item.priceObservation?.signal);
 }
 
+const changeDayKeyFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/London',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit'
+});
+const changeDayLabelFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/London',
+  day: 'numeric',
+  month: 'long'
+});
+
+function changeDayParts(value) {
+  const time = new Date(value || 0).getTime();
+  if (!Number.isFinite(time) || time <= 0) return null;
+  const parts = changeDayKeyFormatter.formatToParts(time).reduce((acc, part) => {
+    if (part.type !== 'literal') acc[part.type] = part.value;
+    return acc;
+  }, {});
+  return parts.year && parts.month && parts.day ? parts : null;
+}
+
+export function changeDayKey(value) {
+  const parts = changeDayParts(value);
+  return parts ? `${parts.year}-${parts.month}-${parts.day}` : '0000-00-00';
+}
+
+export function changeDayLabel(value) {
+  const time = new Date(value || 0).getTime();
+  return Number.isFinite(time) && time > 0 ? changeDayLabelFormatter.format(time) : 'Unknown date';
+}
+
+function changedAt(item) {
+  return item.lastChangedAt || item.firstSeenAt || null;
+}
+
+const itemChangeDayKeys = new WeakMap();
+
+function itemChangeDayKey(item) {
+  if (!item || typeof item !== 'object') return '0000-00-00';
+  let key = itemChangeDayKeys.get(item);
+  if (!key) {
+    key = changeDayKey(changedAt(item));
+    itemChangeDayKeys.set(item, key);
+  }
+  return key;
+}
+
+export function compareChangedDeals(a, b) {
+  const dayDiff = itemChangeDayKey(b).localeCompare(itemChangeDayKey(a));
+  if (dayDiff) return dayDiff;
+  const discountDiff = (b.price?.discount || 0) - (a.price?.discount || 0);
+  if (discountDiff) return discountDiff;
+  const priceDiff = (Number.isFinite(a.price?.current) ? a.price.current : Number.MAX_SAFE_INTEGER)
+    - (Number.isFinite(b.price?.current) ? b.price.current : Number.MAX_SAFE_INTEGER);
+  if (priceDiff) return priceDiff;
+  return String(a.title || '').localeCompare(String(b.title || '')) || String(a.key || '').localeCompare(String(b.key || ''));
+}
+
+export function dealCardsWithChangeDayHtml(items, renderItem) {
+  const parts = [];
+  let currentDay = null;
+  for (const item of items) {
+    const timestamp = changedAt(item);
+    const day = changeDayKey(timestamp);
+    if (day !== currentDay) {
+      currentDay = day;
+      const datetime = day === '0000-00-00' ? '' : ` datetime="${escapeHtml(day)}"`;
+      parts.push(`<div class="deal-date-separator" data-change-day="${escapeHtml(day)}"><h3><time${datetime}>${escapeHtml(changeDayLabel(timestamp))}</time></h3></div>`);
+    }
+    parts.push(renderItem(item));
+  }
+  return parts.join('\n');
+}
+
 async function hydrateDealData() {
   const data = await loadMarketData();
   dataManifest = data.manifest;
@@ -202,14 +277,14 @@ function requestThumbnailData(items) {
     .finally(() => renderDashboard());
 }
 
-function sortItems(items, sort) {
+export function sortItems(items, sort) {
   const sorted = [...items];
   if (sort === 'discount') sorted.sort((a, b) => (b.price.discount || 0) - (a.price.discount || 0) || a.price.current - b.price.current);
   else if (sort === 'savings') sorted.sort((a, b) => savingsMinor(b) - savingsMinor(a) || (b.price.discount || 0) - (a.price.discount || 0));
   else if (sort === 'price') sorted.sort((a, b) => crossStoreLowestPrice(a) - crossStoreLowestPrice(b));
   else if (sort === 'title') sorted.sort((a, b) => a.title.localeCompare(b.title));
   else if (sort === 'ending') sorted.sort((a, b) => (a.price.endsAt || '9999').localeCompare(b.price.endsAt || '9999'));
-  else if (sort === 'changed') sorted.sort((a, b) => (b.lastChangedAt || '').localeCompare(a.lastChangedAt || ''));
+  else if (sort === 'changed') sorted.sort(compareChangedDeals);
   else sorted.sort((a, b) => ((sourceOrder.get(a.source) || 0) - (sourceOrder.get(b.source) || 0)) || a.rank - b.rank);
   return sorted;
 }
@@ -287,10 +362,13 @@ export function renderDashboard() {
   const filtered = sortItems(applyFilters(allItems, controls, matches), controls.sort);
   const visible = filtered.slice(0, visibleLimit);
   requestThumbnailData(visible);
-  const cards = visible.map((item) => dealCardHtml(dealWithThumbnailFallback(item), {
+  const renderCard = (item) => dealCardHtml(dealWithThumbnailFallback(item), {
     match: matches.get(item.key),
     crossPrices: crossStorePriceIndex.get(item.key) || []
-  })).join('\n');
+  });
+  const cards = controls.sort === 'changed'
+    ? dealCardsWithChangeDayHtml(visible, renderCard)
+    : visible.map(renderCard).join('\n');
   const more = filtered.length > visible.length
     ? `<p class="show-more-row"><button type="button" id="show-more-deals">Show ${Math.min(PAGE_SIZE, filtered.length - visible.length)} more of ${filtered.length - visible.length} remaining</button></p>`
     : '';

@@ -25,7 +25,7 @@ Required reading order:
 4. ${prefix}agent/local-agent/index.json — standalone Node/CDP ownership-collector implementations and paired source-specific acquisition guides published as non-runtime text artifacts.
 5. Scoped script[type="text/llms.txt"][data-agent-scope] blocks near route controls — task-specific instructions for the visible user feature behind them.
 
-Do not collect or transmit credentials, cookies, tokens, payment data or unrelated personal data. Browser operation is expected through CDP: use the user's existing open page and call window.dealsAgent/window.dealsLibrary rather than scraping pixels or synthesising human clicks. Canonical state files are local handoff artifacts for the agent, not manual paste/upload input for the user.
+Do not collect or transmit credentials, cookies, tokens, payment data or unrelated personal data. Browser operation is expected through CDP: use the user's existing open page and call window.dealsAgent/window.dealsLibrary rather than scraping pixels or synthesising human clicks. Canonical state files are local handoff artifacts. Settings also exposes a user-initiated upload control that merges an already canonical export; newly collected evidence should be canonicalized locally and normally imported through window.dealsAgent.
   </script>
   <script>
     (function () {

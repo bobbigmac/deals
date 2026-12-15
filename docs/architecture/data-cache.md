@@ -173,6 +173,8 @@ Retirement rule:
 
 This prevents one bad response or one truncated page from wiping a market.
 
+`lastChangedAt` is the deal-change timestamp used by the reader-facing Last update/Recently changed ordering. It is set when an item is first ingested as publishable sale data, when semantic deal content changes, or when a missing/expired/retired item becomes publishable again. It is not a freshness timestamp: routinely verifying that the same sale is still present updates `lastSeenAt` only. Request/verification bookkeeping such as `priceCheckedAt`, discovery-channel provenance, rating counts, image/CDN drift and storefront ordering must not advance `lastChangedAt`.
+
 ### Lowest-observed price signal
 
 The cache is not a price-history archive, but a single compact observation scalar per item is cheap and materially improves deal quality. Merge derives `sourceMeta.priceObservation` from the primary offer:
@@ -440,19 +442,20 @@ For each completed block:
 1. Validate response shape before normalization.
 2. Normalize records into canonical items/offers.
 3. Reject or quarantine rows that fail required-field validation.
-4. Compute a stable checksum over meaningful normalized content, excluding `fetchedAt` and lifecycle counters.
+4. Compute a stable checksum over meaningful normalized deal content, excluding lifecycle counters and volatile request metadata.
 5. Load only the target market's touched shards.
 6. For each incoming item:
    - if absent, insert with `firstSeenAt=lastSeenAt=now`;
-   - if checksum unchanged, update `lastSeenAt` and `seenRuns` but preserve `lastChangedAt`;
+   - if checksum unchanged and the existing row was already active, update `lastSeenAt` and `seenRuns` but preserve `lastChangedAt`;
    - if changed, replace content, update `lastSeenAt` and `lastChangedAt`;
+   - if the existing row was missing/expired/retired, treat its return to publishable sale state as a change even when the price/content checksum is unchanged;
    - clear `absenceCount` because it was observed.
 7. Apply absence retirement only when `coverage.complete === true`.
 8. Write touched shard files atomically (`.tmp` then rename).
 9. Update the market manifest and source status.
 10. Update `run-state` immediately before moving to the next block.
 
-Checksums exclude volatile request metadata. They include title, URL, platforms, offer price, offer dates, availability and content kind.
+Checksums are semantic deal hashes, not whole-row hashes. They include identity, title/subtitle, URL, platforms, offer kind/labels/platforms, price values/dates/evidence basis, availability, sale conditions and content kind. They exclude volatile request metadata (`priceCheckedAt`/`fetchedAt`-style bookkeeping), lifecycle, storefront ordering, discovery-channel provenance, ratings/review counts, images/CDN drift and the lowest-observed-price scalar. When a checksum projection changes, compare the existing and incoming rows through the new projection rather than treating every stored legacy checksum as a same-day mass change.
 
 ## Failure semantics
 

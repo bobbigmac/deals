@@ -76,7 +76,7 @@ The application has real routes rather than homepage tabs:
 
 - `/` is the Deals browser. `dist/index.html` is a lightweight shell with generic explanatory text, real filter controls and one explicit loading state. It deliberately does not pre-render deal rows because those rows would download thumbnails and then be replaced after hydration.
 - `/library/` is a read-only browser-local view of rows whose state is `owned`, deduplicated across storefronts and paginated. It has independent persisted and URL-reflected filter state because it filters different things from Deals.
-- `/settings/` contains CDP operating guidance, state download/clear tools, aggregate data accounting, source freshness/coverage status, schema/provenance and the privacy explanation. Future user preferences belong there.
+- `/settings/` contains CDP operating guidance, canonical state upload/download/clear tools, aggregate data accounting, source freshness/coverage status, schema/provenance and the privacy explanation. Future user preferences belong there.
 
 No route contains reader-owned state in server-generated HTML. `/library/` cannot be meaningfully pre-rendered with user rows because those rows exist only in the reader's browser; its loading and empty states must be stable and explicit.
 
@@ -113,7 +113,7 @@ The first version needs these features, not a toy table:
 - search across title, publisher/developer and platform;
 - source/store checkboxes generated from the manifest;
 - platform filtering where platforms are present;
-- sort by storefront order, largest percentage discount, largest absolute saving, lowest price, ending soon, recently changed and title;
+- sort by storefront order, largest percentage discount, largest absolute saving, lowest price, ending soon, recently changed and title; the recently changed mode groups by Europe/London change day with date separators and orders greater discount percentages first inside each day;
 - price minimum/maximum and minimum-discount filtering;
 - lowest-seen-only filtering, with labels explicitly constrained to the cache observation window rather than claiming universal all-time-low history;
 - owned/subscription/wishlist/ignored/watch badges;
@@ -128,7 +128,7 @@ The first version needs these features, not a toy table:
 - lazy catalogue-only search results for substantive queries, clearly separated from current deals and labelled as reference lookups rather than prices;
 - accessible semantic rows/cards, keyboard-operable controls and visible focus states.
 
-State download, clear, CDP operating guidance, source degradation/freshness and aggregate data accounting controls are Settings-route responsibilities rather than bottom-of-homepage panels. The Settings route deliberately does not expose paste or file-upload import forms; canonical import is performed by a user-controlled local agent through `window.dealsAgent` over CDP.
+State upload, download, clear, CDP operating guidance, source degradation/freshness and aggregate data accounting controls are Settings-route responsibilities rather than bottom-of-homepage panels. The Settings upload control accepts a canonical exported state file and merges it into existing browser state for manual device-to-device transfer. Newly collected storefront evidence and larger library operations are still canonicalized locally and imported by a user-controlled agent through `window.dealsAgent` over CDP.
 
 The UI can be compact, but controls must be real controls rather than click-handled decorative divs.
 
@@ -264,7 +264,7 @@ This project deliberately layers all three rather than inventing a single undocu
 
 The build also publishes `agent/local-agent/index.json`, byte-for-byte `.mjs.txt` copies of the standalone `scripts/local-agent/*.mjs` ownership collectors, and the paired source-specific acquisition guides from `scripts/local-agent/guides/*.md`. Collector index entries link their guide explicitly and carry machine-readable `incrementalSupport` metadata: strong timestamp/ID checkpoints, weak exact-ID-overlap checkpoints, or explicit full-scan-required surfaces. These are reference implementations for a user-controlled local IDE/agent operating on external storefront/account pages. They are not browser runtime modules, are never imported by the Deals client, and must remain free of personal account names, owned titles, private output paths and collected rows.
 
-Human users should only need to know that they are expected to point a local IDE/browser agent at the site. The machine layer tells that agent how to acquire evidence, optionally use a canonical file as a local handoff artifact, and import state through CDP.
+For evidence collection, human users should only need to know that they are expected to point a local IDE/browser agent at the site. The machine layer tells that agent how to acquire evidence, optionally use a canonical file as a local handoff artifact, and import state through CDP. Separately, Settings lets a human upload an already canonical export into another browser as a merge for manual device-to-device synchronisation.
 
 ## CDP injection contract
 
@@ -305,7 +305,7 @@ The double stringification is intentional: the outer string is the JavaScript st
 
 Generic target selection is deliberately simple and does not depend on private helper tooling: query the browser's localhost-only debugging endpoint with `/json`, select the existing `type:"page"` target by URL/title/target id, connect to its `webSocketDebuggerUrl`, and use `Runtime.evaluate` with `returnByValue:true` and `awaitPromise:true`. Do not open a replacement tab unless the user explicitly asks, do not expose the debugging port beyond localhost, and do not copy cookies/tokens or replay session-credentialed requests.
 
-This is a formal page API, not a scraping hack. It avoids simulating hundreds of clicks and keeps credentials out of the project entirely. Library import is intentionally CDP-driven; the static site does not expose paste or file-upload import forms.
+This is a formal page API, not a scraping hack. It avoids simulating hundreds of clicks and keeps credentials out of the project entirely. Settings also exposes a user-initiated canonical state-file upload control for manual device-to-device transfer, but evidence acquisition and larger generated imports remain CDP-driven rather than raw paste/upload workflows.
 
 ## Pipeline workflow contract
 

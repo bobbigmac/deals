@@ -10,18 +10,20 @@ export function renderSettingsPage({ manifest }) {
   <section class="library-callout" aria-labelledby="library-heading">
     <h2 id="library-heading">Operate through a local agent</h2>
     <p class="agent-callout">Chrome DevTools Protocol (CDP) control by your own local agent is the expected path for library management.</p>
-    <p>Open this site in a browser your local IDE/browser agent can inspect, then ask that agent to read the machine instructions and use <code>window.dealsAgent</code>. Without CDP, this site can browse existing local state but it is not a practical library manager. Manual paste and upload controls are deliberately absent: they do not scale to large libraries and they encourage handling raw exports instead of canonical state.</p>
+    <p>Open this site in a browser your local IDE/browser agent can inspect, then ask that agent to read the machine instructions and use <code>window.dealsAgent</code>. CDP remains the expected path for storefront evidence collection and larger library operations. The upload control below is a manual transfer path for the canonical JSON file produced by <strong>Download state file</strong>; it merges rows into this browser rather than replacing existing state.</p>
   </section>
 
   <section class="library-tools" aria-labelledby="local-state-heading">
     <h2 id="local-state-heading">Local library state</h2>
     <p id="library-summary" class="fine-print">No library state loaded in this browser.</p>
     <div class="library-buttons" role="group" aria-label="Library state actions">
+      <input type="file" id="library-file" class="visually-hidden-file" accept="application/json,.json" aria-hidden="true" tabindex="-1">
+      <button type="button" id="library-upload" aria-controls="library-file">Upload state file</button>
       <button type="button" id="library-download">Download state file</button>
       <button type="button" id="library-clear">Clear browser state</button>
     </div>
     <script type="text/llms.txt" data-agent-scope="library-import">
-This page intentionally exposes no paste or file-upload import path. Generate bobdavies.deals/library/v1 JSON locally, then import it through CDP with window.dealsAgent.importState in the user's existing Deals tab. A canonical JSON file is a handoff artifact for the local agent, not a form upload. Do not use raw storefront exports directly: convert them first, strip credentials/payment/purchaser/gift/device data, and preserve only canonical fields such as store, id/title/dealKey, state, confidence, aliases, evidence, acquiredAt when evidenced, importedAt and updatedAt. Explicit aliases are operator-curated name-to-name ownership aliases; unresolved title-only rows belong in a private review dump, not in fuzzy guesses. Inspect the structured import result and report rejected or unresolved rows.
+The upload control accepts a canonical bobdavies.deals/library/v1 JSON state file and merges rows into this browser's existing state. It is intended for user-controlled device-to-device transfer of an already canonical export. Generate or repair canonical JSON locally; window.dealsAgent.importState through CDP remains the expected agent path for newly collected evidence and larger library operations. Do not use raw storefront exports directly: convert them first, strip credentials/payment/purchaser/gift/device data, and preserve only canonical fields such as store, id/title/dealKey, state, confidence, aliases, evidence, acquiredAt when evidenced, importedAt and updatedAt. Explicit aliases are operator-curated name-to-name ownership aliases; unresolved title-only rows belong in a private review dump, not in fuzzy guesses. Inspect the structured import result and report rejected or unresolved rows.
     </script>
   </section>
 
@@ -30,7 +32,7 @@ This page intentionally exposes no paste or file-upload import path. Generate bo
       <h2 id="data-stats-heading">Client data stats</h2>
       <p>How much public backend data this page loaded, how much personal state this browser holds, and what that state is currently hiding or marking.</p>
     </div>
-    <div id="data-stats">Data stats need JavaScript. No personal data is uploaded either way.</div>
+    <div id="data-stats">Data stats need JavaScript. No personal data leaves this browser either way.</div>
     <script type="text/llms.txt" data-agent-scope="data-stats">
 This panel is a counts/bytes/provenance surface only. Do not put game titles, account identifiers, credentials or raw library rows into it. The same aggregate data is available to a user-controlled agent through await window.dealsAgent.dataStats(); await window.dealsAgent.exportBundle() returns a client-export bundle containing library state, settings and aggregate stats for local backup.
     </script>
@@ -49,7 +51,7 @@ Storefront evidence acquisition is source-specific. Do not use this scoped note 
   </section>`;
   return pageLayout({
     title: 'Settings — Deals',
-    description: 'Inspect and export local library state for the static deals dashboard; library import is agent/CDP-driven.',
+    description: 'Inspect, export and merge local library state for the static deals dashboard; larger library import remains agent/CDP-driven.',
     body,
     depth: 1,
     pageClass: 'settings-page',

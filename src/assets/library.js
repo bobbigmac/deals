@@ -116,14 +116,21 @@ function chooseEntry(existing, incoming) {
   return winner;
 }
 
+function stableStringify(value) {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(',')}}`;
+}
+
 export function mergeEntries(existingEntries, importedEntries) {
   const merged = new Map();
   for (const entry of existingEntries) merged.set(identity(entry), entry);
   let changed = 0;
   for (const entry of importedEntries) {
     const key = identity(entry);
-    const chosen = chooseEntry(merged.get(key), entry);
-    if (chosen !== merged.get(key)) changed += 1;
+    const previous = merged.get(key);
+    const chosen = chooseEntry(previous, entry);
+    if (!previous || stableStringify(previous) !== stableStringify(chosen)) changed += 1;
     merged.set(key, chosen);
   }
   return { entries: [...merged.values()], changed };

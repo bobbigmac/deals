@@ -1,17 +1,66 @@
 import { contentHash, isoDate, nowIso } from './io.js';
 import { readMarket, writeMarket } from './shards.js';
 
+function sortedStrings(values) {
+  return [...new Set((Array.isArray(values) ? values : []).map((value) => String(value ?? '')).filter(Boolean))].sort();
+}
+
+function checksumPrice(price = {}) {
+  return {
+    currency: price.currency || null,
+    currentMinor: price.currentMinor ?? null,
+    originalMinor: price.originalMinor ?? null,
+    discountPercent: price.discountPercent ?? null,
+    startsAt: isoDate(price.startsAt),
+    endsAt: isoDate(price.endsAt),
+    discountBasis: price.discountBasis || null,
+    priceType: price.priceType || 'sale',
+    upstream: price.upstream ? {
+      source: price.upstream.source || null,
+      currency: price.upstream.currency || null,
+      currentMinor: price.upstream.currentMinor ?? null,
+      regularMinor: price.upstream.regularMinor ?? null
+    } : null
+  };
+}
+
+function checksumOffer(offer = {}) {
+  return {
+    offerKey: offer.offerKey || null,
+    label: offer.label || null,
+    offerKind: offer.offerKind || null,
+    platforms: sortedStrings(offer.platforms),
+    price: checksumPrice(offer.price),
+    availability: {
+      status: offer.availability?.status || null,
+      stock: offer.availability?.stock ?? null,
+      fulfilment: sortedStrings(offer.availability?.fulfilment)
+    },
+    conditions: sortedStrings(offer.conditions)
+  };
+}
+
 function checksumItem(item) {
-  const copy = structuredClone(item);
-  delete copy.lifecycle;
-  delete copy.checksum;
-  delete copy.sourceRank;
-  if (copy.sourceFlags) delete copy.sourceFlags.partialCoverage;
-  if (copy.sourceMeta) {
-    delete copy.sourceMeta.priceObservation;
-    if (Object.keys(copy.sourceMeta).length === 0) delete copy.sourceMeta;
-  }
-  return contentHash(copy);
+  const offers = (Array.isArray(item.offers) ? item.offers : [])
+    .map(checksumOffer)
+    .sort((a, b) => String(a.offerKey).localeCompare(String(b.offerKey)) || contentHash(a).localeCompare(contentHash(b)));
+  return contentHash({
+    key: item.key,
+    source: item.source,
+    region: item.region,
+    sourceId: item.sourceId,
+    contentKind: item.contentKind || null,
+    title: item.title,
+    subtitle: item.subtitle || null,
+    url: item.url,
+    platforms: sortedStrings(item.platforms),
+    offers,
+    primaryOfferKey: item.primaryOfferKey || null,
+    sourceFlags: {
+      actualDiscount: item.sourceFlags?.actualDiscount === true,
+      subscriptionIncluded: item.sourceFlags?.subscriptionIncluded === true
+    }
+  });
 }
 
 function primaryPrice(item) {
@@ -52,7 +101,7 @@ function applyPriceObservation(item, existing, timestamp) {
   };
 }
 
-function normalizeLifecycle(existing, incoming, timestamp) {
+function normalizeLifecycle(existing, incoming, timestamp, existingChecksum = null) {
   if (!existing) {
     return {
       state: 'active',
@@ -64,7 +113,8 @@ function normalizeLifecycle(existing, incoming, timestamp) {
     };
   }
   const oldLifecycle = existing.lifecycle || {};
-  const changed = existing.checksum !== incoming.checksum;
+  const reactivated = oldLifecycle.state && oldLifecycle.state !== 'active';
+  const changed = existingChecksum !== incoming.checksum || reactivated;
   return {
     state: 'active',
     firstSeenAt: oldLifecycle.firstSeenAt || timestamp,
@@ -104,11 +154,12 @@ export function mergeMarketBlock(cacheRoot, result, options = {}) {
     const item = structuredClone(raw);
     item.schemaVersion = item.schemaVersion || 1;
     const existing = items.get(item.key);
+    const existingChecksum = existing ? checksumItem(existing) : null;
     applyPriceObservation(item, existing, timestamp);
     item.checksum = checksumItem(item);
-    item.lifecycle = normalizeLifecycle(existing, item, timestamp);
+    item.lifecycle = normalizeLifecycle(existing, item, timestamp, existingChecksum);
     if (!existing) inserted += 1;
-    else if (existing.checksum !== item.checksum) changed += 1;
+    else if (existingChecksum !== item.checksum || (existing.lifecycle?.state && existing.lifecycle.state !== 'active')) changed += 1;
     else unchanged += 1;
     items.set(item.key, item);
   }

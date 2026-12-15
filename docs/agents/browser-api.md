@@ -52,6 +52,6 @@ Inspect the resolved return value. Report `rejected`, `rejectionReasons` and low
 
 - `/` is the Deals browser. Deal cards and filters belong to that route.
 - `/library/` is the paginated local owned-library browser, deduplicated across storefronts. It has independent filter state.
-- `/settings/` is the data-management surface for CDP operating guidance, state download/clear tools, source status and aggregate data accounting. It deliberately has no paste or file-upload import form.
+- `/settings/` is the data-management surface for CDP operating guidance, canonical state upload/download/clear tools, source status and aggregate data accounting. Its upload control merges an already canonical export for manual transfer; newly collected evidence and larger imports belong in this API rather than raw paste/upload workflows.
 
 Do not use the public Deals page as a multi-site scraping runtime. Account/storefront collection belongs to the standalone local-agent collectors indexed through `./local-agent/index.json`.

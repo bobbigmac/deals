@@ -110,7 +110,7 @@ export function renderAgentLayer(root, distRoot) {
 
 - [Deals](./): public deals browser; reader state is applied locally.
 - [Owned library](./library/): paginated local browser view of rows marked owned, deduplicated across storefronts.
-- [Settings](./settings/): CDP operating guidance, state download/clear tools, source status and aggregate data accounting. Library import is intentionally agent/CDP-driven rather than paste/upload UI.
+- [Settings](./settings/): CDP operating guidance, canonical state upload/download/clear tools, source status and aggregate data accounting. The upload control merges an already canonical export; newly collected evidence and larger library operations remain agent/CDP-driven.
 
 After the page boots, prefer the formal \`window.dealsAgent\` API documented in [Browser API](./agent/browser-api.md). The page also embeds small scoped machine instructions in \`script[type="text/llms.txt"][data-agent-scope]\` blocks beside the user-visible controls they describe.
 `);

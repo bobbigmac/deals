@@ -9,6 +9,7 @@ import { renderLibraryPage } from '../scripts/build/render-library-page.js';
 import { renderSettingsPage } from '../scripts/build/render-settings-page.js';
 import { loadLibraryViewSettings, loadSettings, saveLibraryViewSettings, saveSettings } from '../src/assets/state.js';
 import { entryAcquiredAt, groupOwnedEntries, libraryPaginationHtml, sortLibraryGames } from '../src/assets/library-view.js';
+import { changeDayKey, dealCardsWithChangeDayHtml, sortItems } from '../src/assets/view.js';
 
 function deal(key, source, title, current, extra = {}) {
   return {
@@ -67,6 +68,32 @@ test('deal cards show ending only inside the final week', () => {
   const later = deal('xbox:gb:2', 'xbox', 'Example Game', 200, { endsAt: '2026-01-18T12:00:01Z' });
   assert.ok(dealCardHtml(soon, { now }).includes('6d'));
   assert.equal(dealCardHtml(later, { now }).includes('ending-badge'), false);
+});
+
+test('recently changed sorts by change day first then greater discount percent', () => {
+  const changedDeal = (key, changedAt, discount) => ({
+    ...deal(key, 'google-play', `Game ${key}`, 100),
+    lastChangedAt: changedAt,
+    price: { currency: 'GBP', current: 100, original: 1000, discount, endsAt: null }
+  });
+  const todayLow = changedDeal('today-low', '2026-12-15T10:00:00.000Z', 40);
+  const todayHigh = changedDeal('today-high', '2026-12-15T08:00:00.000Z', 90);
+  const yesterdayHigh = changedDeal('yesterday-high', '2026-12-14T23:00:00.000Z', 95);
+  const sorted = sortItems([yesterdayHigh, todayLow, todayHigh], 'changed');
+  assert.deepEqual(sorted.map((item) => item.key), ['today-high', 'today-low', 'yesterday-high']);
+});
+
+test('recently changed day separators use Europe/London dates and preserve item order', () => {
+  assert.equal(changeDayKey('2026-07-01T23:30:00.000Z'), '2026-07-02');
+  const first = { ...deal('first', 'xbox', 'First', 100), lastChangedAt: '2026-12-15T08:00:00.000Z' };
+  const second = { ...deal('second', 'xbox', 'Second', 100), lastChangedAt: '2026-12-15T10:00:00.000Z' };
+  const previous = { ...deal('previous', 'xbox', 'Previous', 100), lastChangedAt: '2026-12-14T10:00:00.000Z' };
+  const html = dealCardsWithChangeDayHtml([first, second, previous], (item) => `<article>${item.key}</article>`);
+  assert.equal((html.match(/deal-date-separator/g) || []).length, 2);
+  assert.ok(html.indexOf('15 December') < html.indexOf('<article>first</article>'));
+  assert.ok(html.indexOf('<article>first</article>') < html.indexOf('<article>second</article>'));
+  assert.ok(html.indexOf('<article>second</article>') < html.indexOf('14 December'));
+  assert.ok(html.indexOf('14 December') < html.indexOf('<article>previous</article>'));
 });
 
 test('publish kind classification uses explicit metadata plus conservative DLC phrases', () => {
@@ -132,14 +159,24 @@ test('library and settings routes separate browsing from data management', () =>
   assert.equal(library.includes('id="library-filter-store"'), false);
   assert.ok(library.includes('data-agent-scope="library-view"'));
   assert.ok(library.includes('../settings/'));
-  assert.equal(settings.includes('id="library-file"'), false);
+  assert.ok(settings.includes('id="library-file"'));
   assert.equal(settings.includes('id="library-paste"'), false);
   assert.equal(settings.includes('id="library-export"'), false);
   assert.ok(settings.includes('CDP) control by your own local agent is the expected path'));
+  assert.ok(settings.includes('id="library-upload"'));
+  assert.ok(settings.includes('accept="application/json,.json"'));
   assert.ok(settings.includes('id="library-download"'));
   assert.ok(settings.includes('ownership.example.json'));
   assert.ok(settings.includes('id="data-stats"'));
   assert.ok(settings.includes('source-status'));
+});
+
+test('settings upload wiring merges the selected state file into existing browser state', () => {
+  const source = fs.readFileSync(new URL('../src/assets/app.js', import.meta.url), 'utf8');
+  assert.match(source, /uploadButton\?\.addEventListener\('click', \(\) => uploadInput\?\.click\(\)\)/);
+  assert.match(source, /importState\(text, \{ source: 'state-file-upload', merge: true \}\)/);
+  assert.match(source, /flushLibraryStore\(\)/);
+  assert.match(source, /State file merged:/);
 });
 
 test('owned entries dedupe into cross-store games with acquisition fallback recency', () => {
