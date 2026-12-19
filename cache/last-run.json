@@ -1,0 +1,2216 @@
+{
+  "schemaVersion": 1,
+  "kind": "run",
+  "runId": "20261219105309-b6305e3e",
+  "startedAt": "2026-12-19T10:53:09.249Z",
+  "finishedAt": "2026-12-19T10:55:16.025Z",
+  "status": "degraded",
+  "inputs": {
+    "source": null,
+    "legacyFullRefreshRequested": false,
+    "cacheRoot": "cache"
+  },
+  "environment": {
+    "node": "v22.24.0",
+    "githubActions": true,
+    "workflow": "Build & Deploy",
+    "runAttempt": "1"
+  },
+  "plan": {
+    "generatedAt": "2026-12-19T10:53:09.249Z",
+    "blocks": [
+      {
+        "id": "nintendo:gb:snapshot",
+        "market": "nintendo:gb",
+        "reason": "ttl-expired",
+        "budget": {
+          "maxRequests": 10,
+          "maxItems": 5000,
+          "maxDurationMs": 120000
+        }
+      },
+      {
+        "id": "playstation:gb:snapshot",
+        "market": "playstation:gb",
+        "reason": "ttl-expired",
+        "budget": {
+          "maxRequests": 4,
+          "maxItems": 5000,
+          "maxDurationMs": 120000
+        }
+      },
+      {
+        "id": "xbox:gb:discover-detail",
+        "market": "xbox:gb",
+        "reason": "ttl-expired",
+        "budget": {
+          "maxRequests": 70,
+          "maxItems": 5000,
+          "maxDurationMs": 120000
+        }
+      },
+      {
+        "id": "google-play:gb:discover-detail",
+        "market": "google-play:gb",
+        "reason": "ttl-expired",
+        "budget": {
+          "maxRequests": 115,
+          "maxItems": 5000,
+          "maxDurationMs": 150000
+        }
+      },
+      {
+        "id": "steam:gb:snapshot",
+        "market": "steam:gb",
+        "reason": "resume-partial-sweep",
+        "budget": {
+          "maxRequests": 24,
+          "maxItems": 13000,
+          "maxDurationMs": 240000
+        }
+      }
+    ],
+    "skipped": []
+  },
+  "catalogs": [
+    {
+      "catalog": "xbox",
+      "status": "fresh",
+      "itemCount": 18106,
+      "fetchedAt": "2026-12-11T18:16:08.868Z"
+    },
+    {
+      "catalog": "playstation",
+      "status": "fresh",
+      "itemCount": 18946,
+      "fetchedAt": "2026-12-11T18:16:08.868Z"
+    },
+    {
+      "catalog": "nintendo",
+      "status": "fresh",
+      "itemCount": 13300,
+      "fetchedAt": "2026-12-11T18:16:08.868Z"
+    }
+  ],
+  "results": [
+    {
+      "block": "nintendo:gb:snapshot",
+      "market": "nintendo:gb",
+      "status": "partial",
+      "items": 4970,
+      "error": null,
+      "http": {
+        "requests": 10,
+        "statusCounts": {
+          "200": 10
+        },
+        "rateLimited": false,
+        "botBlockSuspected": false
+      }
+    },
+    {
+      "block": "playstation:gb:snapshot",
+      "market": "playstation:gb",
+      "status": "success",
+      "items": 245,
+      "error": null,
+      "http": {
+        "requests": 2,
+        "statusCounts": {
+          "200": 2
+        },
+        "rateLimited": false,
+        "botBlockSuspected": false
+      }
+    },
+    {
+      "block": "xbox:gb:discover-detail",
+      "market": "xbox:gb",
+      "status": "partial",
+      "items": 24,
+      "error": null,
+      "http": {
+        "requests": 48,
+        "statusCounts": {
+          "200": 44,
+          "500": 2,
+          "network-error": 2
+        },
+        "rateLimited": false,
+        "botBlockSuspected": false
+      }
+    },
+    {
+      "block": "google-play:gb:discover-detail",
+      "market": "google-play:gb",
+      "status": "success",
+      "items": 139,
+      "error": null,
+      "http": {
+        "requests": 77,
+        "statusCounts": {
+          "200": 77
+        },
+        "rateLimited": false,
+        "botBlockSuspected": false
+      }
+    },
+    {
+      "block": "steam:gb:snapshot",
+      "market": "steam:gb",
+      "status": "partial",
+      "items": 13012,
+      "error": null,
+      "http": {
+        "requests": 0,
+        "statusCounts": {},
+        "rateLimited": false,
+        "botBlockSuspected": false
+      }
+    }
+  ],
+  "blockDiagnostics": [
+    {
+      "runId": "20261219105309-b6305e3e",
+      "startedAt": "2026-12-19T10:53:09.361Z",
+      "finishedAt": "2026-12-19T10:53:16.077Z",
+      "block": "nintendo:gb:snapshot",
+      "market": "nintendo:gb",
+      "status": "partial",
+      "error": null,
+      "errorStatus": null,
+      "adapter": {
+        "name": "nintendo-solr",
+        "version": 1,
+        "queryHash": "type-game-discount-v1"
+      },
+      "coverage": {
+        "mode": "full",
+        "complete": false,
+        "expectedRows": 6210,
+        "fetchedRows": 4970,
+        "pagesFetched": 10
+      },
+      "rowsRead": 6210,
+      "itemsAccepted": 4970,
+      "inserted": 912,
+      "changed": 3,
+      "unchanged": 4055,
+      "retired": 0,
+      "rejected": 0,
+      "missing": 0,
+      "warnings": [
+        "Stopped at request budget 10; Nintendo snapshot is partial."
+      ],
+      "metrics": {
+        "requests": 10,
+        "bytes": 20380087,
+        "durationMs": 5929
+      },
+      "http": {
+        "requests": 10,
+        "bytes": 20380087,
+        "statusCounts": {
+          "200": 10
+        },
+        "successfulResponses": 10,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0,
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clean": true,
+        "anomalies": [],
+        "events": [
+          {
+            "at": "2026-12-19T10:53:10.483Z",
+            "method": "GET",
+            "endpoint": "searching.nintendo-europe.com/en/select?start=0&rows=500",
+            "status": 200,
+            "ok": true,
+            "bytes": 2068035,
+            "durationMs": 1054,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:11.473Z",
+            "method": "GET",
+            "endpoint": "searching.nintendo-europe.com/en/select?start=500&rows=500",
+            "status": 200,
+            "ok": true,
+            "bytes": 2103703,
+            "durationMs": 972,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:11.691Z",
+            "method": "GET",
+            "endpoint": "searching.nintendo-europe.com/en/select?start=1000&rows=500",
+            "status": 200,
+            "ok": true,
+            "bytes": 2066570,
+            "durationMs": 206,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:12.676Z",
+            "method": "GET",
+            "endpoint": "searching.nintendo-europe.com/en/select?start=1500&rows=500",
+            "status": 200,
+            "ok": true,
+            "bytes": 2050791,
+            "durationMs": 973,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:13.390Z",
+            "method": "GET",
+            "endpoint": "searching.nintendo-europe.com/en/select?start=2000&rows=500",
+            "status": 200,
+            "ok": true,
+            "bytes": 1991432,
+            "durationMs": 703,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:13.610Z",
+            "method": "GET",
+            "endpoint": "searching.nintendo-europe.com/en/select?start=2500&rows=500",
+            "status": 200,
+            "ok": true,
+            "bytes": 2061155,
+            "durationMs": 211,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:13.824Z",
+            "method": "GET",
+            "endpoint": "searching.nintendo-europe.com/en/select?start=3000&rows=500",
+            "status": 200,
+            "ok": true,
+            "bytes": 2008653,
+            "durationMs": 202,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:14.130Z",
+            "method": "GET",
+            "endpoint": "searching.nintendo-europe.com/en/select?start=3500&rows=500",
+            "status": 200,
+            "ok": true,
+            "bytes": 2051485,
+            "durationMs": 297,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:14.340Z",
+            "method": "GET",
+            "endpoint": "searching.nintendo-europe.com/en/select?start=4000&rows=500",
+            "status": 200,
+            "ok": true,
+            "bytes": 1977452,
+            "durationMs": 196,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:15.349Z",
+            "method": "GET",
+            "endpoint": "searching.nintendo-europe.com/en/select?start=4500&rows=500",
+            "status": 200,
+            "ok": true,
+            "bytes": 2000811,
+            "durationMs": 1000,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          }
+        ]
+      },
+      "retryAfterMinutes": 0,
+      "nextCursor": null,
+      "durationMs": 6716
+    },
+    {
+      "runId": "20261219105309-b6305e3e",
+      "startedAt": "2026-12-19T10:53:16.080Z",
+      "finishedAt": "2026-12-19T10:53:20.681Z",
+      "block": "playstation:gb:snapshot",
+      "market": "playstation:gb",
+      "status": "success",
+      "error": null,
+      "errorStatus": null,
+      "adapter": {
+        "name": "playstation-graphql",
+        "version": 1,
+        "categoryId": "803cee19-e5a1-4d59-a463-0b6b2701bf7c",
+        "persistedHash": "4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35"
+      },
+      "coverage": {
+        "mode": "full",
+        "complete": true,
+        "expectedRows": 1681,
+        "fetchedRows": 245,
+        "categoryRows": 1681,
+        "pagesFetched": 2
+      },
+      "rowsRead": 1681,
+      "itemsAccepted": 245,
+      "inserted": 0,
+      "changed": 0,
+      "unchanged": 245,
+      "retired": 0,
+      "rejected": 0,
+      "missing": 0,
+      "warnings": [
+        "1436 PlayStation category rows were not ordinary discounted purchase offers."
+      ],
+      "metrics": {
+        "requests": 2,
+        "bytes": 4092523,
+        "durationMs": 4558
+      },
+      "http": {
+        "requests": 2,
+        "bytes": 4092523,
+        "statusCounts": {
+          "200": 2
+        },
+        "successfulResponses": 2,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0,
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clean": true,
+        "anomalies": [],
+        "events": [
+          {
+            "at": "2026-12-19T10:53:18.695Z",
+            "method": "GET",
+            "endpoint": "web.np.playstation.com/api/graphql/v1/op?variables=…&extensions=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 2387393,
+            "durationMs": 2612,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:20.635Z",
+            "method": "GET",
+            "endpoint": "web.np.playstation.com/api/graphql/v1/op?variables=…&extensions=…",
+            "status": 200,
+            "ok": true,
+            "bytes": 1705130,
+            "durationMs": 1931,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          }
+        ]
+      },
+      "retryAfterMinutes": 0,
+      "nextCursor": null,
+      "durationMs": 4601
+    },
+    {
+      "runId": "20261219105309-b6305e3e",
+      "startedAt": "2026-12-19T10:53:20.682Z",
+      "finishedAt": "2026-12-19T10:54:10.315Z",
+      "block": "xbox:gb:discover-detail",
+      "market": "xbox:gb",
+      "status": "partial",
+      "error": null,
+      "errorStatus": null,
+      "adapter": {
+        "name": "xbox-catalog",
+        "version": 2,
+        "discovery": "fallback",
+        "detailRows": 1,
+        "priceRows": 0
+      },
+      "coverage": {
+        "mode": "fallback",
+        "complete": false,
+        "expectedRows": 3773,
+        "discoveredIds": 25,
+        "catalogRows": 1,
+        "detailRows": 1,
+        "priceRows": 0,
+        "carriedRows": 24,
+        "fetchedRows": 24,
+        "missingIds": 0
+      },
+      "rowsRead": 3773,
+      "itemsAccepted": 24,
+      "inserted": 0,
+      "changed": 0,
+      "unchanged": 24,
+      "retired": 0,
+      "rejected": 0,
+      "missing": 0,
+      "warnings": [
+        "Xbox Emerald discovery failed: HTTP 500 for emerald.xboxservices.com/xboxcomfd/browse",
+        "Microsoft Reco discovery failed: fetch failed",
+        "Xbox discovery services unavailable; HTML fallback exposed 25 of 3773 advertised sale products.",
+        "Xbox discovery reported totalItems=3773 but pagination exhausted after 25 unique visible IDs."
+      ],
+      "metrics": {
+        "requests": 48,
+        "bytes": 9559522,
+        "durationMs": 49418
+      },
+      "http": {
+        "requests": 48,
+        "bytes": 9559522,
+        "statusCounts": {
+          "200": 44,
+          "500": 2,
+          "network-error": 2
+        },
+        "successfulResponses": 44,
+        "clientErrors": 0,
+        "serverErrors": 2,
+        "networkErrors": 2,
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clean": false,
+        "anomalies": [
+          "server-error responses: 2",
+          "network/timeout errors: 2"
+        ],
+        "events": [
+          {
+            "at": "2026-12-19T10:53:21.999Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 249401,
+            "durationMs": 1299,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:22.930Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 219358,
+            "durationMs": 930,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:23.586Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 201272,
+            "durationMs": 656,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:24.149Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 210700,
+            "durationMs": 563,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:25.099Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 213814,
+            "durationMs": 949,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:28.468Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 213885,
+            "durationMs": 3368,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:29.211Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 227696,
+            "durationMs": 742,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:30.200Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 201647,
+            "durationMs": 988,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:30.787Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 196382,
+            "durationMs": 586,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:31.424Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 204335,
+            "durationMs": 636,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:31.928Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 226069,
+            "durationMs": 503,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:32.346Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 203894,
+            "durationMs": 417,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:32.683Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 195952,
+            "durationMs": 336,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:33.373Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 197406,
+            "durationMs": 689,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:33.824Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 210426,
+            "durationMs": 450,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:34.951Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 206613,
+            "durationMs": 1126,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:35.535Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 213052,
+            "durationMs": 583,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:36.002Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 208269,
+            "durationMs": 466,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:38.089Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 197188,
+            "durationMs": 2086,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:38.511Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 216334,
+            "durationMs": 421,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:39.428Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 194504,
+            "durationMs": 917,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:39.965Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 190633,
+            "durationMs": 536,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:40.674Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 197405,
+            "durationMs": 708,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:41.485Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 178127,
+            "durationMs": 810,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:42.045Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 221980,
+            "durationMs": 559,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:42.734Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 208252,
+            "durationMs": 688,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:43.204Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 175742,
+            "durationMs": 469,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:45.040Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 209447,
+            "durationMs": 1836,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:45.743Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 186055,
+            "durationMs": 702,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:46.282Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 188734,
+            "durationMs": 539,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:46.852Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 209257,
+            "durationMs": 569,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:47.218Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 193926,
+            "durationMs": 366,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:48.255Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 199146,
+            "durationMs": 1036,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:48.507Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 204643,
+            "durationMs": 251,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:48.909Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 191156,
+            "durationMs": 402,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:49.333Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 195386,
+            "durationMs": 424,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:50.061Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 192471,
+            "durationMs": 727,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:50.886Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 206868,
+            "durationMs": 825,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:50.991Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 194030,
+            "durationMs": 104,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:51.646Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 216553,
+            "durationMs": 654,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:52.441Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 213640,
+            "durationMs": 794,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:53.097Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 200,
+            "ok": true,
+            "bytes": 207782,
+            "durationMs": 655,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:53:59.733Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 500,
+            "ok": false,
+            "bytes": 0,
+            "durationMs": 6635,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:07.059Z",
+            "method": "POST",
+            "endpoint": "emerald.xboxservices.com/xboxcomfd/browse",
+            "status": 500,
+            "ok": false,
+            "bytes": 0,
+            "durationMs": 6576,
+            "attempt": 2,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:07.069Z",
+            "method": "GET",
+            "endpoint": "reco-public.rec.mp.microsoft.com/channels/Reco/V8.0/Lists/Computed/Deal?count=2000&skipItems=0",
+            "status": null,
+            "ok": false,
+            "bytes": 0,
+            "durationMs": 9,
+            "attempt": 1,
+            "error": "fetch failed",
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:07.822Z",
+            "method": "GET",
+            "endpoint": "reco-public.rec.mp.microsoft.com/channels/Reco/V8.0/Lists/Computed/Deal?count=2000&skipItems=0",
+            "status": null,
+            "ok": false,
+            "bytes": 0,
+            "durationMs": 2,
+            "attempt": 2,
+            "error": "fetch failed",
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:10.013Z",
+            "method": "GET",
+            "endpoint": "www.xbox.com/en-GB/promotions/sales/sales-and-specials",
+            "status": 200,
+            "ok": true,
+            "bytes": 936225,
+            "durationMs": 2191,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:10.118Z",
+            "method": "GET",
+            "endpoint": "displaycatalog.mp.microsoft.com/v7.0/products?bigIds=1ids",
+            "status": 200,
+            "ok": true,
+            "bytes": 33867,
+            "durationMs": 96,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          }
+        ]
+      },
+      "retryAfterMinutes": 0,
+      "nextCursor": null,
+      "durationMs": 49633
+    },
+    {
+      "runId": "20261219105309-b6305e3e",
+      "startedAt": "2026-12-19T10:54:10.317Z",
+      "finishedAt": "2026-12-19T10:55:12.969Z",
+      "block": "google-play:gb:discover-detail",
+      "market": "google-play:gb",
+      "status": "success",
+      "error": null,
+      "errorStatus": null,
+      "adapter": {
+        "name": "google-play-sales",
+        "version": 3,
+        "collection": "promotion_3002a18_gamesonsale",
+        "cluster": "promotion_3002a18_onsaleclustertest",
+        "discovery": "google-play-collections+playstoresales-wc-store-api+google-play-detail-verification+observed-price-drops"
+      },
+      "coverage": {
+        "mode": "discover-detail",
+        "scope": "google-play-collections+playstoresales-game-sales",
+        "complete": true,
+        "expectedRows": 139,
+        "collectionRows": 16,
+        "clusterRows": 50,
+        "playStoreSalesRows": 99,
+        "detailRows": 35,
+        "priceDropRows": 37,
+        "carriedRows": 67,
+        "fetchedRows": 139,
+        "notDiscountedInGb": 0,
+        "expiredInGb": 0,
+        "detailFailures": 0,
+        "negativeCarried": 0,
+        "budgetExhausted": false,
+        "durationExhausted": false,
+        "pagesFetched": 4
+      },
+      "rowsRead": 139,
+      "itemsAccepted": 139,
+      "inserted": 11,
+      "changed": 28,
+      "unchanged": 100,
+      "retired": 3,
+      "rejected": 0,
+      "missing": 0,
+      "warnings": [
+        "37 PlayStoreSales candidate(s) were published as observed price drops because Google Play verified the UK current price but exposed no UK original-price markdown."
+      ],
+      "metrics": {
+        "requests": 77,
+        "bytes": 101234213,
+        "durationMs": 62608
+      },
+      "http": {
+        "requests": 77,
+        "bytes": 101234213,
+        "statusCounts": {
+          "200": 77
+        },
+        "successfulResponses": 77,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0,
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clean": true,
+        "anomalies": [],
+        "events": [
+          {
+            "at": "2026-12-19T10:54:10.622Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/collection/promotion_3002a18_gamesonsale",
+            "status": 200,
+            "ok": true,
+            "bytes": 1379110,
+            "durationMs": 302,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:10.888Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/collection/promotion_3002a18_onsaleclustertest",
+            "status": 200,
+            "ok": true,
+            "bytes": 1274588,
+            "durationMs": 264,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:11.135Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/collection/cluster",
+            "status": 200,
+            "ok": true,
+            "bytes": 1577079,
+            "durationMs": 245,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:11.709Z",
+            "method": "GET",
+            "endpoint": "playstoresales.com/wp-json/wc/store/v1/products/categories",
+            "status": 200,
+            "ok": true,
+            "bytes": 6449,
+            "durationMs": 573,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:12.848Z",
+            "method": "GET",
+            "endpoint": "playstoresales.com/wp-json/wc/store/v1/products",
+            "status": 200,
+            "ok": true,
+            "bytes": 634505,
+            "durationMs": 1139,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:12.992Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1388261,
+            "durationMs": 141,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:13.424Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1384222,
+            "durationMs": 128,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:13.879Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1388918,
+            "durationMs": 151,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:14.307Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1377511,
+            "durationMs": 124,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:14.745Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1389233,
+            "durationMs": 134,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:19.279Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1371339,
+            "durationMs": 4231,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:19.715Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1387267,
+            "durationMs": 133,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:20.168Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1379049,
+            "durationMs": 149,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:22.268Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1370300,
+            "durationMs": 1796,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:22.687Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1378852,
+            "durationMs": 115,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:23.109Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1371757,
+            "durationMs": 119,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:23.528Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1358404,
+            "durationMs": 116,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:25.197Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1332601,
+            "durationMs": 1366,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:25.624Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1366367,
+            "durationMs": 124,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:26.482Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1385492,
+            "durationMs": 555,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:26.907Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1382172,
+            "durationMs": 121,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:27.341Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1376825,
+            "durationMs": 130,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:27.744Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1351565,
+            "durationMs": 99,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:28.435Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1358370,
+            "durationMs": 134,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:30.429Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1311182,
+            "durationMs": 1691,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:30.835Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1228575,
+            "durationMs": 103,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:31.285Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1371773,
+            "durationMs": 146,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:31.708Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1343838,
+            "durationMs": 119,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:32.147Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1376839,
+            "durationMs": 136,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:32.569Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1373008,
+            "durationMs": 118,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:33.005Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1370674,
+            "durationMs": 133,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:33.429Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1368849,
+            "durationMs": 120,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:33.863Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1381879,
+            "durationMs": 131,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:34.302Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1311819,
+            "durationMs": 135,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:34.735Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1368754,
+            "durationMs": 129,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:35.128Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1225206,
+            "durationMs": 89,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:35.569Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1251461,
+            "durationMs": 138,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:36.006Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1338521,
+            "durationMs": 134,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:36.440Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1355926,
+            "durationMs": 130,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:36.867Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1370079,
+            "durationMs": 122,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:37.294Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1299744,
+            "durationMs": 124,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:37.722Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1290335,
+            "durationMs": 124,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:38.151Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1373874,
+            "durationMs": 125,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:38.590Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1316096,
+            "durationMs": 136,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:38.986Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1261975,
+            "durationMs": 93,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:39.397Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1261173,
+            "durationMs": 108,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:39.819Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1307157,
+            "durationMs": 119,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:43.984Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1176065,
+            "durationMs": 3861,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:44.409Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1310121,
+            "durationMs": 121,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:44.852Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1294556,
+            "durationMs": 139,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:45.301Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1310337,
+            "durationMs": 145,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:45.735Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1339460,
+            "durationMs": 131,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:51.752Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1355218,
+            "durationMs": 5713,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:52.163Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1327253,
+            "durationMs": 107,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:58.925Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1353365,
+            "durationMs": 6458,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:59.379Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1357776,
+            "durationMs": 150,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:54:59.837Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1359194,
+            "durationMs": 154,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:00.263Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1394386,
+            "durationMs": 123,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:00.710Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1301600,
+            "durationMs": 145,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:01.145Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1341059,
+            "durationMs": 132,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:01.562Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1327039,
+            "durationMs": 114,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:01.970Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1207891,
+            "durationMs": 105,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:02.380Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1331237,
+            "durationMs": 108,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:02.802Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1322733,
+            "durationMs": 118,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:03.250Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1350643,
+            "durationMs": 145,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:03.688Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1335263,
+            "durationMs": 135,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:08.333Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1337296,
+            "durationMs": 4342,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:08.742Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1347849,
+            "durationMs": 106,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:09.160Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1317592,
+            "durationMs": 115,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:09.577Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1327875,
+            "durationMs": 115,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:10.020Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1343406,
+            "durationMs": 141,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:10.447Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1319401,
+            "durationMs": 124,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:10.874Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1337083,
+            "durationMs": 123,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:11.284Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1374831,
+            "durationMs": 107,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:11.707Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1369042,
+            "durationMs": 121,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:12.177Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1320372,
+            "durationMs": 167,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          },
+          {
+            "at": "2026-12-19T10:55:12.624Z",
+            "method": "GET",
+            "endpoint": "play.google.com/store/apps/details",
+            "status": 200,
+            "ok": true,
+            "bytes": 1315297,
+            "durationMs": 145,
+            "attempt": 1,
+            "error": null,
+            "botHint": false
+          }
+        ]
+      },
+      "retryAfterMinutes": 0,
+      "nextCursor": null,
+      "durationMs": 62652
+    },
+    {
+      "runId": "20261219105309-b6305e3e",
+      "startedAt": "2026-12-19T10:55:12.971Z",
+      "finishedAt": "2026-12-19T10:55:15.650Z",
+      "block": "steam:gb:snapshot",
+      "market": "steam:gb",
+      "status": "partial",
+      "error": null,
+      "errorStatus": null,
+      "adapter": {
+        "name": "steam-specials",
+        "version": 3,
+        "sortBy": "Name_ASC",
+        "resumableSweep": true
+      },
+      "coverage": {
+        "mode": "partial-sweep",
+        "complete": false,
+        "expectedRows": 67661,
+        "fetchedRows": 13012,
+        "pagesFetched": 0,
+        "resumeStart": 13100,
+        "nextStart": 13100,
+        "stoppedEarly": true
+      },
+      "rowsRead": 67661,
+      "itemsAccepted": 13012,
+      "inserted": 0,
+      "changed": 0,
+      "unchanged": 13012,
+      "retired": 0,
+      "rejected": 0,
+      "missing": 0,
+      "warnings": [
+        "Stopped Steam collection at item cap 13000; sweep position 13100 is preserved but coverage is intentionally partial.",
+        "Steam coverage is partial: 13012 unique rows preserved from 67661 reported game specials; next run resumes at 13100."
+      ],
+      "metrics": {
+        "requests": 0,
+        "bytes": 0,
+        "durationMs": 130
+      },
+      "http": {
+        "requests": 0,
+        "bytes": 0,
+        "statusCounts": {},
+        "successfulResponses": 0,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0,
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clean": true,
+        "anomalies": [],
+        "events": []
+      },
+      "retryAfterMinutes": 0,
+      "nextCursor": {
+        "nextStart": 13100,
+        "total": 67661,
+        "sortBy": "Name_ASC",
+        "sweepStartedAt": "2026-12-17T21:29:00.547Z"
+      },
+      "durationMs": 2679
+    }
+  ],
+  "totals": {
+    "planned": 5,
+    "succeeded": 2,
+    "partial": 3,
+    "failed": 0,
+    "skipped": 0,
+    "requests": 137,
+    "bytes": 135266345,
+    "statusCounts": {
+      "200": 133,
+      "500": 2,
+      "network-error": 2
+    }
+  },
+  "http": {
+    "requests": 137,
+    "bytes": 135266345,
+    "statusCounts": {
+      "200": 133,
+      "500": 2,
+      "network-error": 2
+    },
+    "successfulResponses": 133,
+    "clientErrors": 0,
+    "serverErrors": 2,
+    "networkErrors": 2,
+    "rateLimited": false,
+    "botBlockSuspected": false,
+    "clean": false,
+    "anomalies": [
+      "server-error responses: 2",
+      "network/timeout errors: 2"
+    ]
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "markets": [
+      {
+        "market": "google-play:gb",
+        "items": 231,
+        "active": 139
+      },
+      {
+        "market": "nintendo:gb",
+        "items": 6440,
+        "active": 5983
+      },
+      {
+        "market": "playstation:gb",
+        "items": 345,
+        "active": 245
+      },
+      {
+        "market": "steam:gb",
+        "items": 23562,
+        "active": 17560
+      },
+      {
+        "market": "xbox:gb",
+        "items": 1925,
+        "active": 1451
+      }
+    ]
+  },
+  "sourceStatusGeneratedAt": "2026-12-19T10:55:15.653Z",
+  "fatalError": null,
+  "durationMs": 126776
+}

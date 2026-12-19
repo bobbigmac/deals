@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "cacheFormat": "deals-cache/1",
+  "generatedAt": "2026-12-19T10:55:15.653Z",
+  "markets": {
+    "google-play:gb": {
+      "path": "markets/google-play-gb",
+      "itemCount": 231,
+      "activeCount": 139,
+      "shardCount": 16,
+      "lastCoverage": {
+        "mode": "discover-detail",
+        "scope": "google-play-collections+playstoresales-game-sales",
+        "complete": true,
+        "expectedRows": 139,
+        "collectionRows": 16,
+        "clusterRows": 50,
+        "playStoreSalesRows": 99,
+        "detailRows": 35,
+        "priceDropRows": 37,
+        "carriedRows": 67,
+        "fetchedRows": 139,
+        "notDiscountedInGb": 0,
+        "expiredInGb": 0,
+        "detailFailures": 0,
+        "negativeCarried": 0,
+        "budgetExhausted": false,
+        "durationExhausted": false,
+        "pagesFetched": 4
+      },
+      "contentHash": "27abfa0db6f7a441da054ee65af5e537f3fa3b4c8b0a6056dea770dfd0d20a90",
+      "generatedAt": "2026-12-19T10:55:12.928Z"
+    },
+    "nintendo:gb": {
+      "path": "markets/nintendo-gb",
+      "itemCount": 6440,
+      "activeCount": 5983,
+      "shardCount": 16,
+      "lastCoverage": {
+        "mode": "full",
+        "complete": false,
+        "expectedRows": 6210,
+        "fetchedRows": 4970,
+        "pagesFetched": 10
+      },
+      "contentHash": "0a525d1967ef64d5005b38a4cdfabfba7a8d6dc196a2c246e3ca677fc1090551",
+      "generatedAt": "2026-12-19T10:53:15.358Z"
+    },
+    "playstation:gb": {
+      "path": "markets/playstation-gb",
+      "itemCount": 345,
+      "activeCount": 245,
+      "shardCount": 16,
+      "lastCoverage": {
+        "mode": "full",
+        "complete": true,
+        "expectedRows": 1681,
+        "fetchedRows": 245,
+        "categoryRows": 1681,
+        "pagesFetched": 2
+      },
+      "contentHash": "32f02c90a6137c80bcbf42ee6dd0d55d51b21f4b798fa78e659141cc5699d913",
+      "generatedAt": "2026-12-19T10:53:20.640Z"
+    },
+    "steam:gb": {
+      "path": "markets/steam-gb",
+      "itemCount": 23562,
+      "activeCount": 17560,
+      "shardCount": 16,
+      "lastCoverage": {
+        "mode": "partial-sweep",
+        "complete": false,
+        "expectedRows": 67661,
+        "fetchedRows": 13012,
+        "pagesFetched": 0,
+        "resumeStart": 13100,
+        "nextStart": 13100,
+        "stoppedEarly": true
+      },
+      "contentHash": "6f0d62ee2fd2b1aacbc94c79e265a8dd13a1cf540e6c136981e0444a7e66afeb",
+      "generatedAt": "2026-12-19T10:55:13.356Z"
+    },
+    "xbox:gb": {
+      "path": "markets/xbox-gb",
+      "itemCount": 1925,
+      "activeCount": 1451,
+      "shardCount": 16,
+      "lastCoverage": {
+        "mode": "fallback",
+        "complete": false,
+        "expectedRows": 3773,
+        "discoveredIds": 25,
+        "catalogRows": 1,
+        "detailRows": 1,
+        "priceRows": 0,
+        "carriedRows": 24,
+        "fetchedRows": 24,
+        "missingIds": 0
+      },
+      "contentHash": "0d7709139ff488dbab6218dde06de9162e96699b17d0bc61c2093062babbe184",
+      "generatedAt": "2026-12-19T10:54:10.118Z"
+    }
+  }
+}

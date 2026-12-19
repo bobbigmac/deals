@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "sources": {
+    "nintendo:gb": {
+      "lastPlannedAt": "2026-12-19T10:53:16.077Z",
+      "lastAttemptAt": "2026-12-19T10:53:16.077Z",
+      "lastSuccessAt": "2026-12-19T10:53:16.077Z",
+      "consecutiveFailures": 0,
+      "backoffUntil": null,
+      "lastCoverageMode": "full",
+      "lastContentHash": "0a525d1967ef64d5005b38a4cdfabfba7a8d6dc196a2c246e3ca677fc1090551",
+      "runsSinceFull": 2,
+      "cursor": null,
+      "lastError": null,
+      "lastHttp": {
+        "requests": 10,
+        "bytes": 20380087,
+        "statusCounts": {
+          "200": 10
+        },
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0
+      },
+      "lastAdapterVersion": 1
+    },
+    "playstation:gb": {
+      "lastPlannedAt": "2026-12-19T10:53:20.681Z",
+      "lastAttemptAt": "2026-12-19T10:53:20.681Z",
+      "lastSuccessAt": "2026-12-19T10:53:20.681Z",
+      "consecutiveFailures": 0,
+      "backoffUntil": null,
+      "lastCoverageMode": "full",
+      "lastContentHash": "32f02c90a6137c80bcbf42ee6dd0d55d51b21f4b798fa78e659141cc5699d913",
+      "runsSinceFull": 0,
+      "cursor": null,
+      "lastError": null,
+      "lastHttp": {
+        "requests": 2,
+        "bytes": 4092523,
+        "statusCounts": {
+          "200": 2
+        },
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0
+      },
+      "lastAdapterVersion": 1
+    },
+    "xbox:gb": {
+      "lastPlannedAt": "2026-12-19T10:54:10.315Z",
+      "lastAttemptAt": "2026-12-19T10:54:10.315Z",
+      "lastSuccessAt": "2026-12-19T10:54:10.315Z",
+      "consecutiveFailures": 0,
+      "backoffUntil": null,
+      "lastCoverageMode": "fallback",
+      "lastContentHash": "0d7709139ff488dbab6218dde06de9162e96699b17d0bc61c2093062babbe184",
+      "runsSinceFull": 6,
+      "cursor": null,
+      "lastError": null,
+      "lastHttp": {
+        "requests": 48,
+        "bytes": 9559522,
+        "statusCounts": {
+          "200": 44,
+          "500": 2,
+          "network-error": 2
+        },
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clientErrors": 0,
+        "serverErrors": 2,
+        "networkErrors": 2
+      },
+      "lastAdapterVersion": 2
+    },
+    "google-play:gb": {
+      "lastPlannedAt": "2026-12-19T10:55:12.969Z",
+      "lastAttemptAt": "2026-12-19T10:55:12.969Z",
+      "lastSuccessAt": "2026-12-19T10:55:12.969Z",
+      "consecutiveFailures": 0,
+      "backoffUntil": null,
+      "lastCoverageMode": "discover-detail",
+      "lastContentHash": "27abfa0db6f7a441da054ee65af5e537f3fa3b4c8b0a6056dea770dfd0d20a90",
+      "runsSinceFull": 0,
+      "cursor": null,
+      "lastError": null,
+      "lastHttp": {
+        "requests": 77,
+        "bytes": 101234213,
+        "statusCounts": {
+          "200": 77
+        },
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0
+      },
+      "lastAdapterVersion": 3
+    },
+    "steam:gb": {
+      "lastPlannedAt": "2026-12-19T10:55:15.650Z",
+      "lastAttemptAt": "2026-12-19T10:55:15.650Z",
+      "lastSuccessAt": "2026-12-19T10:55:15.650Z",
+      "consecutiveFailures": 0,
+      "backoffUntil": null,
+      "lastCoverageMode": "partial-sweep",
+      "lastContentHash": "6f0d62ee2fd2b1aacbc94c79e265a8dd13a1cf540e6c136981e0444a7e66afeb",
+      "runsSinceFull": 7,
+      "cursor": {
+        "nextStart": 13100,
+        "total": 67661,
+        "sortBy": "Name_ASC",
+        "sweepStartedAt": "2026-12-17T21:29:00.547Z"
+      },
+      "lastError": null,
+      "lastHttp": {
+        "requests": 0,
+        "bytes": 0,
+        "statusCounts": {},
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0
+      },
+      "lastAdapterVersion": 3
+    }
+  }
+}
