@@ -120,6 +120,7 @@ One item is a sellable product/catalogue entry, not necessarily one price. Xbox 
     "firstSeenAt": "2026-12-10T04:00:00.000Z",
     "lastSeenAt": "2026-12-10T04:00:00.000Z",
     "lastChangedAt": "2026-12-10T04:00:00.000Z",
+    "lastChangedBasis": "first-seen",
     "absenceCount": 0,
     "seenRuns": 1
   },
@@ -173,7 +174,7 @@ Retirement rule:
 
 This prevents one bad response or one truncated page from wiping a market.
 
-`lastChangedAt` is the deal-change timestamp used by the reader-facing Last update/Recently changed ordering. It is set when an item is first ingested as publishable sale data, when semantic deal content changes, or when a missing/expired/retired item becomes publishable again. It is not a freshness timestamp: routinely verifying that the same sale is still present updates `lastSeenAt` only. Request/verification bookkeeping such as `priceCheckedAt`, discovery-channel provenance, rating counts, image/CDN drift and storefront ordering must not advance `lastChangedAt`.
+`lastChangedAt` is the deal-event timestamp used by the reader-facing Last update/Recently changed ordering. It is set only when an item is first ingested as publishable sale data, when a missing/expired/retired item becomes publishable again, or when the primary current price drops below the previously cached primary current price. It is not a freshness timestamp and it is not driven by the semantic-content checksum: routinely verifying that the same sale is still present updates `lastSeenAt` only. Price rises, sale-end edits, title/URL/platform/offer-label changes, request/verification bookkeeping such as `priceCheckedAt`, discovery-channel provenance, rating counts, image/CDN drift and storefront ordering must not advance `lastChangedAt`. `lastChangedBasis` records whether the date came from `first-seen`, `reactivated`, `price-drop` or `legacy-inferred`. Publish treats rows without a basis as legacy rows and projects their date from `priceObservation.lowestFirstSeenAt`/`firstSeenAt` instead of trusting checksum-polluted `lastChangedAt`.
 
 ### Lowest-observed price signal
 
@@ -446,16 +447,17 @@ For each completed block:
 5. Load only the target market's touched shards.
 6. For each incoming item:
    - if absent, insert with `firstSeenAt=lastSeenAt=now`;
-   - if checksum unchanged and the existing row was already active, update `lastSeenAt` and `seenRuns` but preserve `lastChangedAt`;
-   - if changed, replace content, update `lastSeenAt` and `lastChangedAt`;
-   - if the existing row was missing/expired/retired, treat its return to publishable sale state as a change even when the price/content checksum is unchanged;
+   - replace the stored content while preserving `firstSeenAt`;
+   - update `lastSeenAt` and `seenRuns` for every observed item;
+   - advance `lastChangedAt` only for first insertion, reactivation from missing/expired/retired state, or a primary-current-price drop;
+   - preserve `lastChangedAt` for checksum-only content edits, price rises and routine verification;
    - clear `absenceCount` because it was observed.
 7. Apply absence retirement only when `coverage.complete === true`.
 8. Write touched shard files atomically (`.tmp` then rename).
 9. Update the market manifest and source status.
 10. Update `run-state` immediately before moving to the next block.
 
-Checksums are semantic deal hashes, not whole-row hashes. They include identity, title/subtitle, URL, platforms, offer kind/labels/platforms, price values/dates/evidence basis, availability, sale conditions and content kind. They exclude volatile request metadata (`priceCheckedAt`/`fetchedAt`-style bookkeeping), lifecycle, storefront ordering, discovery-channel provenance, ratings/review counts, images/CDN drift and the lowest-observed-price scalar. When a checksum projection changes, compare the existing and incoming rows through the new projection rather than treating every stored legacy checksum as a same-day mass change.
+Checksums are semantic deal hashes, not whole-row hashes. They include identity, title/subtitle, URL, platforms, offer kind/labels/platforms, price values/dates/evidence basis, availability, sale conditions and content kind. They exclude volatile request metadata (`priceCheckedAt`/`fetchedAt`-style bookkeeping), lifecycle, storefront ordering, discovery-channel provenance, ratings/review counts, images/CDN drift and the lowest-observed-price scalar. They are content-sync/operational hashes only; they must not be used as the reader-facing deal-event detector. When a checksum projection changes, compare the existing and incoming rows through the new projection rather than treating every stored legacy checksum as a same-day mass change.
 
 ## Failure semantics
 

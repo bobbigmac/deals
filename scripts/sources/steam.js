@@ -13,6 +13,18 @@ function cleanUrl(url) {
   return url ? decodeEntities(url).replace(/\\/g, '') : null;
 }
 
+function canonicalUrl(url) {
+  const cleaned = cleanUrl(url);
+  if (!cleaned) return null;
+  try {
+    const parsed = new URL(cleaned);
+    parsed.searchParams.delete('snr');
+    return parsed.toString().replace(/\/$/, '');
+  } catch (_) {
+    return cleaned.replace(/\/$/, '');
+  }
+}
+
 export function parseSteamResults(html, offset = 0) {
   const rows = html.split(/<a href="https:\\?\/\\?\/store\.steampowered\.com\\?\/app\\?\//).slice(1);
   const items = [];
@@ -47,7 +59,7 @@ export function parseSteamResults(html, offset = 0) {
       region: 'GB',
       sourceId: appId,
       title,
-      url: href ? href.replace(/\/$/, '') : `https://store.steampowered.com/app/${appId}/`,
+      url: canonicalUrl(href) || `https://store.steampowered.com/app/${appId}`,
       image,
       platforms,
       contentKind: 'game',

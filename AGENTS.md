@@ -185,7 +185,7 @@ A canonical cache item has:
 - `sourceFlags` such as `actualDiscount`, `subscriptionIncluded`, `partialCoverage`;
 - `sourceMeta` for adapter-specific evidence;
 - `checksum` over semantic deal content only: identity, title/subtitle, URL, platforms, content kind, offer kind/labels/platforms, price values/dates/evidence basis, availability and sale conditions. It excludes lifecycle, storefront ordering, request/verification timestamps, discovery-channel provenance, ratings/review counts, images and price-observation bookkeeping;
-- `lifecycle` with `state`, `firstSeenAt`, `lastSeenAt`, `lastChangedAt`, `absenceCount`, `seenRuns`.
+- `lifecycle` with `state`, `firstSeenAt`, `lastSeenAt`, `lastChangedAt`, `lastChangedBasis`, `absenceCount`, `seenRuns`.
 
 Current `offerKind` values include `sale`, `free`, `subscription-included`, `subscription-discount`, `bundle`, `multibuy`, `clearance`, `used`, `unknown`. Xbox emits `subscription-discount` for Game Pass/EA Access style markdowns.
 
@@ -210,7 +210,7 @@ Absence retirement is allowed only when `coverage.complete === true`. Partial co
 
 This is one compact scalar, not a price-history timeseries. UI copy must say “lowest seen” or otherwise constrain the claim to this dashboard's observation window. Never call it a guaranteed all-time-low without independent evidence.
 
-The checksum excludes `priceObservation`, so merely re-observing the same low price does not count as a content change. Actual price changes still alter the offer checksum.
+The checksum excludes `priceObservation`, so merely re-observing the same low price does not count as a content change. Actual price changes still alter the offer checksum. The checksum is an operational content-sync hash only; never use it to decide whether a deal is new or reader-facing-changed.
 
 ## 8. Cache layout and merge semantics
 
@@ -248,10 +248,12 @@ Merge behaviour:
 4. insert new items;
 5. preserve `firstSeenAt` and `lastChangedAt` for unchanged continuously active items;
 6. update `lastSeenAt`/`seenRuns` for observed items;
-7. advance `lastChangedAt` only for semantic deal changes or when a missing/expired/retired item becomes publishable again; routine verification that the same sale is still present must not advance it;
+7. advance `lastChangedAt` only when an item first becomes publishable, a missing/expired/retired item becomes publishable again, or the primary current price drops below the previously cached primary current price; checksum changes, price rises, sale-date edits, metadata refreshes and routine verification must not advance it;
 8. increment absence only after complete coverage;
 9. infer expiry from offer end times;
 10. write shard files and market manifest atomically.
+
+`lastChangedBasis` records whether the date came from `first-seen`, `reactivated`, `price-drop` or `legacy-inferred`. Rows written before this rule existed are repaired once from `priceObservation.lowestFirstSeenAt` (falling back to `firstSeenAt`) because checksum-driven legacy dates are not evidence of a price drop or new deal.
 
 Suspect empty full snapshots do not wipe a previously non-empty market.
 
@@ -427,7 +429,7 @@ dist/
 
 Root HTML contains the Deals explanatory shell, real filter controls and a single explicit loading state. It deliberately does not pre-render deal cards: those rows would trigger unnecessary thumbnail downloads and then be replaced after hydration anyway. The old derived featured payload is omitted too; clients and machine consumers can derive highlights from canonical market payloads without downloading duplicate data. `/library/` is a browser-local owned-library browser that deduplicates owned rows into game cards across storefronts and paginates them rather than mounting the whole library at once; `/settings/` owns CDP operating guidance, canonical state upload/download/clear, data accounting, source status, schema/provenance and privacy explanations. The upload control merges an already canonical export for manual device-to-device transfer; newly collected evidence and larger library operations remain agent/CDP-driven. JSON hydration renders the Deals route client-side after the manifest-addressed market payloads arrive.
 
-`render-data.js` publishes compact item records with current price/offers, flags, `priceObservation`, first/last changed timestamps and manifest coverage/degradation data. Large payloads are byte-stable when substantive data is unchanged and are written to content-addressed filenames by `publish-file.js`; volatile build timestamps stay in the small manifest rather than in those payloads. The Deals route's `changed` sort groups rows by their Europe/London `lastChangedAt` day with visible date separators, then orders each day by greater discount percentage; exact ingestion time must not reshuffle rows within a day. `thumbnails.js` publishes a separate compact digest of observed market and reference-catalogue image URLs, with repeated endpoint prefixes interned. The digest indexes exact storefront IDs plus the existing conservative ownership title keys strictly for presentation; it is not ownership, deduplication, availability or sale evidence. Browser routes prefer the item's own storefront image, then exact-store evidence, and only then cross-store title fallback. `render-data.js` normalises `kind` for DLC/add-on filtering from storefront metadata where available plus conservative explicit DLC/pass/add-on title phrases; this is a noise filter, not a complete taxonomy. Cache internals and lifecycle shards are not copied into `dist`.
+`render-data.js` publishes compact item records with current price/offers, flags, `priceObservation`, first/last changed timestamps and manifest coverage/degradation data. For pre-migration rows without `lastChangedBasis`, the published change timestamp uses `priceObservation.lowestFirstSeenAt`/`firstSeenAt` rather than trusting checksum-polluted cache dates. Large payloads are byte-stable when substantive data is unchanged and are written to content-addressed filenames by `publish-file.js`; volatile build timestamps stay in the small manifest rather than in those payloads. The Deals route's `changed` sort groups rows by their Europe/London `lastChangedAt` day with visible date separators, then orders each day by greater discount percentage; exact ingestion time must not reshuffle rows within a day. `thumbnails.js` publishes a separate compact digest of observed market and reference-catalogue image URLs, with repeated endpoint prefixes interned. The digest indexes exact storefront IDs plus the existing conservative ownership title keys strictly for presentation; it is not ownership, deduplication, availability or sale evidence. Browser routes prefer the item's own storefront image, then exact-store evidence, and only then cross-store title fallback. `render-data.js` normalises `kind` for DLC/add-on filtering from storefront metadata where available plus conservative explicit DLC/pass/add-on title phrases; this is a noise filter, not a complete taxonomy. Cache internals and lifecycle shards are not copied into `dist`.
 
 `validate.js` currently checks, at minimum:
 

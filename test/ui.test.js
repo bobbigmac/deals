@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildCrossStorePriceIndex } from '../src/assets/cross-store.js';
 import { dealCardHtml, libraryCardHtml } from '../src/assets/deal-card.js';
-import { isDlcLikeTitle, publishContentKind } from '../scripts/build/render-data.js';
+import { isDlcLikeTitle, publishContentKind, publishItem } from '../scripts/build/render-data.js';
 import { renderIndex } from '../scripts/build/render-index.js';
 import { renderLibraryPage } from '../scripts/build/render-library-page.js';
 import { renderSettingsPage } from '../scripts/build/render-settings-page.js';
@@ -94,6 +94,42 @@ test('recently changed day separators use Europe/London dates and preserve item 
   assert.ok(html.indexOf('<article>first</article>') < html.indexOf('<article>second</article>'));
   assert.ok(html.indexOf('<article>second</article>') < html.indexOf('14 December'));
   assert.ok(html.indexOf('14 December') < html.indexOf('<article>previous</article>'));
+});
+
+test('published legacy rows infer change day from low-price observation until cache migration', () => {
+  const cacheItem = {
+    key: 'steam:gb:1',
+    source: 'steam',
+    region: 'GB',
+    sourceId: '1',
+    title: 'Legacy Game',
+    url: 'https://example.invalid/legacy',
+    platforms: [],
+    offers: [{
+      offerKey: 'primary',
+      label: 'Standard offer',
+      offerKind: 'sale',
+      platforms: [],
+      price: { currency: 'GBP', currentMinor: 100, originalMinor: 400, discountPercent: 75 },
+      availability: {},
+      conditions: []
+    }],
+    primaryOfferKey: 'primary',
+    lifecycle: {
+      state: 'active',
+      firstSeenAt: '2026-01-01T00:00:00.000Z',
+      lastChangedAt: '2026-01-04T00:00:00.000Z'
+    },
+    sourceMeta: {
+      priceObservation: { lowestFirstSeenAt: '2026-01-02T00:00:00.000Z' }
+    }
+  };
+  assert.equal(publishItem(cacheItem).lastChangedAt, '2026-01-02T00:00:00.000Z');
+
+  const migrated = structuredClone(cacheItem);
+  migrated.lifecycle.lastChangedAt = '2026-01-03T00:00:00.000Z';
+  migrated.lifecycle.lastChangedBasis = 'price-drop';
+  assert.equal(publishItem(migrated).lastChangedAt, '2026-01-03T00:00:00.000Z');
 });
 
 test('publish kind classification uses explicit metadata plus conservative DLC phrases', () => {

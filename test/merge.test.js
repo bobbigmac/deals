@@ -105,6 +105,41 @@ test('refresh bookkeeping and non-deal metadata do not count as deal changes', (
   assert.equal(item.lifecycle.lastSeenAt, '2026-01-02T00:00:00.000Z');
 });
 
+test('non-price semantic changes update content but do not move the deal change timestamp', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'deals-cache-'));
+  mergeMarketBlock(root, result([fixtureItem('1', 100)]), { now: '2026-01-01T00:00:00.000Z' });
+
+  const repeat = fixtureItem('1', 100);
+  repeat.url = 'https://example.com/1?tracking=volatile';
+  repeat.platforms = ['Windows', 'macOS'];
+  repeat.offers[0].label = 'Refreshed storefront label';
+  repeat.offers[0].price.endsAt = '2026-01-10T00:00:00.000Z';
+  repeat.offers[0].conditions = ['Offer end date changed'];
+  const merged = mergeMarketBlock(root, result([repeat]), { now: '2026-01-02T00:00:00.000Z' });
+
+  assert.equal(merged.changed, 1);
+  const item = readMarket(root, 'test:gb').items.get('test:gb:1');
+  assert.equal(item.url, 'https://example.com/1?tracking=volatile');
+  assert.equal(item.lifecycle.lastChangedAt, '2026-01-01T00:00:00.000Z');
+  assert.equal(item.lifecycle.lastSeenAt, '2026-01-02T00:00:00.000Z');
+});
+
+test('price rises and same-price offer edits do not move the deal change timestamp', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'deals-cache-'));
+  mergeMarketBlock(root, result([fixtureItem('1', 80)]), { now: '2026-01-01T00:00:00.000Z' });
+
+  const risen = mergeMarketBlock(root, result([fixtureItem('1', 90)]), { now: '2026-01-02T00:00:00.000Z' });
+  assert.equal(risen.changed, 1);
+  assert.equal(readMarket(root, 'test:gb').items.get('test:gb:1').lifecycle.lastChangedAt, '2026-01-01T00:00:00.000Z');
+
+  const samePrice = fixtureItem('1', 90);
+  samePrice.offers[0].price.originalMinor = 450;
+  samePrice.offers[0].price.discountPercent = 80;
+  const edited = mergeMarketBlock(root, result([samePrice]), { now: '2026-01-03T00:00:00.000Z' });
+  assert.equal(edited.changed, 1);
+  assert.equal(readMarket(root, 'test:gb').items.get('test:gb:1').lifecycle.lastChangedAt, '2026-01-01T00:00:00.000Z');
+});
+
 test('legacy checksums do not cause a one-day mass change when semantic content is unchanged', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'deals-cache-'));
   mergeMarketBlock(root, result([fixtureItem('1', 100)]), { now: '2026-01-01T00:00:00.000Z' });
@@ -120,13 +155,37 @@ test('legacy checksums do not cause a one-day mass change when semantic content 
   assert.equal(item.lifecycle.lastChangedAt, '2026-01-01T00:00:00.000Z');
 });
 
-test('actual price changes still move the deal change timestamp', () => {
+test('primary-price drops move the deal change timestamp', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'deals-cache-'));
   mergeMarketBlock(root, result([fixtureItem('1', 100)]), { now: '2026-01-01T00:00:00.000Z' });
   const merged = mergeMarketBlock(root, result([fixtureItem('1', 80)]), { now: '2026-01-02T00:00:00.000Z' });
   assert.equal(merged.changed, 1);
   const item = readMarket(root, 'test:gb').items.get('test:gb:1');
   assert.equal(item.lifecycle.lastChangedAt, '2026-01-02T00:00:00.000Z');
+  assert.equal(item.lifecycle.lastChangedBasis, 'price-drop');
+});
+
+test('legacy polluted change dates are repaired from the first low-price observation once', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'deals-cache-'));
+  mergeMarketBlock(root, result([fixtureItem('1', 100)]), { now: '2026-01-01T00:00:00.000Z' });
+  mergeMarketBlock(root, result([fixtureItem('1', 80)]), { now: '2026-01-02T00:00:00.000Z' });
+
+  let market = readMarket(root, 'test:gb');
+  const polluted = market.items.get('test:gb:1');
+  delete polluted.lifecycle.lastChangedBasis;
+  polluted.lifecycle.lastChangedAt = '2026-01-03T00:00:00.000Z';
+  writeMarket(root, 'test:gb', market.items, { generatedAt: '2026-01-03T00:00:00.000Z' });
+
+  const repaired = mergeMarketBlock(root, result([fixtureItem('1', 80)]), { now: '2026-01-04T00:00:00.000Z' });
+  assert.equal(repaired.unchanged, 1);
+  let item = readMarket(root, 'test:gb').items.get('test:gb:1');
+  assert.equal(item.lifecycle.lastChangedAt, '2026-01-02T00:00:00.000Z');
+  assert.equal(item.lifecycle.lastChangedBasis, 'legacy-inferred');
+
+  mergeMarketBlock(root, result([fixtureItem('1', 80)]), { now: '2026-01-05T00:00:00.000Z' });
+  item = readMarket(root, 'test:gb').items.get('test:gb:1');
+  assert.equal(item.lifecycle.lastChangedAt, '2026-01-02T00:00:00.000Z');
+  assert.equal(item.lifecycle.lastChangedBasis, 'legacy-inferred');
 });
 
 test('returning to sale at an unchanged price counts as a new deal change day', () => {
@@ -141,4 +200,5 @@ test('returning to sale at an unchanged price counts as a new deal change day', 
   assert.equal(item.lifecycle.state, 'active');
   assert.equal(item.lifecycle.firstSeenAt, '2026-01-01T00:00:00.000Z');
   assert.equal(item.lifecycle.lastChangedAt, '2026-01-03T00:00:00.000Z');
+  assert.equal(item.lifecycle.lastChangedBasis, 'reactivated');
 });

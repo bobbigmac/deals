@@ -101,25 +101,52 @@ function applyPriceObservation(item, existing, timestamp) {
   };
 }
 
-function normalizeLifecycle(existing, incoming, timestamp, existingChecksum = null) {
+function primaryPriceDropped(existing, incoming) {
+  const before = primaryPrice(existing)?.currentMinor;
+  const after = primaryPrice(incoming)?.currentMinor;
+  return Number.isFinite(before) && Number.isFinite(after) && after < before;
+}
+
+function legacyInferredLastChangedAt(existing) {
+  return existing?.sourceMeta?.priceObservation?.lowestFirstSeenAt
+    || existing?.lifecycle?.firstSeenAt
+    || existing?.lifecycle?.lastChangedAt
+    || null;
+}
+
+function normalizeLifecycle(existing, incoming, timestamp) {
   if (!existing) {
     return {
       state: 'active',
       firstSeenAt: timestamp,
       lastSeenAt: timestamp,
       lastChangedAt: timestamp,
+      lastChangedBasis: 'first-seen',
       absenceCount: 0,
       seenRuns: 1
     };
   }
   const oldLifecycle = existing.lifecycle || {};
   const reactivated = oldLifecycle.state && oldLifecycle.state !== 'active';
-  const changed = existingChecksum !== incoming.checksum || reactivated;
+  const priceDropped = primaryPriceDropped(existing, incoming);
+  let lastChangedAt = oldLifecycle.lastChangedAt || timestamp;
+  let lastChangedBasis = oldLifecycle.lastChangedBasis || null;
+  if (reactivated) {
+    lastChangedAt = timestamp;
+    lastChangedBasis = 'reactivated';
+  } else if (priceDropped) {
+    lastChangedAt = timestamp;
+    lastChangedBasis = 'price-drop';
+  } else if (!lastChangedBasis) {
+    lastChangedAt = legacyInferredLastChangedAt(existing) || lastChangedAt;
+    lastChangedBasis = 'legacy-inferred';
+  }
   return {
     state: 'active',
     firstSeenAt: oldLifecycle.firstSeenAt || timestamp,
     lastSeenAt: timestamp,
-    lastChangedAt: changed ? timestamp : (oldLifecycle.lastChangedAt || timestamp),
+    lastChangedAt,
+    lastChangedBasis,
     absenceCount: 0,
     seenRuns: (oldLifecycle.seenRuns || 0) + 1
   };
@@ -157,7 +184,7 @@ export function mergeMarketBlock(cacheRoot, result, options = {}) {
     const existingChecksum = existing ? checksumItem(existing) : null;
     applyPriceObservation(item, existing, timestamp);
     item.checksum = checksumItem(item);
-    item.lifecycle = normalizeLifecycle(existing, item, timestamp, existingChecksum);
+    item.lifecycle = normalizeLifecycle(existing, item, timestamp);
     if (!existing) inserted += 1;
     else if (existingChecksum !== item.checksum || (existing.lifecycle?.state && existing.lifecycle.state !== 'active')) changed += 1;
     else unchanged += 1;

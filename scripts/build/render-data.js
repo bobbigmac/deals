@@ -68,6 +68,14 @@ export function publishContentKind(item) {
   return item.contentKind || 'game';
 }
 
+function publishLastChangedAt(item) {
+  if (item.lifecycle?.lastChangedBasis) return item.lifecycle.lastChangedAt || item.lifecycle.firstSeenAt || null;
+  return item.sourceMeta?.priceObservation?.lowestFirstSeenAt
+    || item.lifecycle?.firstSeenAt
+    || item.lifecycle?.lastChangedAt
+    || null;
+}
+
 export function publishItem(item) {
   const primary = primaryOffer(item);
   return {
@@ -94,7 +102,7 @@ export function publishItem(item) {
       partialCoverage: item.sourceFlags?.partialCoverage === true
     },
     firstSeenAt: item.lifecycle?.firstSeenAt || null,
-    lastChangedAt: item.lifecycle?.lastChangedAt || null
+    lastChangedAt: publishLastChangedAt(item)
   };
 }
 
