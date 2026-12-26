@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "market": "xbox:gb",
+  "source": "xbox",
+  "region": "GB",
+  "generatedAt": "2026-12-26T11:48:13.948Z",
+  "itemCount": 2199,
+  "activeCount": 1523,
+  "shardCount": 16,
+  "shards": [
+    {
+      "file": "items.00.json",
+      "items": 125,
+      "bytes": 241698,
+      "sha256": "4237499f974f3f8ae49575a366685979a287638eca10d253be48d1755bc6ec5c"
+    },
+    {
+      "file": "items.01.json",
+      "items": 121,
+      "bytes": 235667,
+      "sha256": "703baf109ac44a73e78f1ce1946c19f48b2752837358f9f68103f520a22174e2"
+    },
+    {
+      "file": "items.02.json",
+      "items": 154,
+      "bytes": 297554,
+      "sha256": "935a5c9249cf8e470db0f9b062f2df8f3c54887036bca8e1e7c524ba6a2ca3b2"
+    },
+    {
+      "file": "items.03.json",
+      "items": 121,
+      "bytes": 232011,
+      "sha256": "3a5bce0aaa9650478f57e8cba11f8c48204fb83f537be92f118c48f62e07f277"
+    },
+    {
+      "file": "items.04.json",
+      "items": 155,
+      "bytes": 302362,
+      "sha256": "e236eb9fd061c3e6d33f94a21dfdbfc17083f6f29bc9611872ca15a19be1c770"
+    },
+    {
+      "file": "items.05.json",
+      "items": 160,
+      "bytes": 307471,
+      "sha256": "2e21d478eb717c564a7f6ee62bbe8e8584db9a71ca6b46c966f9fe031537c010"
+    },
+    {
+      "file": "items.06.json",
+      "items": 138,
+      "bytes": 267449,
+      "sha256": "e7d301053e79e145b435894132740ef40c6c33bd896b297bf08b946f3347c6cf"
+    },
+    {
+      "file": "items.07.json",
+      "items": 152,
+      "bytes": 292911,
+      "sha256": "2c5caa54bfa6be5840808ad0075fab9033639c73d4ff0ff3dea5cfd14ca59d85"
+    },
+    {
+      "file": "items.08.json",
+      "items": 144,
+      "bytes": 275685,
+      "sha256": "40e9caad0cbe7d6d2f0dc6af9cf389b7f50afb8c63d07d293e5ef3148b285ef5"
+    },
+    {
+      "file": "items.09.json",
+      "items": 128,
+      "bytes": 247352,
+      "sha256": "a80d86634b56a1daf6ac3c736637694e6d362ef7ef288588e5eecb7643a45352"
+    },
+    {
+      "file": "items.10.json",
+      "items": 139,
+      "bytes": 269516,
+      "sha256": "6561b61acfb6ab7899ad5dd6c111b7cae5d87f382d09923a2cb745452cfaff8c"
+    },
+    {
+      "file": "items.11.json",
+      "items": 118,
+      "bytes": 225781,
+      "sha256": "f8ed841142a0101113303d7a354a71133b08dd5ce19bc7f670c11bd0189aaa9c"
+    },
+    {
+      "file": "items.12.json",
+      "items": 135,
+      "bytes": 260613,
+      "sha256": "5f7692dc18807af2aa8ed1170710e06b0870671d899b2a5b5cb4cd958e35ccc2"
+    },
+    {
+      "file": "items.13.json",
+      "items": 151,
+      "bytes": 291898,
+      "sha256": "4bbaf382369722a366eb84ab1e84ae9509b1b50c12ab5ba6d855b6f3f086ceee"
+    },
+    {
+      "file": "items.14.json",
+      "items": 138,
+      "bytes": 269971,
+      "sha256": "18625be4b94def9f7ca9e90e2b7a6b241b2722378fb562115111c155d49d936a"
+    },
+    {
+      "file": "items.15.json",
+      "items": 120,
+      "bytes": 230201,
+      "sha256": "e32eea3025cfe77ad72ca3ba068cd4f8fb844eddcc2bca4251befc31e3284aee"
+    }
+  ],
+  "coverage": {
+    "mode": "emerald",
+    "complete": false,
+    "expectedRows": 3818,
+    "discoveredIds": 1250,
+    "catalogRows": 322,
+    "detailRows": 0,
+    "priceRows": 322,
+    "carriedRows": 928,
+    "fetchedRows": 1250,
+    "missingIds": 0
+  },
+  "adapter": {
+    "name": "xbox-catalog",
+    "version": 2,
+    "discovery": "emerald",
+    "detailRows": 0,
+    "priceRows": 322
+  },
+  "contentHash": "0128455d400a0c94500d995afe9984f01796b4dab9f738c6113a54fd97262e87"
+}

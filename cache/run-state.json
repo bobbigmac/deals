@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "sources": {
+    "nintendo:gb": {
+      "lastPlannedAt": "2026-12-26T11:47:34.030Z",
+      "lastAttemptAt": "2026-12-26T11:47:34.030Z",
+      "lastSuccessAt": "2026-12-26T11:47:34.030Z",
+      "consecutiveFailures": 0,
+      "backoffUntil": null,
+      "lastCoverageMode": "full",
+      "lastContentHash": "20f076f28c2f5aa2d3e89bcaf2b97916853c3ec88c9d99fdf1b0585975bb9851",
+      "runsSinceFull": 17,
+      "cursor": null,
+      "lastError": null,
+      "lastHttp": {
+        "requests": 10,
+        "bytes": 20435721,
+        "statusCounts": {
+          "200": 10
+        },
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0
+      },
+      "lastAdapterVersion": 1
+    },
+    "playstation:gb": {
+      "lastPlannedAt": "2026-12-26T11:47:39.493Z",
+      "lastAttemptAt": "2026-12-26T11:47:39.493Z",
+      "lastSuccessAt": "2026-12-26T11:47:39.493Z",
+      "consecutiveFailures": 0,
+      "backoffUntil": null,
+      "lastCoverageMode": "full",
+      "lastContentHash": "e39f752ae63bb76979da1dae67c5a3b7f2df933270583328fef2f4b2d11097fe",
+      "runsSinceFull": 0,
+      "cursor": null,
+      "lastError": null,
+      "lastHttp": {
+        "requests": 2,
+        "bytes": 4091163,
+        "statusCounts": {
+          "200": 2
+        },
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0
+      },
+      "lastAdapterVersion": 1
+    },
+    "xbox:gb": {
+      "lastPlannedAt": "2026-12-26T11:48:14.223Z",
+      "lastAttemptAt": "2026-12-26T11:48:14.223Z",
+      "lastSuccessAt": "2026-12-26T11:48:14.223Z",
+      "consecutiveFailures": 0,
+      "backoffUntil": null,
+      "lastCoverageMode": "emerald",
+      "lastContentHash": "0128455d400a0c94500d995afe9984f01796b4dab9f738c6113a54fd97262e87",
+      "runsSinceFull": 21,
+      "cursor": null,
+      "lastError": null,
+      "lastHttp": {
+        "requests": 57,
+        "bytes": 21484052,
+        "statusCounts": {
+          "200": 57
+        },
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0
+      },
+      "lastAdapterVersion": 2
+    },
+    "google-play:gb": {
+      "lastPlannedAt": "2026-12-26T11:49:05.813Z",
+      "lastAttemptAt": "2026-12-26T11:49:05.813Z",
+      "lastSuccessAt": "2026-12-26T11:49:05.813Z",
+      "consecutiveFailures": 0,
+      "backoffUntil": null,
+      "lastCoverageMode": "discover-detail",
+      "lastContentHash": "585e4ec3d491998d78d774bb2d82cb187f91eae0981f18c74e1247dd7dca535e",
+      "runsSinceFull": 1,
+      "cursor": null,
+      "lastError": null,
+      "lastHttp": {
+        "requests": 115,
+        "bytes": 152241815,
+        "statusCounts": {
+          "200": 115
+        },
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0
+      },
+      "lastAdapterVersion": 3
+    },
+    "steam:gb": {
+      "lastPlannedAt": "2026-12-26T11:49:08.764Z",
+      "lastAttemptAt": "2026-12-26T11:49:08.764Z",
+      "lastSuccessAt": "2026-12-26T11:49:08.764Z",
+      "consecutiveFailures": 0,
+      "backoffUntil": null,
+      "lastCoverageMode": "partial-sweep",
+      "lastContentHash": "4524451de92a7d22187df40343175ade3034db42a0ebb9c9a50524c178c2e68e",
+      "runsSinceFull": 35,
+      "cursor": {
+        "nextStart": 13100,
+        "total": 68448,
+        "sortBy": "Name_ASC",
+        "sweepStartedAt": "2026-12-24T02:56:45.495Z"
+      },
+      "lastError": null,
+      "lastHttp": {
+        "requests": 0,
+        "bytes": 0,
+        "statusCounts": {},
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0
+      },
+      "lastAdapterVersion": 3
+    }
+  }
+}
