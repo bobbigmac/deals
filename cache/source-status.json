@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-01-02T12:26:27.422Z",
+  "sources": {
+    "nintendo:gb": {
+      "market": "nintendo:gb",
+      "lastAttemptAt": "2027-01-02T12:25:09.820Z",
+      "lastSuccessAt": "2027-01-02T12:25:09.820Z",
+      "consecutiveFailures": 0,
+      "degraded": true,
+      "coverage": {
+        "mode": "full",
+        "complete": false,
+        "expectedRows": 6228,
+        "fetchedRows": 4968,
+        "pagesFetched": 10
+      },
+      "activeCount": 8154,
+      "itemCount": 8611,
+      "lastError": null,
+      "lastHttp": {
+        "requests": 10,
+        "bytes": 20312204,
+        "statusCounts": {
+          "200": 10
+        },
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0
+      }
+    },
+    "playstation:gb": {
+      "market": "playstation:gb",
+      "lastAttemptAt": "2027-01-02T12:25:15.300Z",
+      "lastSuccessAt": "2027-01-02T12:25:15.300Z",
+      "consecutiveFailures": 0,
+      "degraded": false,
+      "coverage": {
+        "mode": "full",
+        "complete": true,
+        "expectedRows": 1678,
+        "fetchedRows": 670,
+        "categoryRows": 1678,
+        "pagesFetched": 2
+      },
+      "activeCount": 670,
+      "itemCount": 1014,
+      "lastError": null,
+      "lastHttp": {
+        "requests": 2,
+        "bytes": 4084816,
+        "statusCounts": {
+          "200": 2
+        },
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0
+      }
+    },
+    "xbox:gb": {
+      "market": "xbox:gb",
+      "lastAttemptAt": "2027-01-02T12:25:31.472Z",
+      "lastSuccessAt": "2027-01-02T12:25:31.472Z",
+      "consecutiveFailures": 0,
+      "degraded": true,
+      "coverage": {
+        "mode": "emerald",
+        "complete": false,
+        "expectedRows": 3714,
+        "discoveredIds": 1250,
+        "catalogRows": 1,
+        "detailRows": 1,
+        "priceRows": 0,
+        "carriedRows": 1249,
+        "fetchedRows": 1250,
+        "missingIds": 0
+      },
+      "activeCount": 1514,
+      "itemCount": 2257,
+      "lastError": null,
+      "lastHttp": {
+        "requests": 51,
+        "bytes": 10074703,
+        "statusCounts": {
+          "200": 51
+        },
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0
+      }
+    },
+    "google-play:gb": {
+      "market": "google-play:gb",
+      "lastAttemptAt": "2027-01-02T12:26:24.877Z",
+      "lastSuccessAt": "2027-01-02T12:26:24.877Z",
+      "consecutiveFailures": 0,
+      "degraded": false,
+      "coverage": {
+        "mode": "discover-detail",
+        "scope": "google-play-collections+playstoresales-game-sales",
+        "complete": true,
+        "expectedRows": 183,
+        "collectionRows": 16,
+        "clusterRows": 45,
+        "playStoreSalesRows": 145,
+        "detailRows": 62,
+        "priceDropRows": 44,
+        "carriedRows": 77,
+        "fetchedRows": 183,
+        "notDiscountedInGb": 0,
+        "expiredInGb": 0,
+        "detailFailures": 0,
+        "negativeCarried": 0,
+        "budgetExhausted": false,
+        "durationExhausted": false,
+        "pagesFetched": 5
+      },
+      "activeCount": 183,
+      "itemCount": 413,
+      "lastError": null,
+      "lastHttp": {
+        "requests": 112,
+        "bytes": 147414020,
+        "statusCounts": {
+          "200": 112
+        },
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0
+      }
+    },
+    "steam:gb": {
+      "market": "steam:gb",
+      "lastAttemptAt": "2027-01-02T12:26:27.419Z",
+      "lastSuccessAt": "2027-01-02T12:26:27.419Z",
+      "consecutiveFailures": 0,
+      "degraded": true,
+      "coverage": {
+        "mode": "partial-sweep",
+        "complete": false,
+        "expectedRows": 68575,
+        "fetchedRows": 13044,
+        "pagesFetched": 0,
+        "resumeStart": 13100,
+        "nextStart": 13100,
+        "stoppedEarly": true
+      },
+      "activeCount": 18083,
+      "itemCount": 24082,
+      "lastError": null,
+      "lastHttp": {
+        "requests": 0,
+        "bytes": 0,
+        "statusCounts": {},
+        "rateLimited": false,
+        "botBlockSuspected": false,
+        "clientErrors": 0,
+        "serverErrors": 0,
+        "networkErrors": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "market": "nintendo:gb",
+  "source": "nintendo",
+  "region": "GB",
+  "generatedAt": "2027-01-02T12:25:08.850Z",
+  "itemCount": 8611,
+  "activeCount": 8154,
+  "shardCount": 16,
+  "shards": [
+    {
+      "file": "items.00.json",
+      "items": 504,
+      "bytes": 921952,
+      "sha256": "9372fb5a1beef1bd3af344ffe4d87cca747f770b963101117d050bbde22fffc5"
+    },
+    {
+      "file": "items.01.json",
+      "items": 575,
+      "bytes": 1051544,
+      "sha256": "6a9c74aa0170b77efba2c896ed78536dcc3d0918f8f710b991bdb746a8708846"
+    },
+    {
+      "file": "items.02.json",
+      "items": 535,
+      "bytes": 979989,
+      "sha256": "3b53dac7beb807fb18ec85e386ac9637d500bd8f1941d596f32bf11ca3eb373e"
+    },
+    {
+      "file": "items.03.json",
+      "items": 553,
+      "bytes": 1013204,
+      "sha256": "f2651690245e22094de464aa3f4ff3dfd3d85c940ab03c796abd62ca58d02239"
+    },
+    {
+      "file": "items.04.json",
+      "items": 517,
+      "bytes": 946786,
+      "sha256": "64c5d5bdd655863339758650169a022fff5cf80a1ebe968fda130ea9246b433d"
+    },
+    {
+      "file": "items.05.json",
+      "items": 539,
+      "bytes": 984840,
+      "sha256": "a5d5d3b160d0888c322e6cc2301df99eb89d16dd506d238f053e253c32d9b63b"
+    },
+    {
+      "file": "items.06.json",
+      "items": 527,
+      "bytes": 965266,
+      "sha256": "2f4e0c33a2ec32e737c7dbc3a5483fbc09694e2ca43595f29a5b9fe4143cdd75"
+    },
+    {
+      "file": "items.07.json",
+      "items": 530,
+      "bytes": 971925,
+      "sha256": "75c738002410e028f10358e62a422a81f00fb5bd5a55e962b64dcc8ae436089f"
+    },
+    {
+      "file": "items.08.json",
+      "items": 508,
+      "bytes": 933334,
+      "sha256": "cccd364fc65a6565c5f084586d68c943660f26a934305a8f776fa6563f0e9ce1"
+    },
+    {
+      "file": "items.09.json",
+      "items": 531,
+      "bytes": 973605,
+      "sha256": "b834a0ff14c66caba3ec86e0b73d0b17f663d74c4286534831f7c8aadff7c478"
+    },
+    {
+      "file": "items.10.json",
+      "items": 538,
+      "bytes": 988044,
+      "sha256": "7735a36742324d01224594a2e3e8648134345509d3791a6cbf2051a93963e5eb"
+    },
+    {
+      "file": "items.11.json",
+      "items": 542,
+      "bytes": 990789,
+      "sha256": "bb4a9539c546ec2428d6acf38135a8a140a6fcba6a1e4d0a9ebb01392af9c2fc"
+    },
+    {
+      "file": "items.12.json",
+      "items": 585,
+      "bytes": 1071042,
+      "sha256": "a6d022e5e1e181a4382713cee548a8ead9b05ec7bd1a66572d25bb9d1e559fd0"
+    },
+    {
+      "file": "items.13.json",
+      "items": 582,
+      "bytes": 1067547,
+      "sha256": "a5bd47b45508f6c4888fe150b7c3e681bb1064d9c7ed5b6e8bef975f99b74a1e"
+    },
+    {
+      "file": "items.14.json",
+      "items": 526,
+      "bytes": 964930,
+      "sha256": "2900343030eee630628c11947529b5ccc6a1cb7b690ae7600d2fd058220daff4"
+    },
+    {
+      "file": "items.15.json",
+      "items": 519,
+      "bytes": 948183,
+      "sha256": "c2569bef2c66ad983ed5a34d5df07336326ac02601df249f8f45d6ff1b979cdf"
+    }
+  ],
+  "coverage": {
+    "mode": "full",
+    "complete": false,
+    "expectedRows": 6228,
+    "fetchedRows": 4968,
+    "pagesFetched": 10
+  },
+  "adapter": {
+    "name": "nintendo-solr",
+    "version": 1,
+    "queryHash": "type-game-discount-v1"
+  },
+  "contentHash": "326388283e48ab549656f87b48c725031664ea71d3675381c1df7adc714b14d7"
+}
